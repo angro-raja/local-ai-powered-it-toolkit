@@ -1,11 +1,28 @@
 ﻿$ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
+
+function Show-StepBar {
+  param(
+    [int]$Step,
+    [int]$Total,
+    [string]$Label
+  )
+  $width = 24
+  $filled = [int][Math]::Floor(($Step / [double]$Total) * $width)
+  $bar = ("#" * $filled) + ("-" * ($width - $filled))
+  $pct = [int][Math]::Round(($Step / [double]$Total) * 100)
+  Write-Host ("[{0}] {1,3}%  {2}" -f $bar, $pct, $Label) -ForegroundColor Cyan
+}
+
+Show-StepBar -Step 1 -Total 3 -Label "Installing ITKit CLI and User PATH..."
 & (Join-Path $repo "scripts\install-no-model.ps1")
 
+Show-StepBar -Step 2 -Total 3 -Label "Checking Ollama runtime..."
 if (Get-Command ollama -ErrorAction SilentlyContinue) {
-  Write-Host "[...] Pulling qwen3.5:9b via Ollama..." -ForegroundColor Cyan
+  Show-StepBar -Step 3 -Total 3 -Label "Pulling model qwen3.5:9b..."
   ollama pull qwen3.5:9b
-  Write-Host "[OK] Model qwen3.5:9b ready." -ForegroundColor Green
 } else {
   Write-Warning "Ollama CLI not found. Install Ollama first, then run: ollama pull qwen3.5:9b"
 }
+
+Write-Host 'Installation finished successfully - type "itkit" in a new command terminal to launch' -ForegroundColor Green
