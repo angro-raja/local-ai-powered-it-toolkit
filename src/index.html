@@ -1054,28 +1054,49 @@
   }
 
   function findMain() {
-    return document.querySelector("main") || document.querySelector(".main-content") || document.querySelector(".content") || document.body;
+    return document.querySelector("main") ||
+           document.querySelector(".main-content") ||
+           document.querySelector(".content") ||
+           document.querySelector("#workspace") ||
+           document.querySelector("[class*='workspace']");
   }
 
   function openPanel() {
-    const panel = $(PANEL_ID);
+    const panel = document.getElementById("itkit-v17-packet-analyser");
+    if (!panel) return;
     const main = findMain();
-    if (!panel || !main) return;
-    if (panel.parentElement !== main) main.appendChild(panel);
-    Array.from(main.children).forEach(el => {
-      if (el === panel || el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
-      if (el.dataset.v21Prev === undefined) el.dataset.v21Prev = el.style.display || "";
-      el.style.display = "none";
-    });
-    panel.style.display = "block";
-    document.querySelectorAll("[data-tool]").forEach(el => el.classList.toggle("active", el.getAttribute("data-tool") === TOOL_ID));
+    if (main && main !== document.body) {
+      if (panel.parentElement !== main) main.appendChild(panel);
+      Array.from(main.children).forEach(el => {
+        if (el === panel || el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
+        if (el.dataset.v21Prev === undefined) el.dataset.v21Prev = el.style.display || "";
+        el.style.display = "none";
+      });
+      panel.style.position = "relative";
+      panel.style.inset = "";
+      panel.style.zIndex = "";
+      panel.style.width = "100%";
+      panel.style.display = "block";
+    } else {
+      // Safe fallback overlay on the right so sidebar/body are never hidden
+      panel.style.position = "fixed";
+      panel.style.top = "64px";
+      panel.style.left = "260px";
+      panel.style.right = "16px";
+      panel.style.bottom = "16px";
+      panel.style.zIndex = "9999";
+      panel.style.overflow = "auto";
+      panel.style.margin = "0";
+      panel.style.display = "block";
+    }
+    document.querySelectorAll("[data-tool]").forEach(el => el.classList.toggle("active", el.getAttribute("data-tool") === "packet-analyser"));
   }
 
   function closePanel(activeTool) {
-    const panel = $(PANEL_ID);
+    const panel = document.getElementById("itkit-v17-packet-analyser");
     const main = findMain();
     if (panel) panel.style.display = "none";
-    if (main) {
+    if (main && main !== document.body) {
       Array.from(main.children).forEach(el => {
         if (el === panel || el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
         if (el.dataset.v21Prev !== undefined) { el.style.display = el.dataset.v21Prev; delete el.dataset.v21Prev; }
@@ -1221,10 +1242,19 @@
 
     document.addEventListener("click", (e) => {
       const t = e.target.closest("[data-tool]");
+      const txtEl = e.target.closest("button, a, li, .card, .tool-card, div");
+      const txt = txtEl ? (txtEl.textContent || "").trim() : "";
+      const isPktByText = txtEl && !txtEl.closest("#itkit-v17-packet-analyser") && /^Network Packet Analyser\b/i.test(txt) && txt.length < 120;
       if (t) {
         const tool = t.getAttribute("data-tool");
-        if (tool === TOOL_ID) { e.preventDefault(); openPanel(); }
+        if (tool === TOOL_ID) { e.preventDefault(); e.stopPropagation(); openPanel(); }
         else closePanel(tool);
+        return;
+      }
+      if (isPktByText) {
+        e.preventDefault();
+        e.stopPropagation();
+        openPanel();
         return;
       }
       if (e.target.closest(".brand, .logo, [data-view='home'], [data-view='landing'], a[href='#']")) {
