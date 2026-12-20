@@ -1091,5 +1091,98 @@
 })();
 </script>
 <!-- ITKIT_V21_WIRESHARK_END -->
+
+<script id="itkit-v21-wire">
+(function(){
+  const $ = id => document.getElementById(id);
+  const startBtn = $("v21-start");
+  const stopBtn  = $("v21-stop");
+  const detail   = $("v21-detail");
+  const stEl     = $("v21-st");
+  const beEl     = $("v21-be");
+  if (!startBtn || startBtn.dataset.wired) return;
+  startBtn.dataset.wired = "1";
+
+  let es = null;
+  function connectEs() {
+    if (es) { try { es.close(); } catch {} }
+    es = new EventSource("/api/capture/stream");
+    es.onmessage = (ev) => {
+      try {
+        const d = JSON.parse(ev.data);
+        if (d.type === "status") {
+          if (stEl) { stEl.textContent = d.running ? "RUNNING" : "STOPPED"; stEl.style.color = d.running ? "#4ade80" : "#fca5a5"; }
+          if (beEl && d.backend) beEl.textContent = d.backend;
+        } else if (d.type === "packet" && typeof window.itkitPushPacket === "function") {
+          window.itkitPushPacket(d.raw, d.ts);
+        }
+      } catch {}
+    };
+    es.onerror = () => {
+      if (detail) detail.textContent = "SSE stream reconnecting to /api/capture/stream...";
+    };
+  }
+
+  async function refreshStatus() {
+    try {
+      const r = await fetch("/api/capture/status");
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      if (stEl) { stEl.textContent = j.running ? "RUNNING" : "STOPPED"; stEl.style.color = j.running ? "#4ade80" : "#fca5a5"; }
+      if (beEl) beEl.textContent = j.backend || "sim-stream";
+      const iface = $("v21-iface");
+      if (iface && Array.isArray(j.interfaces) && j.interfaces.length && iface.options.length <= 1) {
+        iface.innerHTML = j.interfaces.map(x => '<option value="' + String(x).replace(/"/g,"&quot;") + '">' + x + "</option>").join("");
+      }
+    } catch (e) {
+      if (detail) detail.textContent = "Status check failed: " + e.message;
+    }
+  }
+
+  connectEs();
+  refreshStatus();
+  setInterval(refreshStatus, 4000);
+
+  startBtn.addEventListener("click", async () => {
+    connectEs();
+    if (detail) detail.textContent = "Starting capture...";
+    try {
+      const r = await fetch("/api/capture/start", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          iface: $("v21-iface") ? $("v21-iface").value : "",
+          filter: $("v21-filter") ? $("v21-filter").value.trim() : ""
+        })
+      });
+      const txt = await r.text();
+      let j = {};
+      try { j = JSON.parse(txt); } catch {}
+      if (!r.ok) {
+        if (detail) detail.textContent = "Start failed (HTTP " + r.status + "): " + (j.error || txt || "no body");
+        return;
+      }
+      if (stEl) { stEl.textContent = "RUNNING"; stEl.style.color = "#4ade80"; }
+      if (beEl) beEl.textContent = j.backend || "sim-stream";
+      if (detail) detail.textContent = "Capture running via " + (j.backend || "sim-stream");
+    } catch (e) {
+      if (detail) detail.textContent = "Start network error: " + e.message;
+    }
+  });
+
+  if (stopBtn && !stopBtn.dataset.wired) {
+    stopBtn.dataset.wired = "1";
+    stopBtn.addEventListener("click", async () => {
+      try {
+        await fetch("/api/capture/stop", { method: "POST" });
+        await refreshStatus();
+        if (detail) detail.textContent = "Capture stopped.";
+      } catch (e) {
+        if (detail) detail.textContent = "Stop error: " + e.message;
+      }
+    });
+  }
+})();
+</script>
 </body>
 </html>

@@ -88,73 +88,66 @@ function handleCaptureRoute(req, res) {
 
   if (url.pathname === "/api/capture/start" && req.method === "POST") {
     let body = "";
-    req.on("data", c => body += c);
+    req.on("data", c => { body += c; });
     req.on("end", () => {
-      stopActiveCapture();
-      let cfg = {};
-      try { cfg = JSON.parse(body || "{}"); } catch {}
-      const filter = String(cfg.filter || "").trim();
-      const iface = String(cfg.iface || "").trim();
+      try {
+        if (typeof __itkitStopCapture === "function") __itkitStopCapture();
+        let cfg = {};
+        try { cfg = JSON.parse(body || "{}"); } catch {}
+        const filter = String(cfg.filter || "").trim().toLowerCase();
+        const bin = (typeof __itkitResolveBin === "function") ? __itkitResolveBin() : null;
 
-      if (bin) {
-        const lower = bin.toLowerCase();
-        let args = [];
-        if (lower.includes("tshark")) {
-          args = ["-l", "-n"];
-          const m = iface.match(/^(\d+)\./);
-          if (m) args.push("-i", m[1]);
-          if (filter) args.push("-f", filter);
-        } else if (lower.includes("tcpdump")) {
-          args = ["-l", "-nn"];
-          if (iface && !iface.startsWith("auto")) args.push("-i", iface);
-          if (filter) args.push(filter);
-        } else {
-          args = ["start", "--etw", "-m", "real-time", "-p", "0"];
+        if (bin && typeof __itkitCp !== "undefined") {
+          const lower = bin.toLowerCase();
+          const args = lower.includes("pktmon")
+            ? ["start", "--etw", "-m", "real-time", "-p", "0"]
+            : ["-l", "-n"];
+          try {
+            const proc = __itkitCp.spawn(bin, args, { windowsHide: true });
+            __itkitCap = { proc, backend: bin };
+            __itkitBroadcast({ type: "status", running: true, backend: bin });
+            proc.stdout.on("data", buf => {
+              buf.toString("utf8").split(/\r?\n/).filter(Boolean).forEach(raw => {
+                if (!filter || raw.toLowerCase().includes(filter)) {
+                  __itkitBroadcast({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
+                }
+              });
+            });
+            proc.on("error", () => {
+              __itkitCap = null;
+              __itkitBroadcast({ type: "status", running: false, backend: bin });
+            });
+            proc.on("exit", () => {
+              __itkitCap = null;
+              __itkitBroadcast({ type: "status", running: false, backend: bin });
+            });
+            res.writeHead(200, { "Content-Type": "application/json" });
+            res.end(JSON.stringify({ ok: true, backend: bin }));
+            return;
+          } catch {}
         }
 
-        try {
-          const proc = spawn(bin, args, { windowsHide: true });
-          activeCapture = { proc, backend: bin };
-          broadcastCapture({ type: "status", running: true, backend: bin });
-          proc.stdout.on("data", (buf) => {
-            for (const raw of buf.toString("utf8").split(/\r?\n/).filter(Boolean)) {
-              broadcastCapture({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
-            }
-          });
-          proc.stderr.on("data", (buf) => {
-            const msg = buf.toString("utf8").trim();
-            if (msg) broadcastCapture({ type: "info", raw: msg });
-          });
-          proc.on("exit", () => {
-            activeCapture = null;
-            broadcastCapture({ type: "status", running: false, backend: bin });
-          });
-          res.writeHead(200, { "Content-Type": "application/json" });
-          res.end(JSON.stringify({ ok: true, backend: bin }));
-          return;
-        } catch {}
+        const samples = [
+          "10.0.0.12.51422 > 1.1.1.1.443: Flags [P.], seq 1, win 64240, TLSv1.3",
+          "10.0.0.88.39104 > 10.0.0.1.4444: Flags [S], seq 901, win 1024",
+          "ARP, Reply 192.168.1.1 is-at aa:bb:cc:dd:ee:ff (duplicate IP)",
+          "192.168.1.24.53 > 192.168.1.10.52911: TXT 8f9a7c6b5e4d3c2b1a0f9e8d7c6b5a4f.tunnel.local"
+        ];
+        let idx = 0;
+        __itkitCap = { proc: null, backend: "sim-stream" };
+        __itkitBroadcast({ type: "status", running: true, backend: "sim-stream" });
+        __itkitSim = setInterval(() => {
+          const raw = samples[idx++ % samples.length];
+          if (!filter || raw.toLowerCase().includes(filter)) {
+            __itkitBroadcast({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
+          }
+        }, 900);
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: true, backend: "sim-stream" }));
+      } catch (err) {
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: err.message || "Capture start error" }));
       }
-
-      // Fallback live stream when tshark/pktmon/tcpdump is absent
-      const samples = [
-        "10.0.0.12.51422 > 1.1.1.1.443: Flags [P.], seq 1, win 64240, TLSv1.3",
-        "10.0.0.88.39104 > 10.0.0.1.4444: Flags [S], seq 901, win 1024",
-        "ARP, Reply 192.168.1.1 is-at aa:bb:cc:dd:ee:ff (duplicate IP)",
-        "192.168.1.24.53 > 192.168.1.10.52911: TXT 8f9a7c6b5e4d3c2b1a0f9e8d7c6b5a4f.tunnel.local",
-        "10.0.0.12.22 > 10.0.0.5.54880: Flags [.], ack 42, SSH-2.0"
-      ];
-      let idx = 0;
-      activeCapture = { proc: null, backend: "sim-stream" };
-      broadcastCapture({ type: "status", running: true, backend: "sim-stream (no tshark/pktmon)" });
-      simTimer = setInterval(() => {
-        const line = samples[idx % samples.length];
-        idx++;
-        if (!filter || line.toLowerCase().includes(filter.toLowerCase())) {
-          broadcastCapture({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw: line });
-        }
-      }, 900);
-      res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ ok: true, backend: "sim-stream" }));
     });
     return true;
   }
