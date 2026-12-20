@@ -170,7 +170,6 @@ function handleCaptureRoute(req, res) {
 }
 // ITKIT_LIVE_CAPTURE_END
 const http = require('http');
-const fs = require('fs');
 const path = require('path');
 
 const htmlFile = path.join(__dirname, 'src', 'index.html');
