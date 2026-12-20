@@ -1,4 +1,4 @@
-# ITKit v1.3 - Local AI-Powered IT Toolkit
+﻿# ITKit v1.4 - Local AI-Powered IT Toolkit
 
 Zero-dependency local IT & Server Ops web toolkit powered by **Ollama** (`qwen3.5:9b`). Includes real-time NDJSON streaming diagnostics, zero-dep socket/ARP/`pktmon` audits, Server Ops playbooks, CLI references, and a safe **15-minute model standby** mechanism - launched from your terminal via `itkit`. No Desktop shortcuts are created.
 
@@ -43,7 +43,7 @@ Open a **new** CMD or PowerShell window after installing:
 ```cmd
 itkit
 ```
-Starts the background Node.js server + Ollama proxy on `http://127.0.0.1:8765` (only when needed) and opens ITKit v1.3 in your browser.
+Starts the background Node.js server + Ollama proxy on `http://127.0.0.1:8765` (only when needed) and opens ITKit v1.4 in your browser.
 
 CLI controls:
 ```cmd

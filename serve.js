@@ -47,6 +47,28 @@ function proxyOllama(req, res) {
   const cleanUrl = (req.url || '/').split('?')[0];
   const isGenerate = req.method === 'POST' && cleanUrl === '/api/generate';
 
+  if (req.method === 'GET' && cleanUrl === '/api/itkit/standby') {
+    const remainingMs = Math.max(0, STANDBY_MS - (Date.now() - lastActivity));
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({
+      version: '1.4.0',
+      standbyMinutes: 15,
+      activeStreams,
+      lastModel,
+      unloadedForStandby,
+      remainingSeconds: Math.ceil(remainingMs / 1000)
+    }));
+    return;
+  }
+
+  if (req.method === 'POST' && cleanUrl === '/api/itkit/standby/unload') {
+    unloadedForStandby = true;
+    unloadModel(lastModel);
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({ ok: true, unloaded: lastModel }));
+    return;
+  }
+
   if (isGenerate) {
     const chunks = [];
     req.on('data', d => chunks.push(d));
@@ -95,20 +117,6 @@ function proxyOllama(req, res) {
     return;
   }
 
-  if (req.method === 'GET' && cleanUrl === '/api/itkit/standby') {
-    const idleMs = Date.now() - lastActivity;
-    const remainingMs = Math.max(0, STANDBY_MS - idleMs);
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({
-      standbyMinutes: 15,
-      activeStreams,
-      lastModel,
-      unloadedForStandby,
-      remainingSeconds: Math.ceil(remainingMs / 1000)
-    }));
-    return;
-  }
-
   const proxyReq = http.request({
     hostname: ollamaHost,
     port: ollamaPort,
@@ -153,5 +161,5 @@ http.createServer((req, res) => {
     res.end(data);
   });
 }).listen(listenPort, listenHost, () => {
-  console.log(`ITKit v1.3 listening on http://${listenHost}:${listenPort}`);
+  console.log(`ITKit v1.4 listening on http://${listenHost}:${listenPort}`);
 });
