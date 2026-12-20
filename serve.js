@@ -7,6 +7,12 @@ const ollamaHost = process.env.OLLAMA_HOST || '127.0.0.1';
 const ollamaPort = Number(process.env.OLLAMA_PORT || 11434);
 const listenHost = process.env.ITKIT_HOST || '127.0.0.1';
 const listenPort = Number(process.env.ITKIT_PORT || 8765);
+const STANDBY_MS = 15 * 60 * 1000;
+
+let activeStreams = 0;
+let lastModel = 'qwen3.5:9b';
+let lastActivity = Date.now();
+let unloadedForStandby = false;
 
 const mime = {
   '.html': 'text/html; charset=utf-8',
@@ -15,7 +21,94 @@ const mime = {
   '.json': 'application/json; charset=utf-8'
 };
 
+function unloadModel(modelName) {
+  if (!modelName) return;
+  const payload = JSON.stringify({ model: modelName, keep_alive: 0, prompt: '' });
+  const req = http.request({
+    hostname: ollamaHost,
+    port: ollamaPort,
+    path: '/api/generate',
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
+  }, res => { res.resume(); });
+  req.on('error', () => {});
+  req.end(payload);
+}
+
+setInterval(() => {
+  if (activeStreams > 0 || unloadedForStandby) return;
+  if (Date.now() - lastActivity >= STANDBY_MS) {
+    unloadedForStandby = true;
+    unloadModel(lastModel);
+  }
+}, 15000).unref();
+
 function proxyOllama(req, res) {
+  const cleanUrl = (req.url || '/').split('?')[0];
+  const isGenerate = req.method === 'POST' && cleanUrl === '/api/generate';
+
+  if (isGenerate) {
+    const chunks = [];
+    req.on('data', d => chunks.push(d));
+    req.on('end', () => {
+      let raw = Buffer.concat(chunks);
+      try {
+        const parsed = JSON.parse(raw.toString('utf8'));
+        if (parsed && typeof parsed === 'object') {
+          if (parsed.model) lastModel = parsed.model;
+          if (parsed.keep_alive === undefined) parsed.keep_alive = '15m';
+          raw = Buffer.from(JSON.stringify(parsed), 'utf8');
+        }
+      } catch {}
+
+      activeStreams++;
+      unloadedForStandby = false;
+      lastActivity = Date.now();
+
+      const proxyReq = http.request({
+        hostname: ollamaHost,
+        port: ollamaPort,
+        path: req.url,
+        method: req.method,
+        headers: { 'Content-Type': 'application/json', 'Content-Length': raw.length }
+      }, proxyRes => {
+        res.writeHead(proxyRes.statusCode || 502, {
+          'Content-Type': proxyRes.headers['content-type'] || 'application/json; charset=utf-8',
+          'Cache-Control': 'no-cache',
+          'Connection': 'keep-alive'
+        });
+        proxyRes.pipe(res);
+        proxyRes.on('end', () => {
+          activeStreams = Math.max(0, activeStreams - 1);
+          lastActivity = Date.now();
+        });
+      });
+
+      proxyReq.setTimeout(180000, () => proxyReq.destroy(new Error('Ollama proxy timeout (180s)')));
+      proxyReq.on('error', err => {
+        activeStreams = Math.max(0, activeStreams - 1);
+        if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: err.message }));
+      });
+      proxyReq.end(raw);
+    });
+    return;
+  }
+
+  if (req.method === 'GET' && cleanUrl === '/api/itkit/standby') {
+    const idleMs = Date.now() - lastActivity;
+    const remainingMs = Math.max(0, STANDBY_MS - idleMs);
+    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(JSON.stringify({
+      standbyMinutes: 15,
+      activeStreams,
+      lastModel,
+      unloadedForStandby,
+      remainingSeconds: Math.ceil(remainingMs / 1000)
+    }));
+    return;
+  }
+
   const proxyReq = http.request({
     hostname: ollamaHost,
     port: ollamaPort,

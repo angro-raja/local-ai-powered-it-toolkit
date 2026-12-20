@@ -1,50 +1,33 @@
-# ITKit v1.3 - Local AI-Powered IT Toolkit
+﻿# ITKit v1.3 - Local AI-Powered IT Toolkit
 
-Zero-dependency local IT & Server Ops toolkit powered by **Ollama** (`qwen3.5:9b`). Includes real-time NDJSON streaming diagnostics, zero-dep socket/ARP/`pktmon` audits, Server Ops playbooks, and CLI references via `itkit`. No Desktop shortcuts.
+Zero-dependency local IT & Server Ops toolkit powered by **Ollama** (`qwen3.5:9b`) with real-time NDJSON streaming diagnostics, safe 15-minute model standby, and `itkit` CLI launcher.
 
-## Quick Start (Git Clone)
+## Install (From Any PowerShell Window)
 ```powershell
-git clone https://github.com/angro-raja/local-ai-powered-it-toolkit.git
-cd local-ai-powered-it-toolkit
-powershell -ExecutionPolicy Bypass -File .\scripts\install-all.ps1
+powershell -ExecutionPolicy Bypass -File "C:\Users\user\Desktop\Dokumendid\GitHub Projektid\local-ai-powered-it-toolkit\scripts\install-all.ps1"
 ```
 
-## Install Options
-
-### Everything in one (CLI + qwen3.5:9b model)
+### Install Without Model
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-all.ps1
+powershell -ExecutionPolicy Bypass -File "C:\Users\user\Desktop\Dokumendid\GitHub Projektid\local-ai-powered-it-toolkit\scripts\install-no-model.ps1"
 ```
 
-### CLI only (without pulling model)
+## Uninstall (From Any PowerShell Window)
+### Uninstall WITH Model
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install-no-model.ps1
+powershell -ExecutionPolicy Bypass -File "C:\Users\user\Desktop\Dokumendid\GitHub Projektid\local-ai-powered-it-toolkit\scripts\uninstall-all.ps1"
 ```
 
-## Run
-Open a **new** CMD or PowerShell window after installing:
+### Uninstall WITHOUT Model
+```powershell
+powershell -ExecutionPolicy Bypass -File "C:\Users\user\Desktop\Dokumendid\GitHub Projektid\local-ai-powered-it-toolkit\scripts\uninstall-no-model.ps1"
+```
+
+## Usage
 ```cmd
 itkit
 itkit status
 itkit stop
-```
-
-## Uninstall
-
-### Uninstall WITH model (removes qwen3.5:9b)
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\uninstall-all.ps1
-```
-
-### Uninstall WITHOUT model (keeps qwen3.5:9b)
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\uninstall-no-model.ps1
-```
-
-## Model Check
-```powershell
-ollama pull qwen3.5:9b
-ollama list
 ```
 
 ## License

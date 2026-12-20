@@ -196,6 +196,7 @@
       <button class="btn" id="btn-search">Search</button>
       <span class="pill" id="ai-pill">OLLAMA: ?</span>
       <button class="btn-sec" id="btn-ping">Ping</button>
+      <span class="pill" id="standby-pill">STANDBY: 15:00</span>
     </div>
 
     <section id="tab-home" class="panel">
@@ -524,5 +525,35 @@
     renderWdServers(); showWdPlaybook(); buildWdNetScript(); renderPorts(); renderCmds('win'); renderCmds('lin');
     renderKillerCards('ks-ai-cards', 'ks-ai-filter'); renderKillerCards('klist', 'kq'); pingOllama();
   </script>
+<script id="itkit-standby-ui">
+(() => {
+  async function refreshStandby() {
+    const el = document.getElementById('standby-pill');
+    if (!el) return;
+    try {
+      const r = await fetch('/api/itkit/standby', { cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d.activeStreams > 0) {
+        el.textContent = 'MODEL: BUSY';
+        el.className = 'pill pill-ok';
+        return;
+      }
+      if (d.unloadedForStandby) {
+        el.textContent = 'STANDBY: OFF';
+        el.className = 'pill';
+        return;
+      }
+      const s = Number(d.remainingSeconds || 0);
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      el.textContent = `STANDBY: ${mm}:${ss}`;
+      el.className = 'pill';
+    } catch {}
+  }
+  refreshStandby();
+  setInterval(refreshStandby, 5000);
+})();
+</script>
 </body>
 </html>
