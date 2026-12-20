@@ -11,12 +11,12 @@
                   "README.md",
                   "LICENSE"
               ],
-    "bin":  {
-                "itkit":  "./bin/itkit.cmd"
-            },
     "scripts":  {
                     "start":  "node serve.js"
                 },
-    "license":  "MIT"
+    "license":  "MIT",
+    "bin":  {
+                "itkit":  "./serve.js"
+            }
 }
 

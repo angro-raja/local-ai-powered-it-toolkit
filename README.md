@@ -1,4 +1,4 @@
-﻿# ITKit v2.4 — Local AI-Powered IT Toolkit
+# ITKit v2.4 — Local AI-Powered IT Toolkit
 
 ![Version](https://img.shields.io/badge/version-2.4.0-red?style=flat-square)
 ![Runtime](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)
