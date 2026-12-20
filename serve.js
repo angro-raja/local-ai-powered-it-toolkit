@@ -134,6 +134,12 @@ function proxyOllama(req, res) {
 
 http.createServer((req, res) => {
   const cleanUrl = (req.url || '/').split('?')[0];
+  if (cleanUrl === '/favicon.svg') {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="#26060e" stroke="#ff2e55" stroke-width="2.5"/><path d="M8 10.5 L14.5 16 L8 21.5" fill="none" stroke="#ff2e55" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="17.5" y1="22.5" x2="24" y2="9.5" stroke="#ff2e55" stroke-width="2.6" stroke-linecap="round"/></svg>';
+    res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'no-cache' });
+    res.end(svg);
+    return;
+  }
   if (cleanUrl.startsWith('/api/')) return proxyOllama(req, res);
 
   const filePath = (cleanUrl === '/' || cleanUrl === '/index.html')
