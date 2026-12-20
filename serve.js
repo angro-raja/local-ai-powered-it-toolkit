@@ -54,6 +54,15 @@ function stopActiveCapture() {
   broadcastCapture({ type: "status", running: false, mode: "stopped" });
 }
 
+
+const __itkitClients = new Set();
+function __itkitBroadcast(payload) {
+  const msg = "data: " + JSON.stringify(payload) + "\n\n";
+  for (const r of __itkitClients) {
+    try { r.write(msg); } catch {}
+  }
+}
+
 function handleCaptureRoute(req, res) {
   const url = new URL(req.url || "/", "http://127.0.0.1");
   if (!url.pathname.startsWith("/api/capture/")) return false;
@@ -91,7 +100,7 @@ function handleCaptureRoute(req, res) {
     req.on("data", c => { body += c; });
     req.on("end", () => {
       try {
-        if (typeof __itkitStopCapture === "function") __itkitStopCapture();
+        if (typeof __itkitStopCapture === 'function') { __itkitStopCapture(); } else if (typeof __itkitSim !== 'undefined' && __itkitSim) { clearInterval(__itkitSim); __itkitSim = null; }
         let cfg = {};
         try { cfg = JSON.parse(body || "{}"); } catch {}
         const filter = String(cfg.filter || "").trim().toLowerCase();
