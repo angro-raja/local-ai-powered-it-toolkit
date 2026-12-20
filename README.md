@@ -1,4 +1,4 @@
-# ITKit v1.4 - Local AI-Powered IT Toolkit
+# ITKit v1.4 - Local IT & Server Ops Toolkit
 
 Zero-dependency local IT & Server Ops web toolkit powered by **Ollama** (`qwen3.5:9b`). Includes real-time NDJSON streaming diagnostics, **Network Protocol Analyser**, zero-dep socket/ARP/`pktmon` audits, Server Ops playbooks, CLI references, and a safe **15-minute model standby** mechanism (click the standby pill to unload idle models immediately). No Desktop shortcuts are created.
 
@@ -12,13 +12,15 @@ Zero-dependency local IT & Server Ops web toolkit powered by **Ollama** (`qwen3.
 ### Option A: Everything in one (npm install + User PATH + `qwen3.5:9b`)
 ```powershell
 npm install -g github:angro-raja/local-ai-powered-it-toolkit
-npm --prefix "\C:\Users\user\AppData\Roaming\npm\node_modules\local-ai-powered-it-toolkit" run install:all
+\ = Join-Path (npm root -g) "local-ai-powered-it-toolkit"
+npm --prefix \ run install:all
 ```
 
 ### Option B: CLI & Web UI only (without pulling model)
 ```powershell
 npm install -g github:angro-raja/local-ai-powered-it-toolkit
-npm --prefix "\C:\Users\user\AppData\Roaming\npm\node_modules\local-ai-powered-it-toolkit" run install:cli
+\ = Join-Path (npm root -g) "local-ai-powered-it-toolkit"
+npm --prefix \ run install:cli
 ```
 
 ## Model Setup & Verification
@@ -42,9 +44,9 @@ itkit stop
 ```
 
 ## Features
-- **AI Tools (Real-Time NDJSON Streaming):**
+- **Tools (Real-Time NDJSON Streaming):**
   - **Log & Error Analysis** - severity, root cause, remediation commands, prevention
-  - **Network Protocol Analyser** - Wireshark-style flow parsing, BPF/display filter matching, and AI protocol diagnostics
+  - **Network Protocol Analyser** - Wireshark-style flow parsing, BPF/display filter matching, and protocol diagnostics
   - **Zero-Dep Sockets & ARP** - inspect connections, ports, PIDs, and ARP anomalies without external drivers
   - **Monitoring Report** - CPU, RAM, disk, and ZFS health summaries
   - **Config & Security Audit** - SSHD, Nginx, UFW, and Compose hardening review
@@ -61,17 +63,20 @@ itkit stop
 
 ### Uninstall WITH model (removes `qwen3.5:9b`, cleans PATH, uninstalls npm package)
 ```powershell
-npm --prefix "\C:\Users\user\AppData\Roaming\npm\node_modules\local-ai-powered-it-toolkit" run uninstall:all
+\ = Join-Path (npm root -g) "local-ai-powered-it-toolkit"
+if (Test-Path (Join-Path \ "package.json")) { npm --prefix \ run uninstall:all }
 npm uninstall -g local-ai-powered-it-toolkit
 ```
 
 ### Uninstall WITHOUT model (keeps `qwen3.5:9b`, cleans PATH, uninstalls npm package)
 ```powershell
-npm --prefix "\C:\Users\user\AppData\Roaming\npm\node_modules\local-ai-powered-it-toolkit" run uninstall:cli
+\ = Join-Path (npm root -g) "local-ai-powered-it-toolkit"
+if (Test-Path (Join-Path \ "package.json")) { npm --prefix \ run uninstall:cli }
 npm uninstall -g local-ai-powered-it-toolkit
 ```
 
 ## Troubleshooting
+- **`npm --prefix` ENOENT:** Avoid leading slashes before drive letters; use `\ = Join-Path (npm root -g) "local-ai-powered-it-toolkit"`.
 - **`itkit` hits another binary:** Run `where.exe itkit`; remove stray copies (e.g. old Python scripts or `System32` leftovers) and reopen CMD.
 - **OLLAMA: OFFLINE:** Start Ollama (`ollama serve` or tray app) on `127.0.0.1:11434`.
 - **Model missing:** Run `ollama pull qwen3.5:9b` and click **Ping**.
