@@ -201,13 +201,6 @@ function stopActiveCapture() {
 }
 
 
-const __itkitClients = new Set();
-function __itkitBroadcast(payload) {
-  const msg = "data: " + JSON.stringify(payload) + "\n\n";
-  for (const r of __itkitClients) {
-    try { r.write(msg); } catch {}
-  }
-}
 
 // ITKIT_LIVE_CAPTURE_END
 const http = require('http');
