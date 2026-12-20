@@ -1235,5 +1235,114 @@
 <!-- ITKIT_V21_CAPTURE_END -->
 
 
+<!-- ITKIT_OPEN_HOOK_START -->
+<script id="itkit-open-hook">
+(function(){
+  const PANEL_ID = "itkit-v17-packet-analyser";
+
+  function resolveHost(panel) {
+    const candidates = [
+      document.querySelector("main"),
+      document.querySelector(".main-content"),
+      document.querySelector(".content"),
+      document.querySelector("#workspace"),
+      document.querySelector("[class*='workspace']")
+    ].filter(Boolean);
+    for (const c of candidates) {
+      if (c.contains(panel)) return c;
+    }
+    return candidates[0] || null;
+  }
+
+  function openPacketTool() {
+    const panel = document.getElementById(PANEL_ID);
+    if (!panel) return;
+    const host = resolveHost(panel);
+
+    if (host) {
+      if (panel.parentElement !== host) host.appendChild(panel);
+      Array.from(host.children).forEach(el => {
+        if (el === panel || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
+        if (el.dataset.itkitPrevDisp === undefined) el.dataset.itkitPrevDisp = el.style.display || "";
+        el.style.display = "none";
+      });
+      panel.style.position = "relative";
+      panel.style.inset = "";
+      panel.style.zIndex = "30";
+      panel.style.display = "block";
+    } else {
+      panel.style.position = "fixed";
+      panel.style.top = "56px";
+      panel.style.left = "260px";
+      panel.style.right = "12px";
+      panel.style.bottom = "12px";
+      panel.style.overflow = "auto";
+      panel.style.zIndex = "9999";
+      panel.style.margin = "0";
+      panel.style.display = "block";
+    }
+
+    if (typeof window.itkitOpenPacketAnalyser === "function") {
+      try { window.itkitOpenPacketAnalyser(); } catch {}
+    }
+    panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function closePacketTool() {
+    const panel = document.getElementById(PANEL_ID);
+    const host = panel ? resolveHost(panel) : null;
+    if (panel) panel.style.display = "none";
+    if (host) {
+      Array.from(host.children).forEach(el => {
+        if (el === panel || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
+        if (el.dataset.itkitPrevDisp !== undefined) {
+          el.style.display = el.dataset.itkitPrevDisp;
+          delete el.dataset.itkitPrevDisp;
+        }
+      });
+    }
+  }
+
+  function isPacketTrigger(target) {
+    const node = target.closest("[data-tool], button, a, li, .card, .tool-card, div");
+    if (!node) return false;
+    const panel = document.getElementById(PANEL_ID);
+    if (panel && panel.contains(node)) return false;
+    if (node.getAttribute("data-tool") === "packet-analyser") return true;
+    const txt = (node.textContent || "").replace(/\s+/g, " ").trim();
+    return node.children.length <= 4 && /^network packet analy[sz]er\b/i.test(txt) && txt.length < 100;
+  }
+
+  document.addEventListener("click", (e) => {
+    if (isPacketTrigger(e.target)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openPacketTool();
+      setTimeout(openPacketTool, 60);
+      setTimeout(openPacketTool, 220);
+      return;
+    }
+    const panel = document.getElementById(PANEL_ID);
+    if (panel && panel.style.display !== "none" && !panel.contains(e.target)) {
+      if (e.target.closest("[data-tool], .brand, .logo, [data-view], a[href='#']")) {
+        closePacketTool();
+      }
+    }
+  }, true);
+
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#packet-analyser") openPacketTool();
+  });
+
+  if (location.hash === "#packet-analyser") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", openPacketTool);
+    } else {
+      openPacketTool();
+    }
+  }
+})();
+</script>
+<!-- ITKIT_OPEN_HOOK_END -->
 </body>
 </html>
