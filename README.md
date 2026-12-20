@@ -12,7 +12,7 @@ Local and privacy-first IT sysadmin toolkit running on `http://127.0.0.1:8765`. 
 
 ## Prerequisites
 
-- Windows 10 / 11 (PowerShell 5.1+ and Command Prompt)
+- Windows 10 / 11
 - Node.js 18+ LTS (`npm` in `PATH`)
 - Git in `PATH`
 - Ollama with `qwen3.5:9b`
@@ -21,23 +21,26 @@ Local and privacy-first IT sysadmin toolkit running on `http://127.0.0.1:8765`. 
 
 ## Installation (PowerShell)
 
-Clears any process holding port `8765`, wipes stale `npm` / `itkit` cache, installs globally from GitHub, and prints the final `cmd` check:
-
 ```powershell
-$pids = Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue \vert{} Select-Object -ExpandProperty OwningProcess -Unique; foreach ($p in $pids) { if ($p -gt 4) { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue } }; npm uninstall -g local-ai-powered-it-toolkit 2>$null; npm cache clean --force; Remove-Item -Recurse -Force "$env:LOCALAPPDATA\itkit","$env:LOCALAPPDATA\itkit-app","$env:LOCALAPPDATA\itkit-bin","$env:LOCALAPPDATA\npm-cache\_cacache\tmp" -ErrorAction SilentlyContinue; npm install -g github:angro-raja/local-ai-powered-it-toolkit; if ($LASTEXITCODE -eq 0) { Write-Host "If the installation completed without errors, open cmd and type: itkit" -ForegroundColor Green }
+taskkill /F /IM node.exe 2>$null
+npm uninstall -g local-ai-powered-it-toolkit 2>$null
+npm cache clean --force
+Remove-Item -Recurse -Force "$env:LOCALAPPDATA\itkit","$env:LOCALAPPDATA\itkit-app","$env:LOCALAPPDATA\itkit-bin" -ErrorAction SilentlyContinue
+npm install -g github:angro-raja/local-ai-powered-it-toolkit
+Write-Host "If the installation completed without errors, open cmd and type: itkit" -ForegroundColor Green
 ```
 
 ---
 
 ## Opening Guide
 
-If the installation completed without errors, open **cmd** (Command Prompt) and type:
+Open **cmd** (Command Prompt) and type:
 
 ```text
 itkit
 ```
 
-This starts the server on `http://127.0.0.1:8765`. Keep that `cmd` window open while using the UI; press `Ctrl + C` to stop it.
+This starts the server on `http://127.0.0.1:8765`.
 
 ---
 
@@ -49,26 +52,12 @@ ollama pull qwen3.5:9b
 ollama list
 ```
 
-After pulling or updating the model, refresh the browser with `Ctrl + Shift + R`.
-
 ---
 
-## What Changed in v2.4.0
-
-| Area | Status | Notes |
-| :--- | :--- | :--- |
-| Core Server & UI | Active | Local server on `127.0.0.1:8765` |
-| Local AI Engine | Active | Exclusively `qwen3.5:9b` via Ollama |
-| Packet Analyser / Tracer | Disabled | `/api/capture/*` returns `410` |
-| npm Dependencies | None | Node.js core modules only |
-
----
-
-## Clean Uninstall (Port, Cache, Logs & Package)
+## Clean Uninstall
 
 ```powershell
-$pids = Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess -Unique
-foreach ($p in$pids) { if ($p -gt 4) { Stop-Process -Id$p -Force -ErrorAction SilentlyContinue } }
+taskkill /F /IM node.exe 2>$null
 npm uninstall -g local-ai-powered-it-toolkit
 npm cache clean --force
 Remove-Item -Recurse -Force "$env:LOCALAPPDATA\itkit","$env:LOCALAPPDATA\itkit-app","$env:LOCALAPPDATA\itkit-bin","$env:APPDATA\npm-cache" -ErrorAction SilentlyContinue
