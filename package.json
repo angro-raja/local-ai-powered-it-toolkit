@@ -12,8 +12,7 @@
                   "LICENSE"
               ],
     "scripts":  {
-                    "start":  "node serve.js",
-                    "postinstall":  "node -e \"try{require(\\\"child_process\\\").execSync(\\\"powershell -NoProfile -Command Get-NetTCPConnection -LocalPort 8765 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }\\\",{stdio:\\\"ignore\\\"})}catch(e){}\""
+                    "start":  "node serve.js"
                 },
     "license":  "MIT",
     "bin":  {
