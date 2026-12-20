@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ITKit v1.4</title>
+  <title>ITKit v1.7</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%226%22%20fill%3D%22%2326060e%22%20stroke%3D%22%23ff2e55%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M8%2010.5%20L14.5%2016%20L8%2021.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff2e55%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cline%20x1%3D%2217.5%22%20y1%3D%2222.5%22%20x2%3D%2224%22%20y2%3D%229.5%22%20stroke%3D%22%23ff2e55%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
 <style>
@@ -149,7 +149,7 @@
 <body>
   <aside>
     <div class="brand" data-open="home">
-      <div class="brand-row"><h1>ITKit</h1><span>v1.4</span></div>
+      <div class="brand-row"><h1>ITKit</h1><span>v1.7</span></div>
       <div class="brand-rule"></div>
     </div>
 
@@ -203,7 +203,7 @@
     </div>
 
     <section id="tab-home" class="panel">
-      <div class="panel-top"><div><h2>ITKit v1.4</h2><p>Real-time streaming diagnostics, Server Ops playbooks, and CLI Manuals.</p></div><span class="pill">OLLAMA PROXY</span></div>
+      <div class="panel-top"><div><h2>ITKit v1.7</h2><p>Real-time streaming diagnostics, Server Ops playbooks, and CLI Manuals.</p></div><span class="pill">OLLAMA PROXY</span></div>
       <div class="hub-sec"><h3 class="hub-title">AI Tools</h3><div class="hub-grid">
         <button class="hub-btn" data-open="ai-logs"><strong>Log &amp; Error Analysis</strong><span>Root cause, severity, and remediation commands</span></button>
         <button class="hub-btn" data-open="ai-net"><strong>Zero-Dep Sockets &amp; ARP</strong><span>Socket and ARP anomaly inspection</span></button>
@@ -693,26 +693,26 @@
 })();
 </script>
 <!-- ITKIT_TOOL9_PACKET_ANALYSER_START -->
-<section id="tool-packet-analyser" data-tool-view="packet-analyser" style="display:none;background:#0b0b0d;border:1px solid #2b1115;border-radius:10px;padding:16px;margin-top:12px;color:#f3f4f6;">
-  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;">
+<section id="itkit-v17-packet-analyser" data-v17-view="packet-analyser" style="display:none;background:#110b0e;border:1px solid #3a151b;border-radius:12px;padding:18px;margin-top:14px;color:#f3f4f6;">
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
     <div>
-      <strong style="color:#ff3b30;font-size:15px;">Network Packet Analyser</strong>
-      <span style="color:#9ca3af;font-size:12px;margin-left:8px;">AI Tool #9 · Flow filter · Suspicious packet AI triage</span>
+      <div style="font-size:16px;font-weight:700;color:#ff453a;">Network Packet Analyser <span style="font-size:12px;color:#9ca3af;font-weight:500;">· AI Tool #9 · v1.7</span></div>
+      <div style="font-size:12px;color:#a1a1aa;">Flow filtering, suspicious packet heuristics, and streaming local AI triage (qwen3.5:9b).</div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
-      <input id="t9-filter" type="text" placeholder="Filter (tcp, 4444, SYN, ARP, DNS...)" style="background:#141418;color:#fff;border:1px solid #333;border-radius:6px;padding:6px 10px;min-width:220px;">
-      <button type="button" id="t9-parse" style="background:#27272f;color:#fff;border:1px solid #3f3f4a;border-radius:6px;padding:6px 12px;cursor:pointer;">Parse &amp; Flag</button>
-      <button type="button" id="t9-ai-audit" style="background:#b91c1c;color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;">Local AI Audit</button>
-      <button type="button" id="t9-stop" style="background:#18181b;color:#fca5a5;border:1px solid #7f1d1d;border-radius:6px;padding:6px 12px;cursor:pointer;">Stop</button>
+      <input id="v17-pkt-filter" type="text" placeholder="Filter (tcp, 4444, SYN, ARP, DNS...)" style="background:#09090c;color:#fff;border:1px solid #2e2e38;border-radius:8px;padding:7px 11px;min-width:220px;">
+      <button type="button" id="v17-pkt-parse" style="background:#1f1f27;color:#fff;border:1px solid #3f3f4d;border-radius:8px;padding:7px 12px;cursor:pointer;">Parse &amp; Flag</button>
+      <button type="button" id="v17-pkt-ai" style="background:#c81e1e;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Local AI Audit</button>
+      <button type="button" id="v17-pkt-stop" style="background:#180c0e;color:#fca5a5;border:1px solid #7f1d1d;border-radius:8px;padding:7px 12px;cursor:pointer;">Stop</button>
     </div>
   </div>
-  <textarea id="t9-input" rows="6" placeholder="Paste tcpdump / tshark / pktmon / netstat / zeek / flow lines..." style="width:100%;box-sizing:border-box;background:#060608;color:#e5e7eb;border:1px solid #26262c;border-radius:6px;padding:10px;font-family:Consolas,monospace;font-size:12px;"></textarea>
-  <div id="t9-flags" style="margin-top:10px;background:#070709;border:1px solid #1f1f24;border-radius:6px;padding:10px;font-family:Consolas,monospace;font-size:12px;max-height:220px;overflow:auto;color:#d1d5db;">Paste packets and click Parse &amp; Flag.</div>
-  <pre id="t9-ai-out" style="margin-top:10px;background:#050507;border:1px solid #3b1216;border-radius:6px;padding:10px;font-family:Consolas,monospace;font-size:12px;max-height:280px;overflow:auto;color:#fca5a5;white-space:pre-wrap;">Local AI triage output appears here (qwen3.5:9b, keep_alive: 15m).</pre>
+  <textarea id="v17-pkt-input" rows="7" placeholder="Paste tcpdump / tshark / pktmon / netstat / zeek / flow lines..." style="width:100%;box-sizing:border-box;background:#08080b;color:#e5e7eb;border:1px solid #272730;border-radius:8px;padding:12px;font-family:Consolas,monospace;font-size:12px;"></textarea>
+  <div id="v17-pkt-flags" style="margin-top:12px;background:#09090d;border:1px solid #22222b;border-radius:8px;padding:12px;font-family:Consolas,monospace;font-size:12px;max-height:220px;overflow:auto;color:#d1d5db;">Paste packet/flow lines and click Parse &amp; Flag.</div>
+  <pre id="v17-pkt-ai-out" style="margin-top:12px;background:#070608;border:1px solid #45151b;border-radius:8px;padding:12px;font-family:Consolas,monospace;font-size:12px;max-height:320px;overflow:auto;color:#fecaca;white-space:pre-wrap;">Local AI triage output appears here (qwen3.5:9b, keep_alive: 15m).</pre>
 </section>
 <script>
 (function(){
-  const SUSPICIOUS = [
+  const RULES = [
     { tag: 'SYN-SCAN', re: /\b(Flags \[S\]|SYN\b(?!.*ACK))/i },
     { tag: 'SUS-PORT', re: /[:\.](4444|1337|31337|5555|6667|9001|5900|23)\b/ },
     { tag: 'ARP-SPOOF', re: /\b(arp.*reply|gratuitous arp|duplicate ip|is-at)\b/i },
@@ -721,104 +721,126 @@
     { tag: 'ICMP-FLOOD', re: /\becho request\b.*\bicmp\b|\bicmp\b.*\becho request\b/i }
   ];
 
-  const panel = document.getElementById('tool-packet-analyser');
-  const inp = document.getElementById('t9-input');
-  const flt = document.getElementById('t9-filter');
-  const flagsBox = document.getElementById('t9-flags');
-  const aiOut = document.getElementById('t9-ai-out');
-  const parseBtn = document.getElementById('t9-parse');
-  const aiBtn = document.getElementById('t9-ai-audit');
-  const stopBtn = document.getElementById('t9-stop');
-  let controller = null;
+  const view = document.getElementById('itkit-v17-packet-analyser');
+  if (!view) return;
 
-  function activateTool(name) {
-    const isT9 = name === 'packet-analyser';
-    if (panel) panel.style.display = isT9 ? 'block' : 'none';
-    document.querySelectorAll('[data-tool-view]').forEach(el => {
-      if (el.id !== 'tool-packet-analyser') {
-        el.style.display = isT9 ? 'none' : '';
+  const inp = document.getElementById('v17-pkt-input');
+  const flt = document.getElementById('v17-pkt-filter');
+  const flagsEl = document.getElementById('v17-pkt-flags');
+  const aiEl = document.getElementById('v17-pkt-ai-out');
+  const parseBtn = document.getElementById('v17-pkt-parse');
+  const aiBtn = document.getElementById('v17-pkt-ai');
+  const stopBtn = document.getElementById('v17-pkt-stop');
+  let abortCtrl = null;
+
+  function findMainContainer() {
+    return document.querySelector('main') ||
+           document.querySelector('.main-content') ||
+           document.querySelector('.content') ||
+           document.querySelector('#workspace') ||
+           document.querySelector('#app-main');
+  }
+
+  const mainEl = findMainContainer();
+  if (mainEl && view.parentElement !== mainEl) {
+    mainEl.appendChild(view);
+  }
+
+  function setActive(isPacketTool) {
+    view.style.display = isPacketTool ? 'block' : 'none';
+    if (!mainEl) return;
+    Array.from(mainEl.children).forEach(child => {
+      if (child === view) return;
+      if (isPacketTool) {
+        if (child.dataset.v17PrevDisplay === undefined) {
+          child.dataset.v17PrevDisplay = child.style.display || '';
+        }
+        child.style.display = 'none';
+      } else if (child.dataset.v17PrevDisplay !== undefined) {
+        child.style.display = child.dataset.v17PrevDisplay;
+        delete child.dataset.v17PrevDisplay;
       }
     });
     document.querySelectorAll('[data-tool]').forEach(el => {
-      el.classList.toggle('active', el.getAttribute('data-tool') === name);
+      el.classList.toggle('active', el.getAttribute('data-tool') === 'packet-analyser' && isPacketTool);
     });
   }
 
-  window.itkitSelectTool = function(name) {
-    activateTool(name);
-    if (panel && name === 'packet-analyser') panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  };
-
   document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-tool]');
-    if (!btn) return;
-    const name = btn.getAttribute('data-tool');
-    if (name === 'packet-analyser') {
-      activateTool('packet-analyser');
-    } else if (panel && panel.style.display === 'block') {
-      panel.style.display = 'none';
+    const trigger = e.target.closest('[data-tool], .tool-card, [onclick*="packet-analyser"]');
+    if (!trigger) {
+      const txt = (e.target.textContent || '').trim();
+      if (txt === 'Network Packet Analyser' && e.target.closest('aside, nav, .sidebar, .cards, .grid')) {
+        setActive(true);
+      }
+      return;
     }
+    const toolAttr = (trigger.getAttribute('data-tool') || '').toLowerCase();
+    const isPkt = toolAttr === 'packet-analyser' || /packet analyser/i.test(trigger.textContent || '');
+    setActive(isPkt);
   });
 
-  function analyzeLines() {
-    const q = (flt && flt.value || '').trim().toLowerCase();
-    const lines = (inp && inp.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  function analyze() {
+    const q = ((flt && flt.value) || '').trim().toLowerCase();
+    const lines = ((inp && inp.value) || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const filtered = q ? lines.filter(l => l.toLowerCase().includes(q)) : lines;
     const flagged = [];
-    filtered.forEach((line, idx) => {
-      const hits = SUSPICIOUS.filter(s => s.re.test(line)).map(s => s.tag);
-      if (hits.length) flagged.push({ idx: idx + 1, line, hits });
+    filtered.forEach((line, i) => {
+      const hits = RULES.filter(r => r.re.test(line)).map(r => r.tag);
+      if (hits.length) flagged.push({ i: i + 1, line, hits });
     });
     return { total: lines.length, matched: filtered.length, flagged };
   }
 
-  if (parseBtn && flagsBox) {
+  if (parseBtn && flagsEl) {
     parseBtn.addEventListener('click', () => {
-      const res = analyzeLines();
+      const res = analyze();
       if (!res.matched) {
-        flagsBox.innerHTML = '<span style="color:#9ca3af;">No matching flows.</span>';
+        flagsEl.innerHTML = '<span style="color:#9ca3af;">No matching packets/flows.</span>';
         return;
       }
-      const head = `<div style="margin-bottom:6px;color:#fca5a5;">Flows: ${res.matched}/${res.total} · Suspicious hits: <strong>${res.flagged.length}</strong></div>`;
+      const header = `<div style="margin-bottom:8px;color:#fca5a5;">Flows: ${res.matched}/${res.total} · Suspicious: <strong>${res.flagged.length}</strong></div>`;
       if (!res.flagged.length) {
-        flagsBox.innerHTML = head + '<span style="color:#4ade80;">No high-confidence anomalies detected by local heuristics.</span>';
+        flagsEl.innerHTML = header + '<span style="color:#4ade80;">No suspicious anomalies matched local rules.</span>';
         return;
       }
-      const rows = res.flagged.map(f => {
+      flagsEl.innerHTML = header + res.flagged.map(f => {
         const esc = f.line.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-        return `<div style="padding:3px 0;border-bottom:1px solid #1b1b22;"><span style="color:#ef4444;">#${f.idx} [${f.hits.join(', ')}]</span> ${esc}</div>`;
+        return `<div style="padding:4px 0;border-bottom:1px solid #1b1b24;"><span style="color:#ef4444;">#${f.i} [${f.hits.join(', ')}]</span> ${esc}</div>`;
       }).join('');
-      flagsBox.innerHTML = head + rows;
     });
   }
 
-  if (aiBtn && aiOut) {
+  if (aiBtn && aiEl) {
     aiBtn.addEventListener('click', async () => {
-      if (controller) controller.abort();
-      controller = new AbortController();
-      const res = analyzeLines();
-      const sample = (res.flagged.length ? res.flagged.map(f => `[${f.hits.join(',')}] ${f.line}`) : (inp.value || '').split(/\r?\n/).filter(Boolean)).slice(0, 60).join('\n');
-      if (!sample.trim()) {
-        aiOut.textContent = 'Paste packet/flow lines first.';
+      if (abortCtrl) abortCtrl.abort();
+      abortCtrl = new AbortController();
+      const res = analyze();
+      const payload = (res.flagged.length
+        ? res.flagged.map(f => `[${f.hits.join(',')}] ${f.line}`)
+        : ((inp && inp.value) || '').split(/\r?\n/).filter(Boolean)
+      ).slice(0, 60).join('\n');
+      if (!payload.trim()) {
+        aiEl.textContent = 'Paste packet/flow lines first.';
         return;
       }
-      aiOut.textContent = 'Streaming local AI audit (qwen3.5:9b)...\n';
+      aiEl.textContent = 'Streaming local AI triage (qwen3.5:9b)...\n';
       try {
-        const r = await fetch('/api/chat', {
+        const resp = await fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
+          signal: abortCtrl.signal,
           body: JSON.stringify({
             model: 'qwen3.5:9b',
             keep_alive: '15m',
             stream: true,
             messages: [
-              { role: 'system', content: 'You are a SOC/DFIR packet analyst. Identify suspicious flows, MITRE ATT&CK hypotheses, IOCs, and exact containment/firewall commands concisely.' },
-              { role: 'user', content: 'Audit these packet/flow lines:\n' + sample }
+              { role: 'system', content: 'You are a SOC/DFIR packet analyst. Summarize suspicious flows, MITRE ATT&CK hypotheses, IOCs, and exact containment commands concisely.' },
+              { role: 'user', content: 'Audit these packet/flow lines:\n' + payload }
             ]
           })
         });
-        const reader = r.body.getReader();
+        const reader = resp.body.getReader();
         const dec = new TextDecoder();
         let buf = '';
         while (true) {
@@ -832,19 +854,19 @@
             try {
               const obj = JSON.parse(line);
               const chunk = (obj.message && obj.message.content) || obj.response || '';
-              if (chunk) aiOut.textContent += chunk;
+              if (chunk) aiEl.textContent += chunk;
             } catch {}
           }
         }
       } catch (err) {
-        if (err.name !== 'AbortError') aiOut.textContent += '\n[AI error] ' + err.message;
+        if (err.name !== 'AbortError') aiEl.textContent += '\n[AI error] ' + err.message;
       }
     });
   }
 
   if (stopBtn) {
     stopBtn.addEventListener('click', () => {
-      if (controller) { controller.abort(); controller = null; aiOut.textContent += '\n[Stopped]'; }
+      if (abortCtrl) { abortCtrl.abort(); abortCtrl = null; aiEl.textContent += '\n[Stopped]'; }
     });
   }
 })();

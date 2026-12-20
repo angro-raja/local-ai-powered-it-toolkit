@@ -1,4 +1,4 @@
-﻿const http = require('http');
+const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
@@ -51,7 +51,7 @@ function proxyOllama(req, res) {
     const remainingMs = Math.max(0, STANDBY_MS - (Date.now() - lastActivity));
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({
-      version: '1.4.0',
+      version: '1.7.0',
       standbyMinutes: 15,
       activeStreams,
       lastModel,
@@ -161,5 +161,5 @@ http.createServer((req, res) => {
     res.end(data);
   });
 }).listen(listenPort, listenHost, () => {
-  console.log(`ITKit v1.4 listening on http://${listenHost}:${listenPort}`);
+  console.log(`ITKit v1.7 listening on http://${listenHost}:${listenPort}`);
 });
