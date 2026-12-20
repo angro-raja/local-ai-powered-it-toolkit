@@ -231,7 +231,36 @@
     <section id="tab-linux" class="panel hidden"><div class="panel-top"><div><h2>Linux Bash / CLI</h2><p>Commands</p></div><span class="pill">LINUX</span></div><input id="lq" placeholder="Search..." /><table><thead><tr><th>Command</th><th>Description</th><th></th></tr></thead><tbody id="lb"></tbody></table></section>
     <section id="tab-killer" class="panel hidden"><div class="panel-top"><div><h2>Killer Scripts</h2><p>SteveTheKiller/killer-scripts</p></div><span class="pill">POWERSHELL</span></div><div class="row" style="margin-top:0"><a class="btn-sec" href="https://github.com/SteveTheKiller/killer-scripts" target="_blank" rel="noreferrer">Open Repo</a><button class="btn-sec" data-copy="git clone https://github.com/SteveTheKiller/killer-scripts.git">Copy git clone</button></div><input id="kq" placeholder="Filter..." /><div id="klist" style="margin-top:14px"></div></section>
     <section id="tab-search" class="panel hidden"><div class="panel-top"><div><h2>Search Results</h2><p>Matching entries across tools and references.</p></div><span class="pill">SEARCH</span></div><div id="search-res"></div></section>
-  </main>
+  <section class="tool-panel hidden" id="tool-proto-analyser" data-tool="proto-analyser">
+  <div class="panel-head">
+    <h3>Network Protocol Analyser</h3>
+    <span class="muted">Wireshark-style filter + stream summary + AI protocol diagnostics</span>
+  </div>
+  <div class="grid-2">
+    <div>
+      <label for="pa-filter">Display / BPF Filter</label>
+      <input id="pa-filter" type="text" placeholder="e.g. tcp.port==443 or dns or retrans" />
+    </div>
+    <div>
+      <label for="pa-source">Capture Source</label>
+      <select id="pa-source">
+        <option value="tshark/tcpdump">tshark / tcpdump</option>
+        <option value="pktmon/netsh">Windows pktmon / netsh</option>
+        <option value="sockets/arp">Sockets &amp; ARP snapshot</option>
+      </select>
+    </div>
+  </div>
+  <label for="pa-input">Packet / Flow Dump</label>
+  <textarea id="pa-input" rows="10" placeholder="Paste tshark, tcpdump -nnvvv, pktmon hex/summary, or connection lines..."></textarea>
+  <div class="row-actions">
+    <button class="btn-sec" id="pa-sample">Load Sample</button>
+    <button class="btn-sec" id="pa-parse">Parse Flows</button>
+    <button class="btn-pri" id="pa-analyze">AI Protocol Audit</button>
+  </div>
+  <div class="card" id="pa-summary"><strong>Flows:</strong> 0 | <strong>Protocols:</strong> none</div>
+  <pre class="output" id="pa-output"></pre>
+</section>
+</main>
 
   <script>
     const $ = id => document.getElementById(id);
@@ -570,6 +599,92 @@
         pill.className = 'pill';
       }
     } catch {}
+  });
+})();
+</script>
+<script id="itkit-proto-analyser-js">
+(() => {
+  const input = document.getElementById('pa-input');
+  const filterEl = document.getElementById('pa-filter');
+  const sourceEl = document.getElementById('pa-source');
+  const summaryEl = document.getElementById('pa-summary');
+  const outEl = document.getElementById('pa-output');
+  const sampleBtn = document.getElementById('pa-sample');
+  const parseBtn = document.getElementById('pa-parse');
+  const analyzeBtn = document.getElementById('pa-analyze');
+  if (!input || !analyzeBtn) return;
+
+  const sample = [
+    '12.0014 10.0.2.15:51422 -> 1.1.1.1:53 DNS Standard query 0x8a1c AAAA api.github.com',
+    '12.0441 10.0.2.15:51423 -> 140.82.121.4:443 TCP [SYN] Seq=0 Win=64240',
+    '12.0890 140.82.121.4:443 -> 10.0.2.15:51423 TCP [SYN, ACK] Seq=0 Ack=1',
+    '18.4120 10.0.2.15:51423 -> 140.82.121.4:443 TCP [TCP Retransmission] Len=1460',
+    '19.1002 192.168.1.50:445 -> 192.168.1.10:59812 SMB2 Session Setup Request'
+  ].join('\n');
+
+  function parseFlows() {
+    const filter = (filterEl.value || '').trim().toLowerCase();
+    const lines = (input.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const matched = filter
+      ? lines.filter(l => l.toLowerCase().includes(filter.replace(/==/g, ' ').split(/\s+or\s+/)[0]))
+      : lines;
+
+    const protoCounts = {};
+    const flows = new Set();
+    for (const line of matched) {
+      const m = line.match(/(\d+\.\d+\.\d+\.\d+(?::\d+)?)\s*(?:->|>)\s*(\d+\.\d+\.\d+\.\d+(?::\d+)?)/);
+      if (m) flows.add(`${m[1]} -> ${m[2]}`);
+      const pm = line.match(/\b(DNS|TLS|HTTPS|HTTP|SMB2?|RDP|SSH|ICMP|ARP|TCP|UDP)\b/i);
+      const proto = pm ? pm[1].toUpperCase() : 'OTHER';
+      protoCounts[proto] = (protoCounts[proto] || 0) + 1;
+    }
+
+    const protoText = Object.entries(protoCounts).map(([k, v]) => `${k}:${v}`).join(', ') || 'none';
+    summaryEl.innerHTML = `<strong>Flows:</strong> ${flows.size} | <strong>Lines:</strong> ${matched.length} | <strong>Protocols:</strong> ${protoText}`;
+    return { matched, protoText, flowCount: flows.size };
+  }
+
+  sampleBtn?.addEventListener('click', () => { input.value = sample; parseFlows(); });
+  parseBtn?.addEventListener('click', parseFlows);
+
+  analyzeBtn.addEventListener('click', async () => {
+    const { matched, protoText, flowCount } = parseFlows();
+    if (!matched.length) {
+      outEl.textContent = 'No matching packet/flow lines to analyze.';
+      return;
+    }
+    outEl.textContent = '';
+    const prompt = [
+      'Act as a senior network protocol analyst (Wireshark/tshark level).',
+      `Source: ${sourceEl.value}`,
+      `Filter: ${filterEl.value || 'none'}`,
+      `Detected flows: ${flowCount}, protocol counts: ${protoText}`,
+      'Analyze anomalies, retransmissions, TLS/DNS/SMB risks, give exact Wireshark/BPF filters, and safe remediation steps:',
+      matched.slice(0, 120).join('\n')
+    ].join('\n\n');
+
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: 'qwen3.5:9b', prompt, stream: true, keep_alive: '15m' })
+    });
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      const parts = buf.split('\n');
+      buf = parts.pop() || '';
+      for (const p of parts) {
+        if (!p.trim()) continue;
+        try {
+          const j = JSON.parse(p);
+          if (j.response) outEl.textContent += j.response;
+        } catch {}
+      }
+    }
   });
 })();
 </script>

@@ -52,7 +52,7 @@ itkit stop
 ```
 
 ## Features
-- **8 AI Tools (Real-Time NDJSON Streaming):**
+- **9 AI Tools (Real-Time NDJSON Streaming):**
   - **Log & Error Analysis** - severity, root cause, remediation commands, prevention
   - **Zero-Dep Sockets & ARP** - inspect connections, ports, PIDs, and ARP anomalies without external drivers
   - **Monitoring Report** - CPU, RAM, disk, and ZFS health summaries
@@ -61,6 +61,7 @@ itkit stop
   - **Firewall Rules** - UFW, nftables, and Windows Firewall rule builder
   - **Incident Report** - concise post-mortem drafts from raw logs
   - **CLI Command Explainer** - flag breakdown, risk level, and safer dry-run alternatives
+  - **Network Protocol Analyser** - Wireshark-style flow parsing, BPF/display filter matching, and AI protocol diagnostics
 - **Server Ops:** Inventory templates, PowerShell playbooks (WinRM / SSH / Local), and zero-dependency socket/ARP/`pktmon` script builder.
 - **References:** Ports & Services, Windows CMD/PS commands, Linux Bash/CLI commands, and Killer Scripts.
 - **Safe 15-Minute Standby:** Requests default to `keep_alive: "15m"`, and the proxy unloads idle models after 15 minutes without interrupting active streams (live countdown in the top bar).
