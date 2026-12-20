@@ -31,6 +31,11 @@ itkit
 ```
 Starts the local server on `http://127.0.0.1:8765` (proxying Ollama on `127.0.0.1:11434`) and opens the UI in your browser.
 
+## Smart Install (npm + optional Ollama/model prompt)
+```powershell
+npm config set allow-scripts=local-ai-powered-it-toolkit --location=user | Out-Null; npm install -g --allow-scripts=local-ai-powered-it-toolkit github:angro-raja/local-ai-powered-it-toolkit; itkit
+```
+
 ## CLI Commands
 | Command | What it does |
 | --- | --- |
