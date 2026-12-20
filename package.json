@@ -1,7 +1,7 @@
 ﻿{
   "name": "local-ai-powered-it-toolkit",
   "version": "1.4.0",
-  "description": "Zero-dependency local IT & Server Ops toolkit powered by Ollama (qwen3.5:9b) with real-time streaming diagnostics, Network Protocol Analyser, and safe 15-minute model standby.",
+  "description": "Zero-dependency local IT & Server Ops toolkit powered by Ollama (qwen3.5:9b).",
   "main": "serve.js",
   "files": [
     "bin/",
@@ -15,23 +15,7 @@
     "itkit": "./bin/itkit.cmd"
   },
   "scripts": {
-    "start": "node serve.js",
-    "postinstall": "node scripts/postinstall.js",
-    "install:all": "node scripts/npm-run.js install:all",
-    "install:cli": "node scripts/npm-run.js install:cli",
-    "model:pull": "node scripts/npm-run.js model:pull",
-    "model:list": "node scripts/npm-run.js model:list",
-    "uninstall:all": "node scripts/npm-run.js uninstall:all",
-    "uninstall:cli": "node scripts/npm-run.js uninstall:cli"
+    "start": "node serve.js"
   },
-  "keywords": [
-    "ollama",
-    "qwen3.5",
-    "sysadmin",
-    "server-ops",
-    "diagnostics",
-    "protocol-analyser",
-    "cli"
-  ],
   "license": "MIT"
 }

@@ -1,36 +1,19 @@
-# ITKit v1.4 - Local IT & Server Ops Toolkit
+# ITKit v1.4
 
-Zero-dependency local IT & Server Ops web toolkit powered by **Ollama** (`qwen3.5:9b`). Includes real-time NDJSON streaming diagnostics, **Network Protocol Analyser**, zero-dep socket/ARP/`pktmon` audits, Server Ops playbooks, CLI references, and a safe **15-minute model standby** mechanism (click the standby pill to unload idle models immediately). No Desktop shortcuts are created.
+Zero-dependency local IT & Server Ops web toolkit powered by **Ollama** (`qwen3.5:9b`), with NDJSON streaming, **Network Protocol Analyser**, and safe 15-minute model standby.
 
-## Requirements
-- **Windows 10 / 11**
-- **Node.js** 18+ (includes `npm`)
-- **Ollama** installed and running locally (`http://127.0.0.1:11434`)
-
-## Install via npm (No Git Clone)
-```powershell
+## 1. Install
+```cmd
 npm install -g github:angro-raja/local-ai-powered-it-toolkit
 ```
-During installation, npm asks separately whether to pull the `qwen3.5:9b` model (`[y/N]`).
 
-Optional non-interactive flags:
-```powershell
-# Pull model automatically
-\="1"; npm install -g github:angro-raja/local-ai-powered-it-toolkit
-
-# Skip model prompt
-\="1"; npm install -g github:angro-raja/local-ai-powered-it-toolkit
-```
-
-## Model Management
-```powershell
+## 2. Model (optional)
+```cmd
 ollama pull qwen3.5:9b
-ollama list
-ollama run qwen3.5:9b "ping"
 ```
 
-## Usage
-Open a **new** CMD or PowerShell window after installing:
+## 3. Run
+Open a **new** CMD or PowerShell window:
 ```cmd
 itkit
 itkit status
@@ -38,39 +21,19 @@ itkit stop
 ```
 
 ## Features
-- **Tools (Real-Time NDJSON Streaming):**
-  - **Log & Error Analysis** - severity, root cause, remediation commands, prevention
-  - **Network Protocol Analyser** - Wireshark-style flow parsing, BPF/display filter matching, and protocol diagnostics
-  - **Zero-Dep Sockets & ARP** - inspect connections, ports, PIDs, and ARP anomalies without external drivers
-  - **Monitoring Report** - CPU, RAM, disk, and ZFS health summaries
-  - **Config & Security Audit** - SSHD, Nginx, UFW, and Compose hardening review
-  - **Script Generator** - PowerShell/Bash generation plus `SteveTheKiller/killer-scripts` quick-load cards
-  - **Firewall Rules** - UFW, nftables, and Windows Firewall rule builder
-  - **Incident Report** - concise post-mortem drafts from raw logs
-  - **CLI Command Explainer** - flag breakdown, risk level, and safer dry-run alternatives
-- **Server Ops:** Inventory templates, PowerShell playbooks (WinRM / SSH / Local), and zero-dependency socket/ARP/`pktmon` script builder.
-- **References:** Ports & Services, Windows CMD/PS commands, Linux Bash/CLI commands, and Killer Scripts.
-- **Safe 15-Minute Standby:** Requests default to `keep_alive: "15m"`, proxy unloads idle models after 15 minutes without interrupting active streams, and clicking the top-bar standby pill unloads immediately.
-- **Streaming Telemetry:** Elapsed timer, progress indicator, token counter, tokens/sec readout, and Stop button.
+- **Network Protocol Analyser** - flow parsing, filters, and protocol diagnostics
+- **Log & Error Analysis**, **Zero-Dep Sockets & ARP**, **Monitoring Report**, **Config & Security Audit**, **Script Generator**, **Firewall Rules**, **Incident Report**, **CLI Command Explainer**
+- **Server Ops & References** - playbooks, ports, CMD/PowerShell/Linux references
+- **Safe 15m Standby** - `keep_alive: "15m"`, auto-unload after 15 min idle, click the top-bar pill to unload now
 
 ## Uninstall
-
-### Uninstall WITH model (deletes `qwen3.5:9b`, cleans PATH, removes npm package)
-```powershell
+```cmd
+npm uninstall -g local-ai-powered-it-toolkit
+```
+Optional (remove model too):
+```cmd
 ollama rm qwen3.5:9b
-npm uninstall -g local-ai-powered-it-toolkit
 ```
-
-### Uninstall WITHOUT model (keeps `qwen3.5:9b`, cleans PATH, removes npm package)
-```powershell
-npm uninstall -g local-ai-powered-it-toolkit
-```
-
-## Troubleshooting
-- **`itkit` hits another binary:** Run `where.exe itkit`; remove stray copies (e.g. old Python scripts or `System32` leftovers) and reopen CMD.
-- **OLLAMA: OFFLINE:** Start Ollama (`ollama serve` or tray app) on `127.0.0.1:11434`.
-- **Model missing:** Run `ollama pull qwen3.5:9b` and click **Ping**.
-- **Port 8765 busy:** Run `itkit stop`, then `itkit`.
 
 ## License
 MIT
