@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ITKit v2.1</title>
+  <title>ITKit v2.3</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%226%22%20fill%3D%22%2326060e%22%20stroke%3D%22%23ff2e55%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M8%2010.5%20L14.5%2016%20L8%2021.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff2e55%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cline%20x1%3D%2217.5%22%20y1%3D%2222.5%22%20x2%3D%2224%22%20y2%3D%229.5%22%20stroke%3D%22%23ff2e55%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
 <style>
@@ -149,7 +149,7 @@
 <body>
   <aside>
     <div class="brand" data-open="home">
-      <div class="brand-row"><h1>ITKit</h1><span>v2.1</span></div>
+      <div class="brand-row"><h1>ITKit</h1><span>v2.3</span></div>
       <div class="brand-rule"></div>
     </div>
 
@@ -165,8 +165,7 @@
         <button class="tool-btn" data-open="ai-postmortem">Incident Report</button>
         <button class="tool-btn" data-open="ai-explain">CLI Command Explainer</button>
       
-  <button type="button" class="tool-btn nav-item" data-tool="packet-analyser">Network Packet Analyser</button>
-</div>
+  </div>
     </details>
 
     <details class="nav-dd">
@@ -203,7 +202,7 @@
     </div>
 
     <section id="tab-home" class="panel">
-      <div class="panel-top"><div><h2>ITKit v2.1</h2><p>Real-time streaming diagnostics, Server Ops playbooks, and CLI Manuals.</p></div><span class="pill">OLLAMA PROXY</span></div>
+      <div class="panel-top"><div><h2>ITKit v2.3</h2><p>Real-time streaming diagnostics, Server Ops playbooks, and CLI Manuals.</p></div><span class="pill">OLLAMA PROXY</span></div>
       <div class="hub-sec"><h3 class="hub-title">AI Tools</h3><div class="hub-grid">
         <button class="hub-btn" data-open="ai-logs"><strong>Log &amp; Error Analysis</strong><span>Root cause, severity, and remediation commands</span></button>
         <button class="hub-btn" data-open="ai-net"><strong>Zero-Dep Sockets &amp; ARP</strong><span>Socket and ARP anomaly inspection</span></button>
@@ -214,8 +213,7 @@
         <button class="hub-btn" data-open="ai-postmortem"><strong>Incident Report</strong><span>Turn raw logs into a concise post-mortem</span></button>
         <button class="hub-btn" data-open="ai-explain"><strong>CLI Command Explainer</strong><span>Flags, risk level, and safer alternatives</span></button>
       
-  <button type="button" class="tool-btn nav-item" data-tool="packet-analyser">Network Packet Analyser</button>
-</div></div>
+  </div></div>
       <div class="hub-sec"><h3 class="hub-title">Server Ops &amp; Manuals</h3><div class="hub-grid">
         <button class="hub-btn" data-open="wd-servers"><strong>Servers &amp; Playbooks</strong><span>WinRM / SSH / Local templates</span></button>
         <button class="hub-btn" data-open="wd-net"><strong>Zero-Dep Net Audit (PS)</strong><span>Sockets, ARP, and pktmon script</span></button>
@@ -905,402 +903,24 @@
 
 
 
-<!-- ITKIT_V21_CAPTURE_START -->
-<section id="itkit-v17-packet-analyser" data-itkit-panel="packet-analyser" style="display:none;background:#0b0b0e;border:1px solid #3a151b;border-radius:12px;padding:16px;margin:12px 0;color:#f3f4f6;font-family:Inter,Segoe UI,sans-serif;box-sizing:border-box;">
-  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
-    <div>
-      <div style="font-size:17px;font-weight:700;color:#ff453a;">Network Packet Analyser <span style="font-size:12px;color:#9ca3af;font-weight:500;">· AI Tool #9 · v2.1</span></div>
-      <div style="font-size:12px;color:#a1a1aa;">Live capture stream, display filter, heuristic risk scoring, packet inspector &amp; local AI triage.</div>
-    </div>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;font-family:Consolas,monospace;font-size:12px;background:#121217;border:1px solid #262630;border-radius:8px;padding:6px 12px;">
-      <span>Status: <strong id="v21-st" style="color:#fca5a5;">STOPPED</strong></span>
-      <span>Backend: <strong id="v21-be" style="color:#e5e7eb;">-</strong></span>
-      <span>Total: <strong id="v21-tot" style="color:#fff;">0</strong></span>
-      <span>Flagged: <strong id="v21-flg" style="color:#ef4444;">0</strong></span>
-    </div>
-  </div>
-  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
-    <input id="v21-filter" type="text" placeholder="Filter (tcp, 4444, SYN, ARP, DNS...)" style="flex:1;min-width:200px;background:#070709;color:#fff;border:1px solid #2c2c36;border-radius:8px;padding:7px 10px;font-size:13px;">
-    <select id="v21-iface" style="background:#070709;color:#fff;border:1px solid #2c2c36;border-radius:8px;padding:7px 10px;font-size:13px;">
-      <option value="auto">auto (default)</option>
-      <option value="sim">sim-stream</option>
-    </select>
-    <button type="button" id="v21-start" style="background:#15803d;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Start</button>
-    <button type="button" id="v21-stop" style="background:#991b1b;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Stop</button>
-    <button type="button" id="v21-clear" style="background:#272730;color:#e5e7eb;border:1px solid #3f3f4d;border-radius:8px;padding:7px 12px;cursor:pointer;">Clear</button>
-    <button type="button" id="v21-export" style="background:#1f1f27;color:#e5e7eb;border:1px solid #3f3f4d;border-radius:8px;padding:7px 12px;cursor:pointer;">Export</button>
-    <button type="button" id="v21-ai" style="background:#dc2626;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Local AI Audit</button>
-    <button type="button" id="v21-close" style="background:#18181f;color:#d1d5db;border:1px solid #343442;border-radius:8px;padding:7px 12px;cursor:pointer;">Close</button>
-  </div>
-  <div style="border:1px solid #24242d;border-radius:8px;overflow:auto;max-height:300px;background:#060608;">
-    <table style="width:100%;border-collapse:collapse;font-family:Consolas,monospace;font-size:12px;">
-      <thead style="position:sticky;top:0;background:#121218;color:#9ca3af;text-align:left;">
-        <tr><th style="padding:6px 8px;">#</th><th style="padding:6px 8px;">Time</th><th style="padding:6px 8px;">Source</th><th style="padding:6px 8px;">Destination</th><th style="padding:6px 8px;">Proto</th><th style="padding:6px 8px;">Info</th><th style="padding:6px 8px;">Risk</th></tr>
-      </thead>
-      <tbody id="v21-tbody"><tr><td colspan="7" style="padding:14px;color:#71717a;text-align:center;">Click Start for live packets.</td></tr></tbody>
-    </table>
-  </div>
-  <div id="v21-detail" style="margin-top:8px;background:#08080b;border:1px solid #22222b;border-radius:8px;padding:10px;font-family:Consolas,monospace;font-size:12px;color:#d1d5db;white-space:pre-wrap;">Ready.</div>
-  <pre id="v21-ai-out" style="margin-top:10px;background:#070507;border:1px solid #45151b;border-radius:8px;padding:12px;font-family:Consolas,monospace;font-size:12px;max-height:220px;overflow:auto;color:#fecaca;white-space:pre-wrap;">Local AI triage output appears here (qwen3.5:9b, keep_alive: 15m).</pre>
-</section>
-<script id="itkit-v21-core">
+
+
+<!-- ITKIT_V23_CLEAN_START -->
+<script id="itkit-v23-restore">
 (function(){
-  const PANEL_ID = "itkit-v17-packet-analyser";
-  const RULES = [
-    { tag: "SYN-SCAN", re: /Flags [S]|SYN(?!.*ACK)/i },
-    { tag: "SUS-PORT", re: /[:.](4444|1337|31337|5555|6667|9001|5900|23)/ },
-    { tag: "ARP-SPOOF", re: /arp.*reply|duplicate ip|is-at/i },
-    { tag: "DNS-TUNNEL", re: /(TXT|NULL).{0,40}[a-z0-9_-]{24,}/i }
-  ];
-  const packets = [];
-  let es = null, fallbackTimer = null, isOpen = false, running = false, simIdx = 0;
-
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
-
-  function setStatus(isRun, backend) {
-    running = Boolean(isRun);
-    if ($("v21-st")) { $("v21-st").textContent = running ? "RUNNING" : "STOPPED"; $("v21-st").style.color = running ? "#4ade80" : "#fca5a5"; }
-    if ($("v21-be") && backend) $("v21-be").textContent = backend;
-  }
-
-  function render() {
-    const q = (($("v21-filter") && $("v21-filter").value) || "").trim().toLowerCase();
-    const rows = packets.filter(p => !q || (p.info+" "+p.src+" "+p.dst+" "+p.proto).toLowerCase().includes(q)).slice(-200);
-    if ($("v21-tot")) $("v21-tot").textContent = String(packets.length);
-    if ($("v21-flg")) $("v21-flg").textContent = String(packets.filter(p => p.hits.length).length);
-    const tb = $("v21-tbody");
-    if (!tb) return;
-    if (!rows.length) { tb.innerHTML = '<tr><td colspan="7" style="padding:14px;color:#71717a;text-align:center;">No matching packets.</td></tr>'; return; }
-    tb.innerHTML = rows.map(p => (
-      '<tr data-no="' + p.no + '" style="cursor:pointer;border-bottom:1px solid #1a1a22;background:' + (p.hits.length ? "#2a0e12" : "transparent") + ';">'
-      + '<td style="padding:5px 8px;color:#71717a;">' + p.no + '</td>'
-      + '<td style="padding:5px 8px;color:#9ca3af;">' + esc(p.ts) + '</td>'
-      + '<td style="padding:5px 8px;">' + esc(p.src) + '</td>'
-      + '<td style="padding:5px 8px;">' + esc(p.dst) + '</td>'
-      + '<td style="padding:5px 8px;color:#60a5fa;">' + esc(p.proto) + '</td>'
-      + '<td style="padding:5px 8px;">' + esc(p.info.slice(0, 120)) + '</td>'
-      + '<td style="padding:5px 8px;color:' + (p.hits.length ? "#f87171" : "#4ade80") + ';">' + (p.hits.join(",") || "OK") + '</td></tr>'
-    )).join("");
-  }
-
-  function pushPacket(raw, ts) {
-    const info = String(raw || "").trim();
-    if (!info) return;
-    const m = info.match(/([0-9.]+)(?:[:.](d+))?s*>s*([0-9.]+)(?:[:.](d+))?/);
-    const src = m ? (m[1] + (m[2] ? ":" + m[2] : "")) : "-";
-    const dst = m ? (m[3] + (m[4] ? ":" + m[4] : "")) : "-";
-    const proto = /ARP/i.test(info) ? "ARP" : (/443|TLS/i.test(info) ? "TLS" : (/53|DNS|TXT/i.test(info) ? "DNS" : (/UDP/i.test(info) ? "UDP" : "TCP")));
-    const hits = RULES.filter(r => r.re.test(info)).map(r => r.tag);
-    packets.push({ no: packets.length + 1, ts: ts || new Date().toISOString().slice(11, 23), src, dst, proto, info, hits });
-    if (packets.length > 1000) packets.shift();
-    render();
-  }
-
-  function hostFor(panel) {
-    return document.querySelector("main") || document.querySelector(".main-content") || document.querySelector(".content") || document.querySelector("#workspace");
-  }
-
-  function openPanel() {
-    isOpen = true;
-    const p = $(PANEL_ID);
-    if (!p) return;
-    const host = hostFor(p);
-    if (host && host !== document.body) {
-      if (p.parentElement !== host) host.appendChild(p);
-      Array.from(host.children).forEach(el => {
-        if (el === p || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
-        if (el.dataset.v21Prev === undefined) el.dataset.v21Prev = el.style.display || "";
-        el.style.display = "none";
-      });
-      p.style.position = "relative";
-      p.style.display = "block";
-    } else {
-      p.style.position = "fixed";
-      p.style.top = "56px";
-      p.style.left = "260px";
-      p.style.right = "12px";
-      p.style.bottom = "12px";
-      p.style.overflow = "auto";
-      p.style.zIndex = "9999";
-      p.style.display = "block";
-    }
-    connectSSE();
-  }
-
-  function closePanel() {
-    isOpen = false;
-    const p = $(PANEL_ID);
-    if (p) p.style.display = "none";
-    const host = p ? hostFor(p) : null;
-    if (host) {
-      Array.from(host.children).forEach(el => {
-        if (el === p || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
-        if (el.dataset.v21Prev !== undefined) { el.style.display = el.dataset.v21Prev; delete el.dataset.v21Prev; }
-      });
-    }
-  }
-
-  window.itkitOpenPacketAnalyser = openPanel;
-  window.itkitClosePacketAnalyser = closePanel;
-  window.itkitPushPacket = pushPacket;
-  window.itkitSetCaptureStatus = setStatus;
-
-  function connectSSE() {
-    if (es) { try { es.close(); } catch {} }
-    try {
-      es = new EventSource("/api/capture/stream");
-      es.onmessage = ev => {
-        try {
-          const d = JSON.parse(ev.data);
-          if (d.type === "packet") pushPacket(d.raw, d.ts);
-          else if (d.type === "status") setStatus(Boolean(d.running), d.backend);
-        } catch {}
-      };
-    } catch {}
-  }
-
-  function startFallbackTicker() {
-    if (fallbackTimer) clearInterval(fallbackTimer);
-    const lines = [
-      "10.0.0.12.51422 > 1.1.1.1.443: Flags [P.], seq 101, win 64240, TLSv1.3",
-      "10.0.0.88.39104 > 10.0.0.1.4444: Flags [S], seq 901, win 1024",
-      "ARP, Reply 192.168.1.1 is-at aa:bb:cc:dd:ee:ff (duplicate IP)"
-    ];
-    fallbackTimer = setInterval(() => {
-      if (!running) return;
-      pushPacket(lines[simIdx++ % lines.length]);
-    }, 1100);
-  }
-
-  document.addEventListener("click", e => {
-    const p = $(PANEL_ID);
-    if (p && p.contains(e.target)) return;
-    const el = e.target.closest("[data-tool], button, a, li, div");
-    if (!el) return;
-    const dt = el.getAttribute && el.getAttribute("data-tool");
-    const txt = (el.textContent || "").replace(/s+/g, " ").trim();
-    if (dt === "packet-analyser" || (el.children.length <= 4 && /^network packet (analy[sz]er|tracer)/i.test(txt) && txt.length < 100)) {
-      e.preventDefault(); e.stopImmediatePropagation(); openPanel();
-      setTimeout(openPanel, 60);
-    } else if (isOpen && (dt || el.closest(".brand, .logo, [data-view], a[href='#']"))) {
-      closePanel();
-    }
-  }, true);
-
-  function boot() {
-    if ($("v21-close")) $("v21-close").onclick = closePanel;
-    if ($("v21-filter")) $("v21-filter").oninput = render;
-    if ($("v21-clear")) $("v21-clear").onclick = () => { packets.length = 0; render(); };
-    if ($("v21-export")) $("v21-export").onclick = () => {
-      const blob = new Blob([packets.map(p => "[" + p.ts + "] " + p.info).join("
-")], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "itkit-capture-v2.1.txt";
-      a.click();
-    };
-    if ($("v21-tbody")) $("v21-tbody").onclick = e => {
-      const tr = e.target.closest("tr[data-no]");
-      if (!tr || !$("v21-detail")) return;
-      const pkt = packets.find(x => String(x.no) === tr.getAttribute("data-no"));
-      if (pkt) $("v21-detail").textContent = "#" + pkt.no + " | " + pkt.ts + " | " + pkt.proto + " | Risk: " + (pkt.hits.join(",") || "OK") + "
-" + pkt.info;
-    };
-    if ($("v21-start")) $("v21-start").onclick = async () => {
-      connectSSE();
-      setStatus(true, "starting...");
-      startFallbackTicker();
-      try {
-        const r = await fetch("/api/capture/start", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mode: $("v21-iface") ? $("v21-iface").value : "auto", filter: $("v21-filter") ? $("v21-filter").value.trim() : "" })
-        });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) { if ($("v21-detail")) $("v21-detail").textContent = "Start error: " + (j.error || r.status); return; }
-        setStatus(true, j.backend || "sim-stream");
-        if ($("v21-detail")) $("v21-detail").textContent = "Capture running via " + (j.backend || "sim-stream");
-      } catch (err) {
-        if ($("v21-detail")) $("v21-detail").textContent = "Start network error: " + err.message;
-      }
-    };
-    if ($("v21-stop")) $("v21-stop").onclick = async () => {
-      if (fallbackTimer) { clearInterval(fallbackTimer); fallbackTimer = null; }
-      await fetch("/api/capture/stop", { method: "POST" }).catch(() => {});
-      setStatus(false, "stopped");
-      if ($("v21-detail")) $("v21-detail").textContent = "Capture stopped.";
-    };
-    if ($("v21-ai")) $("v21-ai").onclick = async () => {
-      const out = $("v21-ai-out"); if (!out) return;
-      const sample = (packets.filter(p => p.hits.length).length ? packets.filter(p => p.hits.length) : packets).slice(-40);
-      if (!sample.length) { out.textContent = "Start capture first."; return; }
-      out.textContent = "Auditing with qwen3.5:9b...
-";
-      try {
-        const r = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ model: "qwen3.5:9b", keep_alive: "15m", stream: true, messages: [{ role: "system", content: "Summarize suspicious network packets and remediation concisely." }, { role: "user", content: sample.map(p => p.info).join("
-") }] })
-        });
-        const reader = r.body.getReader(), dec = new TextDecoder();
-        let buf = "";
-        while (true) {
-          const { value, done } = await reader.read(); if (done) break;
-          buf += dec.decode(value, { stream: true });
-          const lines = buf.split("
-"); buf = lines.pop();
-          for (const l of lines) { if (!l.trim()) continue; try { const o = JSON.parse(l); const c = (o.message && o.message.content) || o.response || ""; if (c) out.textContent += c; } catch {} }
-        }
-      } catch (err) { out.textContent += "
-[AI error] " + err.message; }
-    };
-    fetch("/api/capture/status").then(r => r.ok ? r.json() : null).then(j => { if (j) setStatus(Boolean(j.running), j.backend); }).catch(() => {});
-    if (location.hash === "#packet-analyser") openPanel();
-  }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
-  else boot();
-})();
-</script>
-<!-- ITKIT_V21_CAPTURE_END -->
-<!-- ITKIT_REOPEN_FIX_START -->
-<script id="itkit-reopen-fix">
-(function(){
-  const PANEL_ID = "itkit-v17-packet-analyser";
-  let forcedOpen = false;
-  let guardObs = null;
-
-  const $ = id => document.getElementById(id);
-
-  function findHost(panel) {
-    const list = [
-      document.querySelector("main"),
-      document.querySelector(".main-content"),
-      document.querySelector(".content"),
-      document.querySelector("#workspace"),
-      document.querySelector("[class*='workspace']")
-    ].filter(Boolean);
-    for (const el of list) {
-      if (panel && el.contains(panel)) return el;
-    }
-    return list[0] || null;
-  }
-
-  function showPanelNow() {
-    const p = $(PANEL_ID);
-    if (!p) return;
-    const host = findHost(p);
-    if (host && host !== document.body) {
-      if (p.parentElement !== host) host.appendChild(p);
-      Array.from(host.children).forEach(el => {
-        if (el === p || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
-        if (el.dataset.itkitReopenDisp === undefined) el.dataset.itkitReopenDisp = el.style.display || "";
-        el.style.setProperty("display", "none", "important");
-      });
-      p.style.position = "relative";
-      p.style.inset = "";
-      p.style.zIndex = "40";
-      p.style.setProperty("display", "block", "important");
-    } else {
-      p.style.position = "fixed";
-      p.style.top = "56px";
-      p.style.left = "260px";
-      p.style.right = "12px";
-      p.style.bottom = "12px";
-      p.style.overflow = "auto";
-      p.style.zIndex = "9999";
-      p.style.margin = "0";
-      p.style.setProperty("display", "block", "important");
-    }
-  }
-
-  function openReopen() {
-    forcedOpen = true;
-    showPanelNow();
-    if (typeof window.itkitOpenPacketAnalyser === "function") {
-      try { window.itkitOpenPacketAnalyser(); } catch {}
-    }
-    setTimeout(() => { if (forcedOpen) showPanelNow(); }, 40);
-    setTimeout(() => { if (forcedOpen) showPanelNow(); }, 180);
-  }
-
-  function closeReopen() {
-    forcedOpen = false;
-    const p = $(PANEL_ID);
-    const host = p ? findHost(p) : null;
-    if (p) p.style.setProperty("display", "none", "important");
-    if (host) {
-      Array.from(host.children).forEach(el => {
-        if (el === p || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
-        if (el.dataset.itkitReopenDisp !== undefined) {
-          el.style.display = el.dataset.itkitReopenDisp;
-          delete el.dataset.itkitReopenDisp;
-        }
-      });
-    }
-    if (typeof window.itkitClosePacketAnalyser === "function") {
-      try { window.itkitClosePacketAnalyser(); } catch {}
-    }
-  }
-
-  function matchesPacketButton(target) {
-    if (!target) return false;
-    const p = $(PANEL_ID);
-    if (p && p.contains(target)) return false;
-    const el = target.closest("[data-tool], button, a, li, .card, .tool-card, .nav-item, div");
-    if (!el) return false;
-    const dt = (el.getAttribute("data-tool") || "").toLowerCase();
-    if (dt === "packet-analyser" || dt === "packet-tracer") return true;
-    const txt = (el.textContent || "").replace(/s+/g, " ").trim();
-    return el.children.length <= 4 && /^network packet (analy[sz]er|tracer)/i.test(txt) && txt.length < 90;
-  }
-
-  function onTrigger(e) {
-    if (matchesPacketButton(e.target)) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      openReopen();
-    }
-  }
-
-  document.addEventListener("pointerdown", onTrigger, true);
-  document.addEventListener("click", onTrigger, true);
-
-  document.addEventListener("click", (e) => {
-    const p = $(PANEL_ID);
-    if (!forcedOpen || !p) return;
-    if (e.target.closest("#v21-close")) {
-      e.preventDefault();
-      closeReopen();
-      return;
-    }
-    if (!p.contains(e.target) && e.target.closest("[data-tool], .brand, .logo, [data-view], a[href='#']")) {
-      closeReopen();
-    }
-  }, true);
-
-  window.addEventListener("hashchange", () => {
-    if (location.hash === "#packet-analyser") openReopen();
-  });
-
-  function armGuard() {
-    const p = $(PANEL_ID);
-    if (!p || guardObs) return;
-    guardObs = new MutationObserver(() => {
-      if (forcedOpen && getComputedStyle(p).display === "none") {
-        showPanelNow();
-      }
+  function restoreHiddenNodes() {
+    document.querySelectorAll("[data-v21-prev],[data-v21-hide],[data-itkit-prev-disp],[data-itkit-reopen-disp]").forEach(el => {
+      if (el.style && el.style.display === "none") el.style.display = "";
+      delete el.dataset.v21Prev;
+      delete el.dataset.v21Hide;
+      delete el.dataset.itkitPrevDisp;
+      delete el.dataset.itkitReopenDisp;
     });
-    guardObs.observe(p, { attributes: true, attributeFilter: ["style", "class"] });
-    if (location.hash === "#packet-analyser") openReopen();
   }
-
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", armGuard);
-  else armGuard();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", restoreHiddenNodes);
+  else restoreHiddenNodes();
 })();
 </script>
-<!-- ITKIT_REOPEN_FIX_END -->
+<!-- ITKIT_V23_CLEAN_END -->
 </body>
 </html>

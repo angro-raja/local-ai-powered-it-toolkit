@@ -1,6 +1,6 @@
 {
   "name": "local-ai-powered-it-toolkit",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "description": "Zero-dependency local IT & Server Ops web toolkit powered by Ollama (qwen3.5:9b) with real-time NDJSON streaming diagnostics, Network Protocol Analyser, and safe 15-minute model standby.",
   "main": "serve.js",
   "files": [
