@@ -22,10 +22,7 @@ A fast, minimalist, **local & privacy-first** IT sysadmin and troubleshooting to
 ## Installation
 
 ```powershell
-git clone https://github.com/angro-raja/local-ai-powered-it-toolkit.git
-cd local-ai-powered-it-toolkit
-npm install -g .
-Write-Host "If the installation completed without errors, open cmd or a new terminal and type: itkit" -ForegroundColor Green
+npm install -g github:angro-raja/local-ai-powered-it-toolkit; Write-Host "If the installation completed without errors, open cmd or a new terminal and type: itkit" -ForegroundColor Green
 ```
 
 ---
