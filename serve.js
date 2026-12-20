@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env node
+#!/usr/bin/env node
 // ITKIT_CAPTURE_DISABLED_V23
 function handleCaptureRoute(req, res) {
   const pathname = (req.url || "/").split("?")[0];
