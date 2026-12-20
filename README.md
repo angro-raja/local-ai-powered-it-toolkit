@@ -6,6 +6,7 @@ Zero-dependency local IT & Server Ops web toolkit powered by **Ollama** (`qwen3.
 ```cmd
 npm install -g github:angro-raja/local-ai-powered-it-toolkit
 ```
+If CMD does not recognize `itkit`, add `npm prefix -g` (e.g. `%APPDATA%\\npm`) to User PATH and open a **new** CMD window.
 
 ## 2. Model (optional)
 ```cmd
@@ -13,7 +14,6 @@ ollama pull qwen3.5:9b
 ```
 
 ## 3. Run
-Open a **new** CMD or PowerShell window:
 ```cmd
 itkit
 itkit status
