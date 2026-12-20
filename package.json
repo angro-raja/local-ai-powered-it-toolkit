@@ -15,7 +15,8 @@
     "itkit": "./bin/itkit.cmd"
   },
   "scripts": {
-    "start": "node serve.js"
+    "start": "node serve.js",
+    "postinstall": "node -e \"const cp=require('child_process'),path=require('path'),fs=require('fs');const bar=(s,t,l)=>{const w=24,f=Math.floor((s/t)*w),p=Math.round((s/t)*100);console.log('\\x1b[36m['+'#'.repeat(f)+'-'.repeat(w-f)+'] '+String(p).padStart(3)+'%  '+l+'\\x1b[0m');};bar(1,3,'Verifying ITKit files...');const root=process.cwd();if(!fs.existsSync(path.join(root,'serve.js')))process.exit(0);bar(2,3,'Updating User PATH for npm global bin...');if(process.platform==='win32'){const prefix=(cp.execFileSync('npm',['prefix','-g'],{encoding:'utf8',shell:true})||'').trim();const ps='$p=$args[0];if($p){$cur=[Environment]::GetEnvironmentVariable(\\\"Path\\\",\\\"User\\\");$arr=@();if($cur){$arr=$cur.Split(\\\";\\\")|Where-Object{$_-and($_ -notmatch \\\"voco-it-toolbox\\\")-and($_.TrimEnd(\\\"\\\\\\\")-ne $p.TrimEnd(\\\"\\\\\\\"))}};[Environment]::SetEnvironmentVariable(\\\"Path\\\",((@($p)+$arr)-join\\\";\\\"),\\\"User\\\")}';try{cp.execFileSync('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-Command',ps,prefix],{stdio:'ignore'});}catch{}}bar(3,3,'Finalizing itkit command...');console.log('\\x1b[32mInstallation finished successfully - type \\\"itkit\\\" in a new command terminal to launch\\x1b[0m');\""
   },
   "license": "MIT"
 }
