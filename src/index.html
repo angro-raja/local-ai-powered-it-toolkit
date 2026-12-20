@@ -701,6 +701,7 @@
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
       <input id="v17-pkt-filter" type="text" placeholder="Filter (tcp, 4444, SYN, ARP, DNS...)" style="background:#09090c;color:#fff;border:1px solid #2e2e38;border-radius:8px;padding:7px 11px;min-width:220px;">
+      <button type="button" id="v17-pkt-start" style="background:#15803d;color:#fff;border:0;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:600;">Start</button><button type="button" id="v17-pkt-stop-cap" style="background:#991b1b;color:#fff;border:0;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:600;">Stop</button>
       <button type="button" id="v17-pkt-parse" style="background:#1f1f27;color:#fff;border:1px solid #3f3f4d;border-radius:8px;padding:7px 12px;cursor:pointer;">Parse &amp; Flag</button>
       <button type="button" id="v17-pkt-ai" style="background:#c81e1e;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Local AI Audit</button>
       <button type="button" id="v17-pkt-stop" style="background:#180c0e;color:#fca5a5;border:1px solid #7f1d1d;border-radius:8px;padding:7px 12px;cursor:pointer;">Stop</button>
@@ -917,5 +918,53 @@
   });
 })();
 </script>
+<!-- ITKIT_LIVE_CAPTURE_UI_START -->
+<script>
+(function(){
+  const startBtn = document.getElementById('v17-pkt-start');
+  const stopCapBtn = document.getElementById('v17-pkt-stop-cap');
+  const flt = document.getElementById('v17-pkt-filter');
+  const inp = document.getElementById('v17-pkt-input');
+  const flagsEl = document.getElementById('v17-pkt-flags');
+  if (!startBtn || !stopCapBtn) return;
+
+  let es = null;
+  function ensureStream() {
+    if (es) return;
+    es = new EventSource('/api/capture/stream');
+    es.onmessage = (ev) => {
+      try {
+        const d = JSON.parse(ev.data);
+        if (d.type === 'packet' && inp) {
+          const line = '[' + d.ts + '] ' + d.raw;
+          inp.value = (inp.value ? inp.value + '\n' : '') + line;
+          inp.scrollTop = inp.scrollHeight;
+        } else if (d.type === 'status' && flagsEl) {
+          const col = d.running ? '#4ade80' : '#fca5a5';
+          flagsEl.innerHTML = '<span style="color:' + col + ';">Live capture: ' + (d.running ? 'RUNNING' : 'STOPPED') + ' (' + (d.backend || 'n/a') + ')</span>';
+        }
+      } catch {}
+    };
+  }
+  ensureStream();
+
+  startBtn.addEventListener('click', async () => {
+    const r = await fetch('/api/capture/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filter: flt ? flt.value.trim() : '' })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok && flagsEl) {
+      flagsEl.innerHTML = '<span style="color:#f87171;">' + (j.error || 'Capture failed to start') + '</span>';
+    }
+  });
+
+  stopCapBtn.addEventListener('click', async () => {
+    await fetch('/api/capture/stop', { method: 'POST' });
+  });
+})();
+</script>
+<!-- ITKIT_LIVE_CAPTURE_UI_END -->
 </body>
 </html>
