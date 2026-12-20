@@ -2,12 +2,6 @@
 
 <img width="1605" height="893" alt="image" src="https://github.com/user-attachments/assets/31068e9b-5d4f-4d0b-9d97-9de908552a5a" />
 
-![Version](https://img.shields.io/badge/version-2.4.0-red?style=flat-square)
-![Runtime](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)
-![AI](https://img.shields.io/badge/Ollama-qwen3.5%3A9b-black?style=flat-square)
-![Dependencies](https://img.shields.io/badge/dependencies-zero-blue?style=flat-square)
-![Privacy](https://img.shields.io/badge/privacy-100%25%20local-success?style=flat-square)
-
 A fast, minimalist, **local & privacy-first** IT sysadmin and troubleshooting toolkit running on `http://127.0.0.1:8765`. Built with **zero external npm dependencies** and powered locally by Ollama using **`qwen3.5:9b`** — no cloud APIs, no telemetry, no token costs.
 
 ---
