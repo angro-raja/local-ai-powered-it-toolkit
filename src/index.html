@@ -901,28 +901,41 @@
 })();
 </script>
 <!-- ITKIT_V21_WIRESHARK_START -->
-<section id="itkit-v17-packet-analyser" style="display:none;background:#0b0b0e;border:1px solid #3a151b;border-radius:12px;padding:16px;margin-top:12px;color:#f3f4f6;font-family:Inter,Segoe UI,sans-serif;">
+<section id="itkit-v17-packet-analyser" data-itkit-panel="packet-analyser" style="display:none;background:#0b0b0e;border:1px solid #3a151b;border-radius:12px;padding:16px;margin:12px 0;color:#f3f4f6;font-family:Inter,Segoe UI,sans-serif;box-sizing:border-box;">
   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
     <div>
       <div style="font-size:17px;font-weight:700;color:#ff453a;">Network Packet Analyser <span style="font-size:12px;color:#9ca3af;font-weight:500;">· AI Tool #9 · v2.1</span></div>
-      <div style="font-size:12px;color:#a1a1aa;">Live SSE packet stream, display filter, heuristic risk scoring, packet inspector &amp; local AI triage.</div>
+      <div style="font-size:12px;color:#a1a1aa;">Live SSE capture, Wireshark-style table, heuristics, packet inspector &amp; local AI triage.</div>
     </div>
-    <div style="display:flex;gap:12px;font-family:Consolas,monospace;font-size:12px;background:#121217;border:1px solid #262630;border-radius:8px;padding:6px 12px;">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;font-family:Consolas,monospace;font-size:12px;background:#121217;border:1px solid #262630;border-radius:8px;padding:6px 12px;">
       <span>Status: <strong id="v21-st" style="color:#fca5a5;">STOPPED</strong></span>
       <span>Backend: <strong id="v21-be" style="color:#e5e7eb;">-</strong></span>
       <span>Total: <strong id="v21-tot" style="color:#fff;">0</strong></span>
       <span>Flagged: <strong id="v21-flg" style="color:#ef4444;">0</strong></span>
     </div>
   </div>
+
   <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
-    <input id="v21-filter" type="text" placeholder="Filter (tcp, 4444, SYN, ARP, DNS...)" style="flex:1;min-width:220px;background:#070709;color:#fff;border:1px solid #2c2c36;border-radius:8px;padding:7px 10px;font-size:13px;">
+    <input id="v21-filter" type="text" placeholder="Filter (tcp, 4444, SYN, ARP, DNS...)" style="flex:1;min-width:200px;background:#070709;color:#fff;border:1px solid #2c2c36;border-radius:8px;padding:7px 10px;font-size:13px;">
     <select id="v21-iface" style="background:#070709;color:#fff;border:1px solid #2c2c36;border-radius:8px;padding:7px 10px;font-size:13px;"><option value="">auto (default)</option></select>
     <button type="button" id="v21-start" style="background:#15803d;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Start</button>
     <button type="button" id="v21-stop" style="background:#991b1b;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Stop</button>
     <button type="button" id="v21-clear" style="background:#272730;color:#e5e7eb;border:1px solid #3f3f4d;border-radius:8px;padding:7px 12px;cursor:pointer;">Clear</button>
     <button type="button" id="v21-ai" style="background:#dc2626;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Local AI Audit</button>
+    <button type="button" id="v21-close" style="background:#18181f;color:#d1d5db;border:1px solid #343442;border-radius:8px;padding:7px 12px;cursor:pointer;">Close</button>
   </div>
-  <div style="border:1px solid #24242d;border-radius:8px;overflow:auto;max-height:280px;background:#060608;">
+
+  <div id="v21-chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+    <button type="button" data-q="" style="background:#2a1216;color:#fff;border:1px solid #7f1d1d;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">ALL</button>
+    <button type="button" data-q="SUSPICIOUS" style="background:#14141a;color:#fca5a5;border:1px solid #333;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">SUSPICIOUS</button>
+    <button type="button" data-q="tcp" style="background:#14141a;color:#d1d5db;border:1px solid #333;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">TCP</button>
+    <button type="button" data-q="udp" style="background:#14141a;color:#d1d5db;border:1px solid #333;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">UDP</button>
+    <button type="button" data-q="dns" style="background:#14141a;color:#d1d5db;border:1px solid #333;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">DNS</button>
+    <button type="button" data-q="arp" style="background:#14141a;color:#d1d5db;border:1px solid #333;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">ARP</button>
+    <button type="button" data-q="tls" style="background:#14141a;color:#d1d5db;border:1px solid #333;border-radius:999px;padding:3px 10px;font-size:11px;cursor:pointer;">TLS/443</button>
+  </div>
+
+  <div style="border:1px solid #24242d;border-radius:8px;overflow:auto;max-height:300px;background:#060608;">
     <table style="width:100%;border-collapse:collapse;font-family:Consolas,monospace;font-size:12px;">
       <thead style="position:sticky;top:0;background:#121218;color:#9ca3af;text-align:left;">
         <tr><th style="padding:6px 8px;">#</th><th style="padding:6px 8px;">Time</th><th style="padding:6px 8px;">Source</th><th style="padding:6px 8px;">Destination</th><th style="padding:6px 8px;">Proto</th><th style="padding:6px 8px;">Info</th><th style="padding:6px 8px;">Risk</th></tr>
@@ -930,10 +943,11 @@
       <tbody id="v21-tbody"><tr><td colspan="7" style="padding:14px;color:#71717a;text-align:center;">Click Start for live packets.</td></tr></tbody>
     </table>
   </div>
+
   <div id="v21-detail" style="margin-top:8px;background:#08080b;border:1px solid #22222b;border-radius:8px;padding:10px;font-family:Consolas,monospace;font-size:12px;color:#d1d5db;white-space:pre-wrap;">Ready.</div>
   <pre id="v21-ai-out" style="margin-top:10px;background:#070507;border:1px solid #45151b;border-radius:8px;padding:12px;font-family:Consolas,monospace;font-size:12px;max-height:220px;overflow:auto;color:#fecaca;white-space:pre-wrap;">Local AI triage output appears here (qwen3.5:9b, keep_alive: 15m).</pre>
 </section>
-<script>
+<script id="itkit-v21-standalone">
 (function(){
   const PANEL_ID = "itkit-v17-packet-analyser";
   const RULES = [
@@ -943,106 +957,279 @@
     { tag: "DNS-TUNNEL", re: /(TXT|NULL).{0,40}[a-z0-9_-]{24,}/i }
   ];
   const packets = [];
+  let chip = "";
   let es = null;
-  const $ = id => document.getElementById(id);
-  const esc = s => String(s||"").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",""":"&quot;"}[c]));
+  let isOpen = false;
+  let manualStop = false;
 
-  function setStatus(running, backend){
-    if ($("v21-st")) { $("v21-st").textContent = running ? "RUNNING" : "STOPPED"; $("v21-st").style.color = running ? "#4ade80" : "#fca5a5"; }
-    if ($("v21-be") && backend) $("v21-be").textContent = backend;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+
+  function setStatus(running, backend) {
+    const st = $("v21-st"), be = $("v21-be");
+    if (st) { st.textContent = running ? "RUNNING" : "STOPPED"; st.style.color = running ? "#4ade80" : "#fca5a5"; }
+    if (be && backend) be.textContent = backend;
   }
 
-  function render(){
+  function parseRow(raw, ts) {
+    const info = String(raw || "").trim();
+    const m = info.match(/([0-9.]+)(?:[:.](d+))?s*>s*([0-9.]+)(?:[:.](d+))?/);
+    const src = m ? (m[1] + (m[2] ? ":" + m[2] : "")) : "-";
+    const dst = m ? (m[3] + (m[4] ? ":" + m[4] : "")) : "-";
+    const proto = /ARP/i.test(info) ? "ARP" : (/443|TLS/i.test(info) ? "TLS" : (/53|DNS|TXT/i.test(info) ? "DNS" : (/UDP/i.test(info) ? "UDP" : "TCP")));
+    const hits = RULES.filter(r => r.re.test(info)).map(r => r.tag);
+    return { no: packets.length + 1, ts: ts || new Date().toISOString().slice(11, 23), src, dst, proto, info, hits };
+  }
+
+  function render() {
     const q = (($("v21-filter") && $("v21-filter").value) || "").trim().toLowerCase();
-    const rows = packets.filter(p => !q || (p.info+" "+p.src+" "+p.dst+" "+p.proto).toLowerCase().includes(q)).slice(-200);
+    const rows = packets.filter(p => {
+      if (chip === "SUSPICIOUS" && !p.hits.length) return false;
+      if (chip && chip !== "SUSPICIOUS" && !p.proto.toLowerCase().includes(chip) && !p.info.toLowerCase().includes(chip)) return false;
+      if (q && !(p.info + " " + p.src + " " + p.dst + " " + p.proto).toLowerCase().includes(q)) return false;
+      return true;
+    }).slice(-200);
+
     if ($("v21-tot")) $("v21-tot").textContent = String(packets.length);
     if ($("v21-flg")) $("v21-flg").textContent = String(packets.filter(p => p.hits.length).length);
-    if (!$("v21-tbody")) return;
-    if (!rows.length) { $("v21-tbody").innerHTML = '<tr><td colspan="7" style="padding:14px;color:#71717a;text-align:center;">No matching packets.</td></tr>'; return; }
-    $("v21-tbody").innerHTML = rows.map(p => {
-      const m = p.info.match(/([0-9.]+)(?:[:.](d+))?s*>s*([0-9.]+)(?:[:.](d+))?/);
-      const src = m ? (m[1]+(m[2]?":"+m[2]:"")) : "-";
-      const dst = m ? (m[3]+(m[4]?":"+m[4]:"")) : "-";
-      const proto = /ARP/i.test(p.info)?"ARP":(/443|TLS/i.test(p.info)?"TLS":(/53|DNS|TXT/i.test(p.info)?"DNS":"TCP"));
-      return '<tr style="border-bottom:1px solid #1a1a22;background:'+(p.hits.length?"#2a0e12":"transparent")+';"><td style="padding:5px 8px;color:#71717a;">'+p.no+'</td><td style="padding:5px 8px;color:#9ca3af;">'+esc(p.ts)+'</td><td style="padding:5px 8px;">'+esc(src)+'</td><td style="padding:5px 8px;">'+esc(dst)+'</td><td style="padding:5px 8px;color:#60a5fa;">'+proto+'</td><td style="padding:5px 8px;">'+esc(p.info.slice(0,120))+'</td><td style="padding:5px 8px;color:'+(p.hits.length?"#f87171":"#4ade80")+';">'+(p.hits.join(",")||"OK")+'</td></tr>';
-    }).join("");
+    const tb = $("v21-tbody");
+    if (!tb) return;
+    if (!rows.length) {
+      tb.innerHTML = '<tr><td colspan="7" style="padding:14px;color:#71717a;text-align:center;">No matching packets.</td></tr>';
+      return;
+    }
+    tb.innerHTML = rows.map(p => (
+      '<tr data-no="' + p.no + '" style="cursor:pointer;border-bottom:1px solid #1a1a22;background:' + (p.hits.length ? "#2a0e12" : "transparent") + ';">'
+      + '<td style="padding:5px 8px;color:#71717a;">' + p.no + '</td>'
+      + '<td style="padding:5px 8px;color:#9ca3af;">' + esc(p.ts) + '</td>'
+      + '<td style="padding:5px 8px;">' + esc(p.src) + '</td>'
+      + '<td style="padding:5px 8px;">' + esc(p.dst) + '</td>'
+      + '<td style="padding:5px 8px;color:#60a5fa;">' + esc(p.proto) + '</td>'
+      + '<td style="padding:5px 8px;">' + esc(p.info.slice(0, 120)) + '</td>'
+      + '<td style="padding:5px 8px;color:' + (p.hits.length ? "#f87171" : "#4ade80") + ';">' + (p.hits.join(",") || "OK") + '</td></tr>'
+    )).join("");
   }
 
-  function pushPacket(raw, ts){
-    const info = String(raw||"").trim();
+  function pushPacket(raw, ts) {
+    const info = String(raw || "").trim();
     if (!info) return;
-    packets.push({ no: packets.length+1, ts: ts || new Date().toISOString().slice(11,23), info, hits: RULES.filter(r=>r.re.test(info)).map(r=>r.tag) });
+    packets.push(parseRow(info, ts));
     if (packets.length > 1000) packets.shift();
     render();
   }
+
+  function findWorkspace() {
+    return document.querySelector("main") ||
+           document.querySelector(".main-content") ||
+           document.querySelector(".content") ||
+           document.querySelector("#workspace") ||
+           document.querySelector("[class*='workspace']");
+  }
+
+  function placePanel() {
+    const p = $(PANEL_ID);
+    if (!p) return;
+    if (!isOpen) { p.style.display = "none"; return; }
+    const ws = findWorkspace();
+    if (ws && ws !== document.body) {
+      if (p.parentElement !== ws) ws.appendChild(p);
+      Array.from(ws.children).forEach(el => {
+        if (el === p || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
+        if (el.dataset.v21Prev === undefined) el.dataset.v21Prev = el.style.display || "";
+        el.style.display = "none";
+      });
+      p.style.position = "relative";
+      p.style.inset = "";
+      p.style.zIndex = "30";
+      p.style.display = "block";
+    } else {
+      p.style.position = "fixed";
+      p.style.top = "56px";
+      p.style.left = "260px";
+      p.style.right = "12px";
+      p.style.bottom = "12px";
+      p.style.overflow = "auto";
+      p.style.zIndex = "9999";
+      p.style.margin = "0";
+      p.style.display = "block";
+    }
+  }
+
+  window.itkitOpenPacketAnalyser = function() {
+    isOpen = true;
+    placePanel();
+    connectSSE();
+    refreshStatus();
+  };
+
+  window.itkitClosePacketAnalyser = function() {
+    isOpen = false;
+    const p = $(PANEL_ID);
+    if (p) p.style.display = "none";
+    const ws = findWorkspace();
+    if (ws) {
+      Array.from(ws.children).forEach(el => {
+        if (el === p || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
+        if (el.dataset.v21Prev !== undefined) { el.style.display = el.dataset.v21Prev; delete el.dataset.v21Prev; }
+      });
+    }
+  };
+
   window.itkitPushPacket = pushPacket;
   window.itkitSetCaptureStatus = setStatus;
 
-  function openPanel(){
-    const p = $(PANEL_ID); if (!p) return;
-    const main = document.querySelector("main") || document.querySelector(".main-content") || document.querySelector(".content");
-    if (main && p.parentElement !== main) main.appendChild(p);
-    if (main) Array.from(main.children).forEach(el => { if (el !== p && !/SCRIPT|STYLE/.test(el.tagName)) el.style.display = "none"; });
-    p.style.display = "block";
+  function connectSSE() {
+    if (es) { try { es.close(); } catch {} }
+    try {
+      es = new EventSource("/api/capture/stream");
+      es.onmessage = ev => {
+        try {
+          const d = JSON.parse(ev.data);
+          if (d.type === "packet") pushPacket(d.raw, d.ts);
+          else if (d.type === "status") setStatus(Boolean(d.running), d.backend);
+        } catch {}
+      };
+      es.onerror = () => {
+        if (!manualStop && $("v21-detail")) $("v21-detail").textContent = "SSE stream reconnecting...";
+      };
+    } catch {}
   }
 
+  async function refreshStatus() {
+    try {
+      const r = await fetch("/api/capture/status");
+      if (!r.ok) return;
+      const j = await r.json();
+      setStatus(Boolean(j.running), j.backend || "sim-stream");
+      const iface = $("v21-iface");
+      if (iface && Array.isArray(j.interfaces) && j.interfaces.length && iface.options.length <= 1) {
+        iface.innerHTML = j.interfaces.map(x => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join("");
+      }
+    } catch {}
+  }
+
+  // Intercept any click on Network Packet Analyser (sidebar or landing card)
   document.addEventListener("click", e => {
+    const p = $(PANEL_ID);
+    if (p && p.contains(e.target)) return;
     const el = e.target.closest("[data-tool], button, a, li, div");
-    if (!el || el.closest("#"+PANEL_ID)) return;
+    if (!el) return;
     const dt = el.getAttribute && el.getAttribute("data-tool");
-    const txt = (el.textContent||"").replace(/s+/g," ").trim();
-    if (dt === "packet-analyser" || (el.children.length <= 3 && /^Network Packet Analyser/i.test(txt) && txt.length < 80)) {
-      e.preventDefault(); e.stopPropagation(); openPanel();
+    const txt = (el.textContent || "").replace(/s+/g, " ").trim();
+    if (dt === "packet-analyser" || (el.children.length <= 3 && /^Network Packet Analyser/i.test(txt) && txt.length < 90)) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.itkitOpenPacketAnalyser();
+      return;
+    }
+    if (isOpen && (dt || el.closest(".brand, .logo, [data-view='home'], a[href='#']"))) {
+      window.itkitClosePacketAnalyser();
     }
   }, true);
 
-  function connectSSE(){
-    if (es) { try { es.close(); } catch {} }
-    es = new EventSource("/api/capture/stream");
-    es.onmessage = ev => {
+  function bindControls() {
+    if ($("v21-close")) $("v21-close").onclick = () => window.itkitClosePacketAnalyser();
+    if ($("v21-filter")) $("v21-filter").oninput = render;
+    if ($("v21-clear")) $("v21-clear").onclick = () => { packets.length = 0; render(); };
+    if ($("v21-tbody")) $("v21-tbody").onclick = e => {
+      const tr = e.target.closest("tr[data-no]");
+      if (!tr || !$("v21-detail")) return;
+      const pkt = packets.find(x => String(x.no) === tr.getAttribute("data-no"));
+      if (pkt) $("v21-detail").textContent = "#" + pkt.no + " | " + pkt.ts + " | " + pkt.proto + " | Risk: " + (pkt.hits.join(",") || "OK") + "
+" + pkt.info;
+    };
+    if ($("v21-chips")) $("v21-chips").onclick = e => {
+      const b = e.target.closest("button[data-q]");
+      if (!b) return;
+      chip = b.getAttribute("data-q") || "";
+      $("v21-chips").querySelectorAll("button").forEach(x => { x.style.borderColor = x === b ? "#ef4444" : "#333"; });
+      render();
+    };
+    if ($("v21-start")) $("v21-start").onclick = async () => {
+      manualStop = false;
+      connectSSE();
+      if ($("v21-detail")) $("v21-detail").textContent = "Starting capture...";
       try {
-        const d = JSON.parse(ev.data);
-        if (d.type === "packet") pushPacket(d.raw, d.ts);
-        else if (d.type === "status") setStatus(Boolean(d.running), d.backend);
-      } catch {}
+        const r = await fetch("/api/capture/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            iface: $("v21-iface") ? $("v21-iface").value : "",
+            filter: $("v21-filter") ? $("v21-filter").value.trim() : ""
+          })
+        });
+        const txt = await r.text();
+        let j = {};
+        try { j = JSON.parse(txt); } catch {}
+        if (!r.ok) {
+          if ($("v21-detail")) $("v21-detail").textContent = "Start failed (HTTP " + r.status + "): " + (j.error || txt || "no body");
+          return;
+        }
+        setStatus(true, j.backend || "sim-stream");
+        if ($("v21-detail")) $("v21-detail").textContent = "Capture running via " + (j.backend || "sim-stream");
+      } catch (err) {
+        if ($("v21-detail")) $("v21-detail").textContent = "Start error: " + err.message;
+      }
+    };
+    if ($("v21-stop")) $("v21-stop").onclick = async () => {
+      manualStop = true;
+      await fetch("/api/capture/stop", { method: "POST" }).catch(() => {});
+      setStatus(false, "stopped");
+      if ($("v21-detail")) $("v21-detail").textContent = "Capture stopped.";
+    };
+    if ($("v21-ai")) $("v21-ai").onclick = async () => {
+      const out = $("v21-ai-out");
+      if (!out) return;
+      const sample = (packets.filter(p => p.hits.length).length ? packets.filter(p => p.hits.length) : packets).slice(-40);
+      if (!sample.length) { out.textContent = "Start capture or load packets first."; return; }
+      out.textContent = "Auditing with qwen3.5:9b...
+";
+      try {
+        const r = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "qwen3.5:9b",
+            keep_alive: "15m",
+            stream: true,
+            messages: [
+              { role: "system", content: "Summarize suspicious network packets and remediation concisely." },
+              { role: "user", content: sample.map(p => p.info).join("
+") }
+            ]
+          })
+        });
+        const reader = r.body.getReader(), dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("
+"); buf = lines.pop();
+          for (const l of lines) {
+            if (!l.trim()) continue;
+            try { const o = JSON.parse(l); const c = (o.message && o.message.content) || o.response || ""; if (c) out.textContent += c; } catch {}
+          }
+        }
+      } catch (err) {
+        out.textContent += "
+[AI error] " + err.message;
+      }
     };
   }
 
-  if ($("v21-filter")) $("v21-filter").addEventListener("input", render);
-  if ($("v21-clear")) $("v21-clear").addEventListener("click", () => { packets.length = 0; render(); });
-  if ($("v21-start")) $("v21-start").addEventListener("click", async () => {
-    connectSSE();
-    const r = await fetch("/api/capture/start", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ filter: $("v21-filter") ? $("v21-filter").value.trim() : "" }) });
-    const j = await r.json().catch(()=>({}));
-    if (!r.ok) { if ($("v21-detail")) $("v21-detail").textContent = "Start failed: "+(j.error||r.status); return; }
-    setStatus(true, j.backend || "sim-stream");
-    if ($("v21-detail")) $("v21-detail").textContent = "Streaming via "+(j.backend||"sim-stream");
-  });
-  if ($("v21-stop")) $("v21-stop").addEventListener("click", async () => {
-    await fetch("/api/capture/stop", { method:"POST" }).catch(()=>{});
-    setStatus(false, "stopped");
-  });
-  if ($("v21-ai")) $("v21-ai").addEventListener("click", async () => {
-    const out = $("v21-ai-out"); if (!out) return;
-    const sample = (packets.filter(p=>p.hits.length).length ? packets.filter(p=>p.hits.length) : packets).slice(-40);
-    if (!sample.length) { out.textContent = "No packets to audit."; return; }
-    out.textContent = "Auditing with qwen3.5:9b...
-";
-    const r = await fetch("/api/chat", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ model:"qwen3.5:9b", keep_alive:"15m", stream:true, messages:[{role:"system",content:"Summarize suspicious network packets and remediation concisely."},{role:"user",content:sample.map(p=>p.info).join("
-")}] }) });
-    const reader = r.body.getReader(), dec = new TextDecoder();
-    let buf = "";
-    while (true) {
-      const {value, done} = await reader.read(); if (done) break;
-      buf += dec.decode(value, {stream:true});
-      const lines = buf.split("
-"); buf = lines.pop();
-      for (const l of lines) { if (!l.trim()) continue; try { const o = JSON.parse(l); const c = (o.message&&o.message.content)||o.response||""; if (c) out.textContent += c; } catch {} }
+  function boot() {
+    bindControls();
+    const p = $(PANEL_ID);
+    if (p) {
+      new MutationObserver(() => { if (isOpen && p.style.display === "none") placePanel(); }).observe(p, { attributes: true, attributeFilter: ["style", "class"] });
     }
-  });
+    if (location.hash === "#packet-analyser") window.itkitOpenPacketAnalyser();
+  }
 
-  fetch("/api/capture/status").then(r=>r.ok?r.json():null).then(j=>{ if (j) setStatus(Boolean(j.running), j.backend); }).catch(()=>{});
-  connectSSE();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
 </script>
 <!-- ITKIT_V21_WIRESHARK_END -->
