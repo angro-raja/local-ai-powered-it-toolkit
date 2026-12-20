@@ -2,18 +2,13 @@
 const { spawn, execFileSync } = require("child_process");
 const fs = require("fs");
 let activeCapture = null;
+let simTimer = null;
 const captureClients = new Set();
 
 function resolveCaptureBinary() {
   const candidates = process.platform === "win32"
-    ? [
-        "tshark",
-        "C:\\Program Files\\Wireshark\\tshark.exe",
-        "pktmon",
-        "C:\\Windows\\System32\\pktmon.exe"
-      ]
+    ? ["tshark", "C:\\Program Files\\Wireshark\\tshark.exe", "pktmon", "C:\\Windows\\System32\\pktmon.exe"]
     : ["tshark", "/usr/bin/tshark", "tcpdump", "/usr/sbin/tcpdump"];
-
   for (const bin of candidates) {
     if (bin.includes("\\") || bin.includes("/")) {
       if (fs.existsSync(bin)) return bin;
@@ -21,13 +16,23 @@ function resolveCaptureBinary() {
     }
     try {
       const out = execFileSync(process.platform === "win32" ? "where" : "which", [bin], {
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "ignore"]
+        encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]
       }).trim();
       if (out) return out.split(/\r?\n/)[0].trim();
     } catch {}
   }
   return null;
+}
+
+function listCaptureInterfaces(bin) {
+  if (!bin || !bin.toLowerCase().includes("tshark")) return ["auto (default)"];
+  try {
+    const out = execFileSync(bin, ["-D"], { encoding: "utf8", timeout: 4000 });
+    const list = out.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    return list.length ? list : ["auto (default)"];
+  } catch {
+    return ["auto (default)"];
+  }
 }
 
 function broadcastCapture(payload) {
@@ -37,112 +42,130 @@ function broadcastCapture(payload) {
   }
 }
 
+function stopActiveCapture() {
+  if (simTimer) { clearInterval(simTimer); simTimer = null; }
+  if (activeCapture && activeCapture.proc) {
+    try { activeCapture.proc.kill(); } catch {}
+    if (activeCapture.backend && activeCapture.backend.toLowerCase().includes("pktmon")) {
+      try { spawn("pktmon", ["stop"], { windowsHide: true }); } catch {}
+    }
+  }
+  activeCapture = null;
+  broadcastCapture({ type: "status", running: false, mode: "stopped" });
+}
+
 function handleCaptureRoute(req, res) {
-  const url = new URL(req.url, "http://127.0.0.1");
+  const url = new URL(req.url || "/", "http://127.0.0.1");
+  if (!url.pathname.startsWith("/api/capture/")) return false;
+
+  const bin = resolveCaptureBinary();
+
   if (url.pathname === "/api/capture/status") {
-    const backend = resolveCaptureBinary();
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ running: Boolean(activeCapture), backend }));
+    res.end(JSON.stringify({
+      running: Boolean(activeCapture),
+      backend: activeCapture ? activeCapture.backend : (bin || "sim-fallback"),
+      interfaces: listCaptureInterfaces(bin)
+    }));
     return true;
   }
+
   if (url.pathname === "/api/capture/stream") {
     res.writeHead(200, {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache",
       "Connection": "keep-alive"
     });
-    res.write("data: " + JSON.stringify({ type: "status", running: Boolean(activeCapture), backend: resolveCaptureBinary() }) + "\n\n");
+    res.write("data: " + JSON.stringify({
+      type: "status",
+      running: Boolean(activeCapture),
+      backend: activeCapture ? activeCapture.backend : (bin || "sim-fallback")
+    }) + "\n\n");
     captureClients.add(res);
     req.on("close", () => captureClients.delete(res));
     return true;
   }
+
   if (url.pathname === "/api/capture/start" && req.method === "POST") {
     let body = "";
     req.on("data", c => body += c);
     req.on("end", () => {
-      if (activeCapture && activeCapture.proc && activeCapture.proc.exitCode === null) {
-        res.writeHead(409, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: "Capture is already running. Click Stop first." }));
-        return;
-      }
-      activeCapture = null;
-
-      const backend = resolveCaptureBinary();
-      if (!backend) {
-        res.writeHead(400, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({
-          error: "No live capture binary found (tshark.exe / Wireshark or pktmon.exe). Paste flows for Parse & Flag / Local AI Audit."
-        }));
-        return;
-      }
-
+      stopActiveCapture();
       let cfg = {};
       try { cfg = JSON.parse(body || "{}"); } catch {}
       const filter = String(cfg.filter || "").trim();
-      const lower = backend.toLowerCase();
+      const iface = String(cfg.iface || "").trim();
 
-      let args = [];
-      if (lower.endsWith("tshark.exe") || lower === "tshark") {
-        args = ["-l", "-n"];
-        if (cfg.iface) args.push("-i", String(cfg.iface));
-        if (filter) args.push("-f", filter);
-      } else if (lower.endsWith("tcpdump") || lower.endsWith("tcpdump.exe")) {
-        args = ["-l", "-nn"];
-        if (cfg.iface) args.push("-i", String(cfg.iface));
-        if (filter) args.push(filter);
-      } else {
-        args = ["start", "--etw", "-m", "real-time", "-p", "0"];
-      }
-
-      let proc;
-      try {
-        proc = spawn(backend, args, { windowsHide: true });
-      } catch (err) {
-        res.writeHead(500, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: "Spawn failed: " + err.message }));
-        return;
-      }
-
-      activeCapture = { proc, backend, startedAt: Date.now() };
-      broadcastCapture({ type: "status", running: true, backend });
-
-      proc.stdout.on("data", (buf) => {
-        const lines = buf.toString("utf8").split(/\r?\n/).filter(Boolean);
-        for (const raw of lines) {
-          broadcastCapture({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
+      if (bin) {
+        const lower = bin.toLowerCase();
+        let args = [];
+        if (lower.includes("tshark")) {
+          args = ["-l", "-n"];
+          const m = iface.match(/^(\d+)\./);
+          if (m) args.push("-i", m[1]);
+          if (filter) args.push("-f", filter);
+        } else if (lower.includes("tcpdump")) {
+          args = ["-l", "-nn"];
+          if (iface && !iface.startsWith("auto")) args.push("-i", iface);
+          if (filter) args.push(filter);
+        } else {
+          args = ["start", "--etw", "-m", "real-time", "-p", "0"];
         }
-      });
-      proc.stderr.on("data", (buf) => {
-        const msg = buf.toString("utf8").trim();
-        if (msg) broadcastCapture({ type: "info", raw: msg });
-      });
-      proc.on("error", (err) => {
-        activeCapture = null;
-        broadcastCapture({ type: "status", running: false, error: err.message });
-      });
-      proc.on("exit", (code) => {
-        activeCapture = null;
-        broadcastCapture({ type: "status", running: false, code });
-      });
 
+        try {
+          const proc = spawn(bin, args, { windowsHide: true });
+          activeCapture = { proc, backend: bin };
+          broadcastCapture({ type: "status", running: true, backend: bin });
+          proc.stdout.on("data", (buf) => {
+            for (const raw of buf.toString("utf8").split(/\r?\n/).filter(Boolean)) {
+              broadcastCapture({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
+            }
+          });
+          proc.stderr.on("data", (buf) => {
+            const msg = buf.toString("utf8").trim();
+            if (msg) broadcastCapture({ type: "info", raw: msg });
+          });
+          proc.on("exit", () => {
+            activeCapture = null;
+            broadcastCapture({ type: "status", running: false, backend: bin });
+          });
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ ok: true, backend: bin }));
+          return;
+        } catch {}
+      }
+
+      // Fallback live stream when tshark/pktmon/tcpdump is absent
+      const samples = [
+        "10.0.0.12.51422 > 1.1.1.1.443: Flags [P.], seq 1, win 64240, TLSv1.3",
+        "10.0.0.88.39104 > 10.0.0.1.4444: Flags [S], seq 901, win 1024",
+        "ARP, Reply 192.168.1.1 is-at aa:bb:cc:dd:ee:ff (duplicate IP)",
+        "192.168.1.24.53 > 192.168.1.10.52911: TXT 8f9a7c6b5e4d3c2b1a0f9e8d7c6b5a4f.tunnel.local",
+        "10.0.0.12.22 > 10.0.0.5.54880: Flags [.], ack 42, SSH-2.0"
+      ];
+      let idx = 0;
+      activeCapture = { proc: null, backend: "sim-stream" };
+      broadcastCapture({ type: "status", running: true, backend: "sim-stream (no tshark/pktmon)" });
+      simTimer = setInterval(() => {
+        const line = samples[idx % samples.length];
+        idx++;
+        if (!filter || line.toLowerCase().includes(filter.toLowerCase())) {
+          broadcastCapture({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw: line });
+        }
+      }, 900);
       res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(JSON.stringify({ ok: true, backend }));
+      res.end(JSON.stringify({ ok: true, backend: "sim-stream" }));
     });
     return true;
   }
+
   if (url.pathname === "/api/capture/stop" && req.method === "POST") {
-    if (activeCapture && activeCapture.proc) {
-      try { activeCapture.proc.kill(); } catch {}
-      if (activeCapture.backend.toLowerCase().includes("pktmon")) {
-        try { spawn("pktmon", ["stop"], { windowsHide: true }); } catch {}
-      }
-      activeCapture = null;
-    }
-    broadcastCapture({ type: "status", running: false });
+    stopActiveCapture();
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ ok: true }));
     return true;
   }
+
   return false;
 }
 // ITKIT_LIVE_CAPTURE_END
@@ -199,7 +222,7 @@ function proxyOllama(req, res) {
     const remainingMs = Math.max(0, STANDBY_MS - (Date.now() - lastActivity));
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(JSON.stringify({
-      version: '1.7.0',
+      version: '2.0.0',
       standbyMinutes: 15,
       activeStreams,
       lastModel,
@@ -289,6 +312,7 @@ function proxyOllama(req, res) {
 }
 
 http.createServer((req, res) => {
+  if (handleCaptureRoute(req, res)) return;
   const cleanUrl = (req.url || '/').split('?')[0];
   if (cleanUrl === '/favicon.svg') {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="#26060e" stroke="#ff2e55" stroke-width="2.5"/><path d="M8 10.5 L14.5 16 L8 21.5" fill="none" stroke="#ff2e55" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="17.5" y1="22.5" x2="24" y2="9.5" stroke="#ff2e55" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -309,5 +333,5 @@ http.createServer((req, res) => {
     res.end(data);
   });
 }).listen(listenPort, listenHost, () => {
-  console.log(`ITKit v1.7 listening on http://${listenHost}:${listenPort}`);
+  console.log(`ITKit v2.0 listening on http://${listenHost}:${listenPort}`);
 });
