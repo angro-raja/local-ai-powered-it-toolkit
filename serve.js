@@ -1,7 +1,6 @@
 // ITKIT_CAPTURE_ENGINE_START
 const __itkitCp = require("child_process");
 const __itkitFs = require("fs");
-const __itkitPath = require("path");
 const __itkitClients = new Set();
 let __itkitCap = null;
 let __itkitSim = null;
@@ -66,7 +65,7 @@ function handleCaptureRoute(req, res) {
       ok: true,
       running: Boolean(__itkitCap),
       backend: __itkitCap ? __itkitCap.backend : (__itkitResolveBin() || "sim-stream"),
-      interfaces: ["auto (default)", "Ethernet", "Wi-Fi", "Loopback"]
+      interfaces: ["auto (default)", "sim-stream", "Ethernet", "Wi-Fi", "Loopback"]
     }));
     return true;
   }
@@ -97,8 +96,8 @@ function handleCaptureRoute(req, res) {
         let cfg = {};
         try { cfg = JSON.parse(body || "{}"); } catch {}
         const filter = String(cfg.filter || "").trim().toLowerCase();
-        const bin = __itkitResolveBin();
         const mode = String(cfg.mode || "auto");
+        const bin = __itkitResolveBin();
 
         if (mode !== "sim" && bin && bin.toLowerCase().includes("tshark")) {
           try {
@@ -143,6 +142,8 @@ function handleCaptureRoute(req, res) {
   return true;
 }
 // ITKIT_CAPTURE_ENGINE_END
+
+
 // ITKIT_LIVE_CAPTURE_START
 const { spawn, execFileSync } = require("child_process");
 const fs = require("fs");
