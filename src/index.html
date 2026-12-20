@@ -970,90 +970,14 @@
 (function(){
   const TOOL_ID = "packet-analyser";
   const PANEL_ID = "itkit-v17-packet-analyser";
-  const RULES = [
-    { tag: "SYN-SCAN", re: /Flags [S]|SYN(?!.*ACK)/i },
-    { tag: "SUS-PORT", re: /[:.](4444|1337|31337|5555|6667|9001|5900|23)/ },
-    { tag: "ARP-SPOOF", re: /arp.*reply|gratuitous arp|duplicate ip|is-at/i },
-    { tag: "CLEARTEXT", re: /(ftp|telnet|basics+[a-z0-9+/=]{8,}|pass=|password=)/i },
-    { tag: "DNS-TUNNEL", re: /(TXT|NULL).{0,40}[a-z0-9_-]{24,}/i }
-  ];
+  let activeMode = false;
 
-  const packets = [];
-  let chipMode = "";
-  let aiAbort = null;
-
-  function $(id) { return document.getElementById(id); }
-  function esc(s) { return String(s || "").replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-
-  function parsePacket(raw, ts) {
-    const line = String(raw || "").trim();
-    let proto = "OTHER", src = "-", dst = "-";
-    if (/ARP/i.test(line)) proto = "ARP";
-    else if (/TLS|443/i.test(line)) proto = "TLS";
-    else if (/DNS|.53|TXT/i.test(line)) proto = "DNS";
-    else if (/SSH|.22/i.test(line)) proto = "SSH";
-    else if (/UDP/i.test(line)) proto = "UDP";
-    else if (/Flags|TCP/i.test(line)) proto = "TCP";
-
-    const m = line.match(/([0-9]{1,3}(?:.[0-9]{1,3}){3})(?:[:.](d+))?s*>s*([0-9]{1,3}(?:.[0-9]{1,3}){3})(?:[:.](d+))?/);
-    if (m) {
-      src = m[1] + (m[2] ? ":" + m[2] : "");
-      dst = m[3] + (m[4] ? ":" + m[4] : "");
+  function findWorkspace() {
+    const panel = document.getElementById(PANEL_ID);
+    if (panel && panel.parentElement && panel.parentElement !== document.body) {
+      const pe = panel.parentElement;
+      if (pe.tagName === "MAIN" || /main|content|workspace|view/i.test(pe.className || "")) return pe;
     }
-    const hits = RULES.filter(r => r.re.test(line)).map(r => r.tag);
-    return { no: packets.length + 1, ts: ts || new Date().toISOString().slice(11, 23), src, dst, proto, info: line, hits };
-  }
-
-  function renderTable() {
-    const tb = $("v21-tbody");
-    const tot = $("v21-tot");
-    const flg = $("v21-flg");
-    const q = (($("v21-filter") && $("v21-filter").value) || "").trim().toLowerCase();
-
-    if (tot) tot.textContent = String(packets.length);
-    if (flg) flg.textContent = String(packets.filter(p => p.hits.length).length);
-    if (!tb) return;
-
-    const filtered = packets.filter(p => {
-      if (chipMode === "SUSPICIOUS" && !p.hits.length) return false;
-      if (chipMode && chipMode !== "SUSPICIOUS" && !p.proto.toLowerCase().includes(chipMode) && !p.info.toLowerCase().includes(chipMode)) return false;
-      if (q && !(p.info + " " + p.src + " " + p.dst + " " + p.proto + " " + p.hits.join(" ")).toLowerCase().includes(q)) return false;
-      return true;
-    }).slice(-200);
-
-    if (!filtered.length) {
-      tb.innerHTML = '<tr><td colspan="7" style="padding:14px;color:#71717a;text-align:center;">No matching packets.</td></tr>';
-      return;
-    }
-
-    tb.innerHTML = filtered.map(p => {
-      const bg = p.hits.length ? "#2a0e12" : (p.proto === "ARP" ? "#1c1910" : "transparent");
-      const risk = p.hits.length ? '<span style="color:#f87171;font-weight:700;">' + esc(p.hits.join(", ")) + "</span>" : '<span style="color:#4ade80;">OK</span>';
-      return '<tr data-no="' + p.no + '" style="cursor:pointer;border-bottom:1px solid #1a1a22;background:' + bg + ';">'
-        + '<td style="padding:5px 8px;color:#71717a;">' + p.no + "</td>"
-        + '<td style="padding:5px 8px;color:#9ca3af;">' + esc(p.ts) + "</td>"
-        + '<td style="padding:5px 8px;color:#e5e7eb;">' + esc(p.src) + "</td>"
-        + '<td style="padding:5px 8px;color:#e5e7eb;">' + esc(p.dst) + "</td>"
-        + '<td style="padding:5px 8px;color:#60a5fa;font-weight:600;">' + esc(p.proto) + "</td>"
-        + '<td style="padding:5px 8px;color:#d1d5db;">' + esc(p.info.slice(0, 120)) + "</td>"
-        + '<td style="padding:5px 8px;">' + risk + "</td></tr>";
-    }).join("");
-  }
-
-  function addPacket(raw, ts) {
-    if (!raw || !raw.trim()) return;
-    packets.push(parsePacket(raw, ts));
-    if (packets.length > 1000) packets.shift();
-    renderTable();
-  }
-
-  function setStatus(running, backend) {
-    const st = $("v21-st"), be = $("v21-be");
-    if (st) { st.textContent = running ? "RUNNING" : "STOPPED"; st.style.color = running ? "#4ade80" : "#fca5a5"; }
-    if (be && backend) be.textContent = backend;
-  }
-
-  function findMain() {
     return document.querySelector("main") ||
            document.querySelector(".main-content") ||
            document.querySelector(".content") ||
@@ -1061,210 +985,109 @@
            document.querySelector("[class*='workspace']");
   }
 
-  function openPanel() {
-    const panel = document.getElementById("itkit-v17-packet-analyser");
+  function applyVisibility() {
+    const panel = document.getElementById(PANEL_ID);
     if (!panel) return;
-    const main = findMain();
-    if (main && main !== document.body) {
-      if (panel.parentElement !== main) main.appendChild(panel);
-      Array.from(main.children).forEach(el => {
+    const host = findWorkspace();
+
+    if (!activeMode) {
+      panel.style.display = "none";
+      return;
+    }
+
+    if (host) {
+      if (panel.parentElement !== host) host.appendChild(panel);
+      Array.from(host.children).forEach(el => {
         if (el === panel || el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
-        if (el.dataset.v21Prev === undefined) el.dataset.v21Prev = el.style.display || "";
+        if (el.dataset.v21Hide === undefined) el.dataset.v21Hide = el.style.display || "";
         el.style.display = "none";
       });
       panel.style.position = "relative";
       panel.style.inset = "";
-      panel.style.zIndex = "";
+      panel.style.zIndex = "20";
       panel.style.width = "100%";
       panel.style.display = "block";
     } else {
-      // Safe fallback overlay on the right so sidebar/body are never hidden
       panel.style.position = "fixed";
-      panel.style.top = "64px";
+      panel.style.top = "56px";
       panel.style.left = "260px";
-      panel.style.right = "16px";
-      panel.style.bottom = "16px";
+      panel.style.right = "12px";
+      panel.style.bottom = "12px";
       panel.style.zIndex = "9999";
       panel.style.overflow = "auto";
       panel.style.margin = "0";
       panel.style.display = "block";
     }
-    document.querySelectorAll("[data-tool]").forEach(el => el.classList.toggle("active", el.getAttribute("data-tool") === "packet-analyser"));
   }
 
-  function closePanel(activeTool) {
-    const panel = document.getElementById("itkit-v17-packet-analyser");
-    const main = findMain();
-    if (panel) panel.style.display = "none";
-    if (main && main !== document.body) {
-      Array.from(main.children).forEach(el => {
+  function restoreOthers() {
+    const panel = document.getElementById(PANEL_ID);
+    const host = findWorkspace();
+    if (host) {
+      Array.from(host.children).forEach(el => {
         if (el === panel || el.tagName === "SCRIPT" || el.tagName === "STYLE") return;
-        if (el.dataset.v21Prev !== undefined) { el.style.display = el.dataset.v21Prev; delete el.dataset.v21Prev; }
+        if (el.dataset.v21Hide !== undefined) {
+          el.style.display = el.dataset.v21Hide;
+          delete el.dataset.v21Hide;
+        }
       });
     }
-    document.querySelectorAll("[data-tool]").forEach(el => el.classList.toggle("active", Boolean(activeTool) && el.getAttribute("data-tool") === activeTool));
   }
 
-  function init() {
-    const tb = $("v21-tbody");
-    if (tb) tb.addEventListener("click", (e) => {
-      const tr = e.target.closest("tr[data-no]");
-      if (!tr) return;
-      const pkt = packets.find(p => String(p.no) === tr.getAttribute("data-no"));
-      if (pkt && $("v21-detail")) {
-        $("v21-detail").textContent = "Packet #" + pkt.no + " | " + pkt.ts + " | " + pkt.proto + " | Risk: " + (pkt.hits.join(", ") || "OK") + "
-" + pkt.info;
-      }
-    });
+  window.itkitOpenPacketAnalyser = function() {
+    activeMode = true;
+    applyVisibility();
+    setTimeout(applyVisibility, 50);
+    setTimeout(applyVisibility, 250);
+  };
 
-    const flt = $("v21-filter");
-    if (flt) flt.addEventListener("input", renderTable);
+  window.itkitClosePacketAnalyser = function() {
+    activeMode = false;
+    restoreOthers();
+    applyVisibility();
+  };
 
-    const chips = $("v21-chips");
-    if (chips) chips.addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-q]");
-      if (!b) return;
-      chipMode = b.getAttribute("data-q") || "";
-      chips.querySelectorAll("button").forEach(x => { x.style.borderColor = x === b ? "#ef4444" : "#333"; x.style.background = x === b ? "#2a1216" : "#14141a"; });
-      renderTable();
-    });
+  document.addEventListener("click", (e) => {
+    const panel = document.getElementById(PANEL_ID);
+    if (panel && panel.contains(e.target)) return;
 
-    if ($("v21-start")) $("v21-start").addEventListener("click", async () => {
-      const r = await fetch("/api/capture/start", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          iface: $("v21-iface") ? $("v21-iface").value : "",
-          filter: $("v21-filter") ? $("v21-filter").value.trim() : ""
-        })
-      }).catch(() => null);
-      if (r && r.ok) {
-        const j = await r.json().catch(() => ({}));
-        setStatus(true, j.backend || "sim-stream");
-      } else if ($("v21-detail")) {
-        $("v21-detail").textContent = "Failed to start capture (HTTP " + (r ? r.status : "ERR") + ").";
-      }
-    });
+    const toolEl = e.target.closest("[data-tool]");
+    const labelEl = e.target.closest("button, a, li, div");
+    const labelText = labelEl ? (labelEl.textContent || "").replace(/s+/g, " ").trim() : "";
+    const isPacketClick =
+      (toolEl && toolEl.getAttribute("data-tool") === TOOL_ID) ||
+      (labelEl && labelEl.children.length <= 3 && /^Network Packet Analyser/i.test(labelText) && labelText.length < 120);
 
-    if ($("v21-stop")) $("v21-stop").addEventListener("click", async () => {
-      await fetch("/api/capture/stop", { method: "POST" }).catch(() => {});
-      setStatus(false);
-    });
+    if (isPacketClick) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.itkitOpenPacketAnalyser();
+      return;
+    }
 
-    if ($("v21-clear")) $("v21-clear").addEventListener("click", () => {
-      packets.length = 0;
-      renderTable();
-      if ($("v21-detail")) $("v21-detail").textContent = "Cleared.";
-    });
+    if (activeMode && (toolEl || e.target.closest(".brand, .logo, [data-view], a[href='#']"))) {
+      window.itkitClosePacketAnalyser();
+    }
+  }, true);
 
-    if ($("v21-load")) $("v21-load").addEventListener("click", () => {
-      const lines = (($("v21-paste") && $("v21-paste").value) || "").split(/?
-/).filter(Boolean);
-      lines.forEach(l => addPacket(l));
-    });
+  // Guard against host app resetting panel display back to none after click
+  const obs = new MutationObserver(() => {
+    const panel = document.getElementById(PANEL_ID);
+    if (activeMode && panel && panel.style.display === "none") {
+      applyVisibility();
+    }
+  });
 
-    if ($("v21-export")) $("v21-export").addEventListener("click", () => {
-      const blob = new Blob([packets.map(p => "[" + p.ts + "] " + p.info).join("
-")], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "itkit-capture-v2.1.txt";
-      a.click();
-    });
-
-    if ($("v21-ai")) $("v21-ai").addEventListener("click", async () => {
-      const out = $("v21-ai-out");
-      if (!out) return;
-      const sample = (packets.filter(p => p.hits.length).length ? packets.filter(p => p.hits.length) : packets).slice(-50);
-      if (!sample.length) { out.textContent = "Start capture or load packets first."; return; }
-      if (aiAbort) aiAbort.abort();
-      aiAbort = new AbortController();
-      out.textContent = "Streaming local AI audit (qwen3.5:9b)...
-";
-      try {
-        const resp = await fetch("/api/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          signal: aiAbort.signal,
-          body: JSON.stringify({
-            model: "qwen3.5:9b",
-            keep_alive: "15m",
-            stream: true,
-            messages: [
-              { role: "system", content: "You are a SOC/DFIR packet analyst. Summarize suspicious flows, MITRE ATT&CK hypotheses, IOCs, and exact remediation/firewall commands concisely." },
-              { role: "user", content: sample.map(p => "[" + (p.hits.join(",") || "OK") + "] " + p.info).join("
-") }
-            ]
-          })
-        });
-        const reader = resp.body.getReader();
-        const dec = new TextDecoder();
-        let buf = "";
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          const lines = buf.split("
-"); buf = lines.pop();
-          for (const line of lines) {
-            if (!line.trim()) continue;
-            try {
-              const obj = JSON.parse(line);
-              const ch = (obj.message && obj.message.content) || obj.response || "";
-              if (ch) out.textContent += ch;
-            } catch {}
-          }
-        }
-      } catch (err) {
-        if (err.name !== "AbortError") out.textContent += "
-[AI error] " + err.message;
-      }
-    });
-
-    fetch("/api/capture/status").then(r => r.ok ? r.json() : null).then(st => {
-      if (!st) return;
-      setStatus(Boolean(st.running), st.backend || "sim-stream");
-      if ($("v21-iface") && Array.isArray(st.interfaces) && st.interfaces.length) {
-        $("v21-iface").innerHTML = st.interfaces.map(i => '<option value="' + esc(i) + '">' + esc(i) + "</option>").join("");
-      }
-    }).catch(() => {});
-
-    try {
-      const es = new EventSource("/api/capture/stream");
-      es.onmessage = (ev) => {
-        try {
-          const d = JSON.parse(ev.data);
-          if (d.type === "packet") addPacket(d.raw, d.ts);
-          else if (d.type === "status") setStatus(Boolean(d.running), d.backend);
-        } catch {}
-      };
-    } catch {}
-
-    document.addEventListener("click", (e) => {
-      const t = e.target.closest("[data-tool]");
-      const txtEl = e.target.closest("button, a, li, .card, .tool-card, div");
-      const txt = txtEl ? (txtEl.textContent || "").trim() : "";
-      const isPktByText = txtEl && !txtEl.closest("#itkit-v17-packet-analyser") && /^Network Packet Analyser\b/i.test(txt) && txt.length < 120;
-      if (t) {
-        const tool = t.getAttribute("data-tool");
-        if (tool === TOOL_ID) { e.preventDefault(); e.stopPropagation(); openPanel(); }
-        else closePanel(tool);
-        return;
-      }
-      if (isPktByText) {
-        e.preventDefault();
-        e.stopPropagation();
-        openPanel();
-        return;
-      }
-      if (e.target.closest(".brand, .logo, [data-view='home'], [data-view='landing'], a[href='#']")) {
-        closePanel(null);
-      }
-    }, true);
+  function boot() {
+    const panel = document.getElementById(PANEL_ID);
+    if (panel) {
+      obs.observe(panel, { attributes: true, attributeFilter: ["style", "class"] });
+      panel.style.display = "none";
+    }
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  else init();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
 })();
 </script>
 <!-- ITKIT_V21_WIRESHARK_END -->
