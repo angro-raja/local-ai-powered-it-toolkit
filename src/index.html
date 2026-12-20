@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -176,7 +176,7 @@
     </details>
 
     <details class="nav-dd">
-      <summary><span>References</span><span class="chev">&rsaquo;</span></summary>
+      <summary><span>Manuals</span><span class="chev">&rsaquo;</span></summary>
       <div class="dd-body">
         <button class="tool-btn" data-open="ports">Ports &amp; Services</button>
         <button class="tool-btn" data-open="win">Windows CMD / PS</button>
@@ -201,7 +201,7 @@
     </div>
 
     <section id="tab-home" class="panel">
-      <div class="panel-top"><div><h2>ITKit v1.4</h2><p>Real-time streaming diagnostics, Server Ops playbooks, and CLI references.</p></div><span class="pill">OLLAMA PROXY</span></div>
+      <div class="panel-top"><div><h2>ITKit v1.4</h2><p>Real-time streaming diagnostics, Server Ops playbooks, and CLI Manuals.</p></div><span class="pill">OLLAMA PROXY</span></div>
       <div class="hub-sec"><h3 class="hub-title">AI Tools</h3><div class="hub-grid">
         <button class="hub-btn" data-open="ai-logs"><strong>Log &amp; Error Analysis</strong><span>Root cause, severity, and remediation commands</span></button>
         <button class="hub-btn" data-open="ai-net"><strong>Zero-Dep Sockets &amp; ARP</strong><span>Socket and ARP anomaly inspection</span></button>
@@ -212,7 +212,7 @@
         <button class="hub-btn" data-open="ai-postmortem"><strong>Incident Report</strong><span>Turn raw logs into a concise post-mortem</span></button>
         <button class="hub-btn" data-open="ai-explain"><strong>CLI Command Explainer</strong><span>Flags, risk level, and safer alternatives</span></button>
       </div></div>
-      <div class="hub-sec"><h3 class="hub-title">Server Ops &amp; References</h3><div class="hub-grid">
+      <div class="hub-sec"><h3 class="hub-title">Server Ops &amp; Manuals</h3><div class="hub-grid">
         <button class="hub-btn" data-open="wd-servers"><strong>Servers &amp; Playbooks</strong><span>WinRM / SSH / Local templates</span></button>
         <button class="hub-btn" data-open="wd-net"><strong>Zero-Dep Net Audit (PS)</strong><span>Sockets, ARP, and pktmon script</span></button>
         <button class="hub-btn" data-open="ports"><strong>Ports &amp; Services</strong><span>TCP/UDP reference</span></button>
@@ -230,7 +230,7 @@
     <section id="tab-win" class="panel hidden"><div class="panel-top"><div><h2>Windows CMD / PS</h2><p>Commands</p></div><span class="pill">WINDOWS</span></div><input id="wq" placeholder="Search..." /><table><thead><tr><th>Command</th><th>Description</th><th></th></tr></thead><tbody id="wb"></tbody></table></section>
     <section id="tab-linux" class="panel hidden"><div class="panel-top"><div><h2>Linux Bash / CLI</h2><p>Commands</p></div><span class="pill">LINUX</span></div><input id="lq" placeholder="Search..." /><table><thead><tr><th>Command</th><th>Description</th><th></th></tr></thead><tbody id="lb"></tbody></table></section>
     <section id="tab-killer" class="panel hidden"><div class="panel-top"><div><h2>Killer Scripts</h2><p>SteveTheKiller/killer-scripts</p></div><span class="pill">POWERSHELL</span></div><div class="row" style="margin-top:0"><a class="btn-sec" href="https://github.com/SteveTheKiller/killer-scripts" target="_blank" rel="noreferrer">Open Repo</a><button class="btn-sec" data-copy="git clone https://github.com/SteveTheKiller/killer-scripts.git">Copy git clone</button></div><input id="kq" placeholder="Filter..." /><div id="klist" style="margin-top:14px"></div></section>
-    <section id="tab-search" class="panel hidden"><div class="panel-top"><div><h2>Search Results</h2><p>Matching entries across tools and references.</p></div><span class="pill">SEARCH</span></div><div id="search-res"></div></section>
+    <section id="tab-search" class="panel hidden"><div class="panel-top"><div><h2>Search Results</h2><p>Matching entries across tools and Manuals.</p></div><span class="pill">SEARCH</span></div><div id="search-res"></div></section>
   <section class="tool-panel hidden" id="tool-proto-analyser" data-tool="proto-analyser">
   <div class="panel-head">
     <h3>Network Protocol Analyser</h3>
@@ -688,5 +688,113 @@
   });
 })();
 </script>
+<!-- ITKIT_PACKET_ANALYSER_START -->
+<section id="packet-analyser-panel" class="itkit-card" data-tool="packet-analyser" style="background:#0b0b0d;border:1px solid #2a1114;border-radius:10px;padding:16px;margin:14px 0;color:#f3f4f6;">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;">
+    <div>
+      <strong style="color:#ff3b30;font-size:15px;">Network Packet Analyser</strong>
+      <span style="color:#9ca3af;font-size:12px;margin-left:8px;">Flow parser · BPF/display filter · AI audit</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <input id="pkt-filter" type="text" placeholder="Filter (e.g. tcp, 443, 10.0., SYN, DNS)" style="background:#141418;color:#fff;border:1px solid #333;border-radius:6px;padding:6px 10px;min-width:240px;">
+      <button type="button" id="pkt-parse-btn" style="background:#b91c1c;color:#fff;border:0;border-radius:6px;padding:6px 12px;cursor:pointer;">Parse</button>
+    </div>
+  </div>
+  <textarea id="pkt-input" rows="5" placeholder="Paste tcpdump / tshark / pktmon / netstat / raw flow lines here..." style="width:100%;background:#060608;color:#e5e7eb;border:1px solid #26262c;border-radius:6px;padding:10px;font-family:Consolas,monospace;font-size:12px;"></textarea>
+  <div id="pkt-output" style="margin-top:10px;background:#070709;border:1px solid #1f1f24;border-radius:6px;padding:10px;font-family:Consolas,monospace;font-size:12px;max-height:240px;overflow:auto;color:#d1d5db;">Ready. Paste packet/flow lines and click Parse.</div>
+</section>
+<script>
+(function(){
+  const btn = document.getElementById('pkt-parse-btn');
+  const inp = document.getElementById('pkt-input');
+  const flt = document.getElementById('pkt-filter');
+  const out = document.getElementById('pkt-output');
+  if (!btn || !inp || !flt || !out) return;
+  btn.addEventListener('click', () => {
+    const q = (flt.value || '').trim().toLowerCase();
+    const lines = (inp.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const matches = q ? lines.filter(l => l.toLowerCase().includes(q)) : lines;
+    if (!matches.length) {
+      out.innerHTML = '<span style="color:#f87171;">No matching packets/flows.</span>';
+      return;
+    }
+    const summary = { total: lines.length, matched: matches.length, protocols: {} };
+    const rows = matches.map((line, i) => {
+      const proto = (line.match(/\b(TCP|UDP|ICMP|DNS|HTTP|HTTPS|TLS|ARP|SSH|SMB)\b/i) || [,'FLOW'])[1].toUpperCase();
+      summary.protocols[proto] = (summary.protocols[proto] || 0) + 1;
+      const esc = line.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+      return `<div style="padding:3px 0;border-bottom:1px solid #16161b;"><span style="color:#ef4444;">#${i+1}</span> <strong style="color:#fca5a5;">[${proto}]</strong> ${esc}</div>`;
+    }).join('');
+    out.innerHTML = `<div style="margin-bottom:8px;color:#9ca3af;">Matched ${summary.matched}/${summary.total} · ${JSON.stringify(summary.protocols)}</div>` + rows;
+  });
+})();
+</script>
+<!-- ITKIT_PACKET_ANALYSER_END -->
+<!-- ITKIT_MANUALS_START -->
+<section id="manuals-panel" class="itkit-card" data-section="manuals" style="background:#0b0b0d;border:1px solid #2a1114;border-radius:10px;padding:16px;margin:14px 0;color:#f3f4f6;">
+  <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+    <div>
+      <strong style="color:#ff3b30;font-size:16px;">Manuals — Windows &amp; Linux Terminal Toolkit</strong>
+      <div style="color:#9ca3af;font-size:12px;">Click any command to copy. Killer Scripts live inside Script Generator.</div>
+    </div>
+    <input id="manual-search" type="text" placeholder="Search commands (arp, ss, zfs, firewall, journalctl...)" style="background:#141418;color:#fff;border:1px solid #333;border-radius:6px;padding:6px 10px;min-width:260px;">
+  </div>
+  <div id="manuals-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;">
+    <div class="manual-group" style="background:#070709;border:1px solid #1f1f24;border-radius:8px;padding:12px;">
+      <h4 style="margin:0 0 8px;color:#f87171;">Windows (CMD &amp; PowerShell)</h4>
+      <ul style="list-style:none;padding:0;margin:0;font-family:Consolas,monospace;font-size:12px;line-height:1.7;">
+        <li data-cmd="Get-NetTCPConnection -State Established,Listen | Format-Table LocalAddress,LocalPort,RemoteAddress,RemotePort,State,OwningProcess"><code>Get-NetTCPConnection</code> — active sockets &amp; PIDs</li>
+        <li data-cmd="Get-NetNeighbor -AddressFamily IPv4 | Format-Table IPAddress,LinkLayerAddress,State,InterfaceAlias"><code>Get-NetNeighbor</code> — ARP table &amp; MAC audit</li>
+        <li data-cmd="pktmon start --etw -m real-time -p 0; pktmon stop"><code>pktmon</code> — built-in packet capture</li>
+        <li data-cmd="Resolve-DnsName example.com -Type ANY; Clear-DnsClientCache"><code>Resolve-DnsName</code> — DNS lookup &amp; cache flush</li>
+        <li data-cmd="Get-NetFirewallRule -Enabled True | Where-Object Direction -eq Inbound | Select-Object DisplayName,Profile"><code>Get-NetFirewallRule</code> — active inbound rules</li>
+        <li data-cmd="Get-CimInstance Win32_Service | Where-Object State -eq Running | Select-Object Name,StartMode"><code>Win32_Service</code> — running services</li>
+        <li data-cmd="Get-EventLog -LogName System -Newest 30 | Where-Object EntryType -in Error,Warning"><code>Get-EventLog</code> — recent System errors</li>
+        <li data-cmd="Get-Volume; Get-PhysicalDisk | Select-Object FriendlyName,MediaType,HealthStatus"><code>Get-PhysicalDisk</code> — disk &amp; SMART/health check</li>
+        <li data-cmd="netsh interface ipv4 show config; tracert -d 1.1.1.1"><code>netsh / tracert</code> — IP config &amp; route hop check</li>
+        <li data-cmd="Get-Process | Sort-Object CPU -Descending | Select-Object -First 10 Id,ProcessName,CPU,WS"><code>Get-Process</code> — top CPU &amp; RAM consumers</li>
+      </ul>
+    </div>
+    <div class="manual-group" style="background:#070709;border:1px solid #1f1f24;border-radius:8px;padding:12px;">
+      <h4 style="margin:0 0 8px;color:#f87171;">Linux (Bash &amp; CLI)</h4>
+      <ul style="list-style:none;padding:0;margin:0;font-family:Consolas,monospace;font-size:12px;line-height:1.7;">
+        <li data-cmd="ss -tulnp; ip -s link"><code>ss -tulnp</code> — listening sockets, PIDs &amp; drops</li>
+        <li data-cmd="ip neigh show; arp -an"><code>ip neigh</code> — ARP / neighbor table audit</li>
+        <li data-cmd="sudo tcpdump -i any -nn -c 50 'tcp or udp'"><code>tcpdump</code> — live CLI packet capture</li>
+        <li data-cmd="dig +short example.com; resolvectl status"><code>dig / resolvectl</code> — DNS diagnostics</li>
+        <li data-cmd="sudo ufw status verbose; sudo nft list ruleset"><code>ufw / nft</code> — firewall ruleset inspection</li>
+        <li data-cmd="systemctl --failed; journalctl -u ssh -n 50 --no-pager"><code>systemctl / journalctl</code> — units &amp; logs</li>
+        <li data-cmd="zpool status -x; zfs list -o name,used,avail,mountpoint"><code>zpool / zfs</code> — ZFS pool &amp; dataset health</li>
+        <li data-cmd="lsblk -o NAME,FSTYPE,SIZE,MOUNTPOINT; df -hT"><code>lsblk / df</code> — block devices &amp; mounts</li>
+        <li data-cmd="ps aux --sort=-%mem | head -n 12; vmstat 1 5"><code>ps / vmstat</code> — memory &amp; run-queue check</li>
+        <li data-cmd="sudo ss -s; cat /proc/net/sockstat"><code>sockstat</code> — kernel socket allocation summary</li>
+      </ul>
+    </div>
+  </div>
+</section>
+<script>
+(function(){
+  const search = document.getElementById('manual-search');
+  const grid = document.getElementById('manuals-grid');
+  if (!search || !grid) return;
+  search.addEventListener('input', () => {
+    const q = search.value.trim().toLowerCase();
+    grid.querySelectorAll('li[data-cmd]').forEach(li => {
+      li.style.display = (!q || li.textContent.toLowerCase().includes(q)) ? '' : 'none';
+    });
+  });
+  grid.addEventListener('click', e => {
+    const li = e.target.closest('li[data-cmd]');
+    if (!li) return;
+    const cmd = li.getAttribute('data-cmd');
+    if (navigator.clipboard && cmd) {
+      navigator.clipboard.writeText(cmd).catch(()=>{});
+      li.style.color = '#4ade80';
+      setTimeout(() => { li.style.color = ''; }, 700);
+    }
+  });
+})();
+</script>
+<!-- ITKIT_MANUALS_END -->
 </body>
 </html>
