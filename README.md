@@ -4,17 +4,10 @@ Zero-dependency local IT & Server Ops web toolkit powered by **Ollama** (`qwen3.
 
 ## Quick Start (3 Steps)
 
-### 1. Install ITKit via npm
-```cmd
-npm install -g github:angro-raja/local-ai-powered-it-toolkit
-```
-No extra script permissions are required.
-
-### One-Line Install With Completion Message
+## Install (Powershell)
 ```powershell
 npm install -g github:angro-raja/local-ai-powered-it-toolkit; if ($LASTEXITCODE -eq 0) { Write-Host 'Installation finished successfully - type "itkit" in a new command terminal to launch' -ForegroundColor Green }
 ```
-
 
 ## 2. Install Ollama & pull the model
 Choose one option:
