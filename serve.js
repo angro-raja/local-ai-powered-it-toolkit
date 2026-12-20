@@ -14,7 +14,6 @@ function __itkitBroadcast(payload) {
 
 function __itkitResolveBin() {
   const candidates = [
-    "C:\\Program Files\\Wireshark\\tshark.exe",
     "C:\\Windows\\System32\\PktMon.exe",
     "/usr/bin/tcpdump",
     "/usr/sbin/tcpdump"
@@ -45,14 +44,14 @@ function __itkitStartSim(filter) {
   let idx = 0;
   __itkitCap = { proc: null, backend: "sim-stream" };
   __itkitBroadcast({ type: "status", running: true, backend: "sim-stream" });
-  const pushOne = () => {
+  const emit = () => {
     const raw = samples[idx++ % samples.length];
     if (!filter || raw.toLowerCase().includes(filter)) {
       __itkitBroadcast({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
     }
   };
-  pushOne();
-  __itkitSim = setInterval(pushOne, 900);
+  emit();
+  __itkitSim = setInterval(emit, 900);
 }
 
 function handleCaptureRoute(req, res) {
@@ -64,7 +63,7 @@ function handleCaptureRoute(req, res) {
     res.end(JSON.stringify({
       ok: true,
       running: Boolean(__itkitCap),
-      backend: __itkitCap ? __itkitCap.backend : (__itkitResolveBin() || "sim-stream"),
+      backend: __itkitCap ? __itkitCap.backend : "sim-stream",
       interfaces: ["auto (default)", "sim-stream", "Ethernet", "Wi-Fi", "Loopback"]
     }));
     return true;
@@ -96,29 +95,6 @@ function handleCaptureRoute(req, res) {
         let cfg = {};
         try { cfg = JSON.parse(body || "{}"); } catch {}
         const filter = String(cfg.filter || "").trim().toLowerCase();
-        const mode = String(cfg.mode || "auto");
-        const bin = __itkitResolveBin();
-
-        if (mode !== "sim" && bin && bin.toLowerCase().includes("tshark")) {
-          try {
-            const proc = __itkitCp.spawn(bin, ["-l", "-n"], { windowsHide: true });
-            __itkitCap = { proc, backend: bin };
-            __itkitBroadcast({ type: "status", running: true, backend: bin });
-            proc.stdout.on("data", buf => {
-              buf.toString("utf8").split(/\r?\n/).filter(Boolean).forEach(raw => {
-                if (!filter || raw.toLowerCase().includes(filter)) {
-                  __itkitBroadcast({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
-                }
-              });
-            });
-            proc.on("error", () => __itkitStartSim(filter));
-            proc.on("exit", () => { if (__itkitCap && __itkitCap.proc === proc) __itkitStartSim(filter); });
-            res.writeHead(200, { "Content-Type": "application/json" });
-            res.end(JSON.stringify({ ok: true, backend: bin }));
-            return;
-          } catch {}
-        }
-
         __itkitStartSim(filter);
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ ok: true, backend: "sim-stream" }));
@@ -142,6 +118,8 @@ function handleCaptureRoute(req, res) {
   return true;
 }
 // ITKIT_CAPTURE_ENGINE_END
+
+
 
 
 // ITKIT_LIVE_CAPTURE_START

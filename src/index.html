@@ -904,6 +904,7 @@
 
 
 
+
 <!-- ITKIT_V21_CAPTURE_START -->
 <section id="itkit-v17-packet-analyser" data-itkit-panel="packet-analyser" style="display:none;background:#0b0b0e;border:1px solid #3a151b;border-radius:12px;padding:16px;margin:12px 0;color:#f3f4f6;font-family:Inter,Segoe UI,sans-serif;box-sizing:border-box;">
   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
@@ -922,11 +923,12 @@
     <input id="v21-filter" type="text" placeholder="Filter (tcp, 4444, SYN, ARP, DNS...)" style="flex:1;min-width:200px;background:#070709;color:#fff;border:1px solid #2c2c36;border-radius:8px;padding:7px 10px;font-size:13px;">
     <select id="v21-iface" style="background:#070709;color:#fff;border:1px solid #2c2c36;border-radius:8px;padding:7px 10px;font-size:13px;">
       <option value="auto">auto (default)</option>
-      <option value="sim">sim-stream (safe fallback)</option>
+      <option value="sim">sim-stream</option>
     </select>
     <button type="button" id="v21-start" style="background:#15803d;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Start</button>
     <button type="button" id="v21-stop" style="background:#991b1b;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Stop</button>
     <button type="button" id="v21-clear" style="background:#272730;color:#e5e7eb;border:1px solid #3f3f4d;border-radius:8px;padding:7px 12px;cursor:pointer;">Clear</button>
+    <button type="button" id="v21-export" style="background:#1f1f27;color:#e5e7eb;border:1px solid #3f3f4d;border-radius:8px;padding:7px 12px;cursor:pointer;">Export</button>
     <button type="button" id="v21-ai" style="background:#dc2626;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Local AI Audit</button>
     <button type="button" id="v21-close" style="background:#18181f;color:#d1d5db;border:1px solid #343442;border-radius:8px;padding:7px 12px;cursor:pointer;">Close</button>
   </div>
@@ -1039,6 +1041,11 @@
     }
   }
 
+  window.itkitOpenPacketAnalyser = openPanel;
+  window.itkitClosePacketAnalyser = closePanel;
+  window.itkitPushPacket = pushPacket;
+  window.itkitSetCaptureStatus = setStatus;
+
   function connectSSE() {
     if (es) { try { es.close(); } catch {} }
     try {
@@ -1073,8 +1080,9 @@
     if (!el) return;
     const dt = el.getAttribute && el.getAttribute("data-tool");
     const txt = (el.textContent || "").replace(/s+/g, " ").trim();
-    if (dt === "packet-analyser" || (el.children.length <= 4 && /^network packet analy[sz]er/i.test(txt) && txt.length < 100)) {
+    if (dt === "packet-analyser" || (el.children.length <= 4 && /^network packet (analy[sz]er|tracer)/i.test(txt) && txt.length < 100)) {
       e.preventDefault(); e.stopImmediatePropagation(); openPanel();
+      setTimeout(openPanel, 60);
     } else if (isOpen && (dt || el.closest(".brand, .logo, [data-view], a[href='#']"))) {
       closePanel();
     }
@@ -1084,6 +1092,14 @@
     if ($("v21-close")) $("v21-close").onclick = closePanel;
     if ($("v21-filter")) $("v21-filter").oninput = render;
     if ($("v21-clear")) $("v21-clear").onclick = () => { packets.length = 0; render(); };
+    if ($("v21-export")) $("v21-export").onclick = () => {
+      const blob = new Blob([packets.map(p => "[" + p.ts + "] " + p.info).join("
+")], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "itkit-capture-v2.1.txt";
+      a.click();
+    };
     if ($("v21-tbody")) $("v21-tbody").onclick = e => {
       const tr = e.target.closest("tr[data-no]");
       if (!tr || !$("v21-detail")) return;
