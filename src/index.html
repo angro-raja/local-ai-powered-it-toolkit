@@ -701,7 +701,8 @@
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;">
       <input id="v17-pkt-filter" type="text" placeholder="Filter (tcp, 4444, SYN, ARP, DNS...)" style="background:#09090c;color:#fff;border:1px solid #2e2e38;border-radius:8px;padding:7px 11px;min-width:220px;">
-      <select id="v17-pkt-iface" style="background:#09090c;color:#fff;border:1px solid #2e2e38;border-radius:8px;padding:7px 10px;"><option value="">auto (default)</option></select>`r`n      `<button type="button" id="v17-pkt-start" style="background:#15803d;color:#fff;border:0;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:600;">Start</button><button type="button" id="v17-pkt-stop" style="background:#991b1b;color:#fff;border:0;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:600;">Stop</button>
+      <select id="v17-pkt-iface" style="background:#09090c;color:#fff;border:1px solid #2e2e38;border-radius:8px;padding:7px 10px;"><option value="">auto (default)</option></select>
+      `<button type="button" id="v17-pkt-start" style="background:#15803d;color:#fff;border:0;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:600;">Start</button><button type="button" id="v17-pkt-stop" style="background:#991b1b;color:#fff;border:0;border-radius:8px;padding:7px 13px;cursor:pointer;font-weight:600;">Stop</button>
       <button type="button" id="v17-pkt-parse" style="background:#1f1f27;color:#fff;border:1px solid #3f3f4d;border-radius:8px;padding:7px 12px;cursor:pointer;">Parse &amp; Flag</button>
       <button type="button" id="v17-pkt-ai" style="background:#c81e1e;color:#fff;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;font-weight:600;">Local AI Audit</button>
       
@@ -987,5 +988,65 @@
 })();
 </script>
 <!-- ITKIT_LIVE_CAPTURE_UI_END -->
+<!-- ITKIT_V2_POLISH_START -->
+<style id="itkit-v2-polish-css">
+  .itkit-v2-card-fix {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    min-height: 84px !important;
+    padding: 16px !important;
+    border-radius: 12px !important;
+    background: #140d10 !important;
+    border: 1px solid #3a161c !important;
+    color: #f3f4f6 !important;
+    text-decoration: none !important;
+    box-sizing: border-box !important;
+  }
+  .itkit-v2-card-fix:hover { border-color: #ef4444 !important; }
+  #itkit-v17-packet-analyser { max-width: 100%; box-sizing: border-box; }
+</style>
+<script id="itkit-v2-polish-js">
+(function(){
+  function polish() {
+    const panel = document.getElementById("itkit-v17-packet-analyser");
+    const main = document.querySelector("main") || document.querySelector(".main") || document.querySelector(".content");
+    if (panel && main && panel.parentElement !== main) {
+      main.appendChild(panel);
+    }
+
+    // Remove stray duplicate Stop buttons inside packet panel, keep one #v17-pkt-stop
+    if (panel) {
+      const stops = Array.from(panel.querySelectorAll("button")).filter(b => /stop/i.test((b.textContent || "").trim()));
+      stops.slice(1).forEach(b => b.remove());
+      if (stops[0]) stops[0].id = "v17-pkt-stop";
+    }
+
+    // Normalize bare "Network Packet Analyser" node inside card grids
+    const candidates = Array.from(document.querySelectorAll("a, button, div, li"));
+    const bare = candidates.find(el => {
+      if (el.closest("#itkit-v17-packet-analyser")) return false;
+      if (el.children.length > 0) return false;
+      return (el.textContent || "").trim() === "Network Packet Analyser";
+    });
+    if (bare && !bare.classList.contains("itkit-v2-card-fix")) {
+      const parent = bare.parentElement;
+      const siblingCard = parent && Array.from(parent.children).find(c => c !== bare && /card|tool/i.test(c.className || ""));
+      if (siblingCard) {
+        bare.className = (siblingCard.className + " itkit-v2-card-fix").trim();
+        bare.setAttribute("data-tool", "packet-analyser");
+        bare.innerHTML = '<div style="font-weight:700;color:#fff;">Network Packet Analyser</div><div style="color:#a1a1aa;font-size:13px;">Live capture, BPF filters, heuristics &amp; local AI triage</div>';
+      }
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", polish);
+  } else {
+    polish();
+  }
+})();
+</script>
+<!-- ITKIT_V2_POLISH_END -->
 </body>
 </html>
