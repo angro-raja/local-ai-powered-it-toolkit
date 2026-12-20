@@ -1,3 +1,121 @@
+// ITKIT_LIVE_CAPTURE_START
+const { spawn, execFileSync } = require("child_process");
+let activeCapture = null;
+const captureClients = new Set();
+
+function detectCaptureBackend() {
+  const candidates = process.platform === "win32"
+    ? ["tshark", "pktmon"]
+    : ["tshark", "tcpdump"];
+  for (const bin of candidates) {
+    try {
+      execFileSync(process.platform === "win32" ? "where" : "which", [bin], { stdio: "ignore" });
+      return bin;
+    } catch {}
+  }
+  return null;
+}
+
+function broadcastCapture(payload) {
+  const line = "data: " + JSON.stringify(payload) + "\n\n";
+  for (const res of captureClients) {
+    try { res.write(line); } catch {}
+  }
+}
+
+function handleCaptureRoute(req, res) {
+  const url = new URL(req.url, "http://127.0.0.1");
+  if (url.pathname === "/api/capture/status") {
+    const backend = detectCaptureBackend();
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ running: Boolean(activeCapture), backend }));
+    return true;
+  }
+  if (url.pathname === "/api/capture/stream") {
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache",
+      "Connection": "keep-alive"
+    });
+    res.write(`data: ${JSON.stringify({ type: "status", running: Boolean(activeCapture), backend: detectCaptureBackend() })}\n\n`);
+    captureClients.add(res);
+    req.on("close", () => captureClients.delete(res));
+    return true;
+  }
+  if (url.pathname === "/api/capture/start" && req.method === "POST") {
+    let body = "";
+    req.on("data", c => body += c);
+    req.on("end", () => {
+      if (activeCapture) {
+        res.writeHead(409, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "Capture already running" }));
+        return;
+      }
+      const backend = detectCaptureBackend();
+      if (!backend) {
+        res.writeHead(400, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "No capture binary found (install Wireshark/tshark, tcpdump, or Windows pktmon)." }));
+        return;
+      }
+      let cfg = {};
+      try { cfg = JSON.parse(body || "{}"); } catch {}
+      const filter = String(cfg.filter || "").trim();
+
+      let cmd = backend;
+      let args = [];
+      if (backend === "tshark") {
+        args = ["-l", "-n"];
+        if (cfg.iface) args.push("-i", String(cfg.iface));
+        if (filter) args.push("-f", filter);
+      } else if (backend === "tcpdump") {
+        args = ["-l", "-nn"];
+        if (cfg.iface) args.push("-i", String(cfg.iface));
+        if (filter) args.push(filter);
+      } else if (backend === "pktmon") {
+        args = ["start", "--etw", "-m", "real-time", "-p", "0"];
+      }
+
+      const proc = spawn(cmd, args, { windowsHide: true });
+      activeCapture = { proc, backend, startedAt: Date.now() };
+      broadcastCapture({ type: "status", running: true, backend });
+
+      const onData = (buf) => {
+        const lines = buf.toString("utf8").split(/\r?\n/).filter(Boolean);
+        for (const raw of lines) {
+          broadcastCapture({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
+        }
+      };
+      proc.stdout.on("data", onData);
+      proc.stderr.on("data", (buf) => {
+        const msg = buf.toString("utf8").trim();
+        if (msg) broadcastCapture({ type: "info", raw: msg });
+      });
+      proc.on("exit", (code) => {
+        activeCapture = null;
+        broadcastCapture({ type: "status", running: false, code });
+      });
+
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ ok: true, backend }));
+    });
+    return true;
+  }
+  if (url.pathname === "/api/capture/stop" && req.method === "POST") {
+    if (activeCapture && activeCapture.proc) {
+      try { activeCapture.proc.kill(); } catch {}
+      if (activeCapture.backend === "pktmon") {
+        try { spawn("pktmon", ["stop"], { windowsHide: true }); } catch {}
+      }
+      activeCapture = null;
+    }
+    broadcastCapture({ type: "status", running: false });
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true }));
+    return true;
+  }
+  return false;
+}
+// ITKIT_LIVE_CAPTURE_END
 const http = require('http');
 const fs = require('fs');
 const path = require('path');

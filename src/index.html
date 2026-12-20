@@ -872,5 +872,50 @@
 })();
 </script>
 <!-- ITKIT_TOOL9_PACKET_ANALYSER_END -->
+<script>
+(function(){
+  const startBtn = document.getElementById('v17-pkt-start');
+  const stopCapBtn = document.getElementById('v17-pkt-stop-cap');
+  const flt = document.getElementById('v17-pkt-filter');
+  const inp = document.getElementById('v17-pkt-input');
+  const flagsEl = document.getElementById('v17-pkt-flags');
+  if (!startBtn || !stopCapBtn) return;
+
+  let es = null;
+  function ensureStream() {
+    if (es) return;
+    es = new EventSource('/api/capture/stream');
+    es.onmessage = (ev) => {
+      try {
+        const d = JSON.parse(ev.data);
+        if (d.type === 'packet' && inp) {
+          const line = `[${d.ts}] ${d.raw}`;
+          inp.value = (inp.value ? inp.value + '\n' : '') + line;
+          inp.scrollTop = inp.scrollHeight;
+        } else if (d.type === 'status' && flagsEl) {
+          flagsEl.innerHTML = `<span style="color:${d.running ? '#4ade80' : '#fca5a5'};">Live capture: ${d.running ? 'RUNNING' : 'STOPPED'} (${d.backend || 'n/a'})</span>`;
+        }
+      } catch {}
+    };
+  }
+  ensureStream();
+
+  startBtn.addEventListener('click', async () => {
+    const r = await fetch('/api/capture/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ filter: flt ? flt.value.trim() : '' })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok && flagsEl) {
+      flagsEl.innerHTML = `<span style="color:#f87171;">${j.error || 'Capture failed to start'}</span>`;
+    }
+  });
+
+  stopCapBtn.addEventListener('click', async () => {
+    await fetch('/api/capture/stop', { method: 'POST' });
+  });
+})();
+</script>
 </body>
 </html>
