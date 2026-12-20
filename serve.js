@@ -7,7 +7,7 @@ const captureClients = new Set();
 
 function resolveCaptureBinary() {
   const candidates = process.platform === "win32"
-    ? ["tshark", "C:\\Program Files\\Wireshark\\tshark.exe", "pktmon", "C:\\Windows\\System32\\pktmon.exe"]
+    ? ["tshark", "C:\\Program Files\\Packet Engine\\tshark.exe", "pktmon", "C:\\Windows\\System32\\pktmon.exe"]
     : ["tshark", "/usr/bin/tshark", "tcpdump", "/usr/sbin/tcpdump"];
   for (const bin of candidates) {
     if (bin.includes("\\") || bin.includes("/")) {

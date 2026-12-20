@@ -238,7 +238,7 @@
   <section class="tool-panel hidden" id="tool-proto-analyser" data-tool="proto-analyser">
   <div class="panel-head">
     <h3>Network Protocol Analyser</h3>
-    <span class="muted">Wireshark-style filter + stream summary + AI protocol diagnostics</span>
+    <span class="muted">Live-stream filter + stream summary + AI protocol diagnostics</span>
   </div>
   <div class="grid-2">
     <div>
@@ -659,11 +659,11 @@
     }
     outEl.textContent = '';
     const prompt = [
-      'Act as a senior network protocol analyst (Wireshark/tshark level).',
+      'Act as a senior network protocol analyst (Packet Engine/tshark level).',
       `Source: ${sourceEl.value}`,
       `Filter: ${filterEl.value || 'none'}`,
       `Detected flows: ${flowCount}, protocol counts: ${protoText}`,
-      'Analyze anomalies, retransmissions, TLS/DNS/SMB risks, give exact Wireshark/BPF filters, and safe remediation steps:',
+      'Analyze anomalies, retransmissions, TLS/DNS/SMB risks, give exact Packet Engine/BPF filters, and safe remediation steps:',
       matched.slice(0, 120).join('\n')
     ].join('\n\n');
 
@@ -900,12 +900,12 @@
   });
 })();
 </script>
-<!-- ITKIT_V21_WIRESHARK_START -->
+<!-- ITKIT_V21_CAPTURE_START -->
 <section id="itkit-v17-packet-analyser" data-itkit-panel="packet-analyser" style="display:none;background:#0b0b0e;border:1px solid #3a151b;border-radius:12px;padding:16px;margin:12px 0;color:#f3f4f6;font-family:Inter,Segoe UI,sans-serif;box-sizing:border-box;">
   <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px;">
     <div>
       <div style="font-size:17px;font-weight:700;color:#ff453a;">Network Packet Analyser <span style="font-size:12px;color:#9ca3af;font-weight:500;">· AI Tool #9 · v2.1</span></div>
-      <div style="font-size:12px;color:#a1a1aa;">Live SSE capture, Wireshark-style table, heuristics, packet inspector &amp; local AI triage.</div>
+      <div style="font-size:12px;color:#a1a1aa;">Live SSE capture, Live-stream table, heuristics, packet inspector &amp; local AI triage.</div>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:12px;font-family:Consolas,monospace;font-size:12px;background:#121217;border:1px solid #262630;border-radius:8px;padding:6px 12px;">
       <span>Status: <strong id="v21-st" style="color:#fca5a5;">STOPPED</strong></span>
@@ -1232,7 +1232,7 @@
   else boot();
 })();
 </script>
-<!-- ITKIT_V21_WIRESHARK_END -->
+<!-- ITKIT_V21_CAPTURE_END -->
 
 
 </body>
