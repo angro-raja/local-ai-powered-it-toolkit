@@ -16,12 +16,13 @@
   },
   "scripts": {
     "start": "node serve.js",
+    "postinstall": "node scripts/postinstall.js",
     "install:all": "node scripts/npm-run.js install:all",
     "install:cli": "node scripts/npm-run.js install:cli",
-    "uninstall:all": "node scripts/npm-run.js uninstall:all",
-    "uninstall:cli": "node scripts/npm-run.js uninstall:cli",
     "model:pull": "node scripts/npm-run.js model:pull",
-    "model:list": "node scripts/npm-run.js model:list"
+    "model:list": "node scripts/npm-run.js model:list",
+    "uninstall:all": "node scripts/npm-run.js uninstall:all",
+    "uninstall:cli": "node scripts/npm-run.js uninstall:cli"
   },
   "keywords": [
     "ollama",
