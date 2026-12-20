@@ -21,13 +21,10 @@ Local and privacy-first IT sysadmin toolkit running on `http://127.0.0.1:8765`. 
 
 ## Installation (PowerShell)
 
+Frees port `8765`, clears stale cache, installs globally from GitHub, and confirms when ready:
+
 ```powershell
-taskkill /F /IM node.exe 2>$null
-npm uninstall -g local-ai-powered-it-toolkit 2>$null
-npm cache clean --force
-Remove-Item -Recurse -Force "$env:LOCALAPPDATA\itkit","$env:LOCALAPPDATA\itkit-app","$env:LOCALAPPDATA\itkit-bin" -ErrorAction SilentlyContinue
-npm install -g github:angro-raja/local-ai-powered-it-toolkit
-Write-Host "If the installation completed without errors, open cmd and type: itkit" -ForegroundColor Green
+taskkill /F /IM node.exe 2>$null; npm uninstall -g local-ai-powered-it-toolkit 2>$null; npm cache clean --force; Remove-Item -Recurse -Force "$env:LOCALAPPDATA\itkit","$env:LOCALAPPDATA\itkit-app","$env:LOCALAPPDATA\itkit-bin" -ErrorAction SilentlyContinue; npm install -g github:angro-raja/local-ai-powered-it-toolkit; if ($LASTEXITCODE -eq 0) { Write-Host "If the installation completed without errors, open cmd and type: itkit" -ForegroundColor Green }
 ```
 
 ---
@@ -40,7 +37,7 @@ Open **cmd** (Command Prompt) and type:
 itkit
 ```
 
-This starts the server on `http://127.0.0.1:8765`.
+This starts the server on `http://127.0.0.1:8765`. Keep that window open while using the UI; press `Ctrl + C` to stop it.
 
 ---
 
@@ -52,9 +49,22 @@ ollama pull qwen3.5:9b
 ollama list
 ```
 
+After pulling or updating the model, refresh the browser with `Ctrl + Shift + R`.
+
 ---
 
-## Clean Uninstall
+## What Changed in v2.4.0
+
+| Area | Status | Notes |
+| :--- | :--- | :--- |
+| Core Server & UI | Active | Local server on `127.0.0.1:8765` |
+| Local AI Engine | Active | Exclusively `qwen3.5:9b` via Ollama |
+| Packet Analyser / Tracer | Disabled | `/api/capture/*` returns `410` |
+| npm Dependencies | None | Node.js core modules only |
+
+---
+
+## Clean Uninstall (Port, Cache, Logs & Package)
 
 ```powershell
 taskkill /F /IM node.exe 2>$null
