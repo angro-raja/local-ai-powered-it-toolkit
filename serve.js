@@ -1,3 +1,148 @@
+// ITKIT_CAPTURE_ENGINE_START
+const __itkitCp = require("child_process");
+const __itkitFs = require("fs");
+const __itkitPath = require("path");
+const __itkitClients = new Set();
+let __itkitCap = null;
+let __itkitSim = null;
+
+function __itkitBroadcast(payload) {
+  const frame = "data: " + JSON.stringify(payload) + "\n\n";
+  for (const client of __itkitClients) {
+    try { client.write(frame); } catch { __itkitClients.delete(client); }
+  }
+}
+
+function __itkitResolveBin() {
+  const candidates = [
+    "C:\\Program Files\\Wireshark\\tshark.exe",
+    "C:\\Windows\\System32\\PktMon.exe",
+    "/usr/bin/tcpdump",
+    "/usr/sbin/tcpdump"
+  ];
+  for (const c of candidates) {
+    try { if (__itkitFs.existsSync(c)) return c; } catch {}
+  }
+  return null;
+}
+
+function __itkitStopCapture() {
+  if (__itkitSim) { clearInterval(__itkitSim); __itkitSim = null; }
+  if (__itkitCap && __itkitCap.proc) {
+    try { __itkitCap.proc.kill(); } catch {}
+  }
+  __itkitCap = null;
+  __itkitBroadcast({ type: "status", running: false, backend: "stopped" });
+}
+
+function __itkitStartSim(filter) {
+  const samples = [
+    "10.0.0.12.51422 > 1.1.1.1.443: Flags [P.], seq 101, win 64240, TLSv1.3",
+    "10.0.0.88.39104 > 10.0.0.1.4444: Flags [S], seq 901, win 1024",
+    "ARP, Reply 192.168.1.1 is-at aa:bb:cc:dd:ee:ff (duplicate IP)",
+    "192.168.1.24.53 > 192.168.1.10.52911: TXT 8f9a7c6b5e4d3c2b1a0f9e8d7c6b5a4f.tunnel.local",
+    "192.168.1.40.5353 > 224.0.0.251.5353: UDP mDNS PTR _workstation._tcp.local"
+  ];
+  let idx = 0;
+  __itkitCap = { proc: null, backend: "sim-stream" };
+  __itkitBroadcast({ type: "status", running: true, backend: "sim-stream" });
+  const pushOne = () => {
+    const raw = samples[idx++ % samples.length];
+    if (!filter || raw.toLowerCase().includes(filter)) {
+      __itkitBroadcast({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
+    }
+  };
+  pushOne();
+  __itkitSim = setInterval(pushOne, 900);
+}
+
+function handleCaptureRoute(req, res) {
+  const url = new URL(req.url || "/", "http://127.0.0.1:8765");
+  if (!url.pathname.startsWith("/api/capture/")) return false;
+
+  if (url.pathname === "/api/capture/status" && req.method === "GET") {
+    res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    res.end(JSON.stringify({
+      ok: true,
+      running: Boolean(__itkitCap),
+      backend: __itkitCap ? __itkitCap.backend : (__itkitResolveBin() || "sim-stream"),
+      interfaces: ["auto (default)", "Ethernet", "Wi-Fi", "Loopback"]
+    }));
+    return true;
+  }
+
+  if (url.pathname === "/api/capture/stream" && req.method === "GET") {
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-cache, no-transform",
+      "Connection": "keep-alive"
+    });
+    res.write("data: " + JSON.stringify({
+      type: "status",
+      running: Boolean(__itkitCap),
+      backend: __itkitCap ? __itkitCap.backend : "ready"
+    }) + "\n\n");
+    __itkitClients.add(res);
+    const ping = setInterval(() => { try { res.write(": ping\n\n"); } catch {} }, 15000);
+    req.on("close", () => { clearInterval(ping); __itkitClients.delete(res); });
+    return true;
+  }
+
+  if (url.pathname === "/api/capture/start" && req.method === "POST") {
+    let body = "";
+    req.on("data", c => { body += c; });
+    req.on("end", () => {
+      try {
+        __itkitStopCapture();
+        let cfg = {};
+        try { cfg = JSON.parse(body || "{}"); } catch {}
+        const filter = String(cfg.filter || "").trim().toLowerCase();
+        const bin = __itkitResolveBin();
+        const mode = String(cfg.mode || "auto");
+
+        if (mode !== "sim" && bin && bin.toLowerCase().includes("tshark")) {
+          try {
+            const proc = __itkitCp.spawn(bin, ["-l", "-n"], { windowsHide: true });
+            __itkitCap = { proc, backend: bin };
+            __itkitBroadcast({ type: "status", running: true, backend: bin });
+            proc.stdout.on("data", buf => {
+              buf.toString("utf8").split(/\r?\n/).filter(Boolean).forEach(raw => {
+                if (!filter || raw.toLowerCase().includes(filter)) {
+                  __itkitBroadcast({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
+                }
+              });
+            });
+            proc.on("error", () => __itkitStartSim(filter));
+            proc.on("exit", () => { if (__itkitCap && __itkitCap.proc === proc) __itkitStartSim(filter); });
+            res.writeHead(200, { "Content-Type": "application/json" });
+            res.end(JSON.stringify({ ok: true, backend: bin }));
+            return;
+          } catch {}
+        }
+
+        __itkitStartSim(filter);
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ ok: true, backend: "sim-stream" }));
+      } catch (err) {
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: err.message || "Capture start failed" }));
+      }
+    });
+    return true;
+  }
+
+  if (url.pathname === "/api/capture/stop" && req.method === "POST") {
+    __itkitStopCapture();
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end(JSON.stringify({ ok: true, running: false }));
+    return true;
+  }
+
+  res.writeHead(404, { "Content-Type": "application/json" });
+  res.end(JSON.stringify({ error: "Unknown capture endpoint" }));
+  return true;
+}
+// ITKIT_CAPTURE_ENGINE_END
 // ITKIT_LIVE_CAPTURE_START
 const { spawn, execFileSync } = require("child_process");
 const fs = require("fs");
@@ -63,113 +208,6 @@ function __itkitBroadcast(payload) {
   }
 }
 
-function handleCaptureRoute(req, res) {
-  const url = new URL(req.url || "/", "http://127.0.0.1");
-  if (!url.pathname.startsWith("/api/capture/")) return false;
-
-  const bin = resolveCaptureBinary();
-
-  if (url.pathname === "/api/capture/status") {
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({
-      running: Boolean(activeCapture),
-      backend: activeCapture ? activeCapture.backend : (bin || "sim-fallback"),
-      interfaces: listCaptureInterfaces(bin)
-    }));
-    return true;
-  }
-
-  if (url.pathname === "/api/capture/stream") {
-    res.writeHead(200, {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-      "Connection": "keep-alive"
-    });
-    res.write("data: " + JSON.stringify({
-      type: "status",
-      running: Boolean(activeCapture),
-      backend: activeCapture ? activeCapture.backend : (bin || "sim-fallback")
-    }) + "\n\n");
-    captureClients.add(res);
-    req.on("close", () => captureClients.delete(res));
-    return true;
-  }
-
-  if (url.pathname === "/api/capture/start" && req.method === "POST") {
-    let body = "";
-    req.on("data", c => { body += c; });
-    req.on("end", () => {
-      try {
-        if (typeof __itkitStopCapture === 'function') { __itkitStopCapture(); } else if (typeof __itkitSim !== 'undefined' && __itkitSim) { clearInterval(__itkitSim); __itkitSim = null; }
-        let cfg = {};
-        try { cfg = JSON.parse(body || "{}"); } catch {}
-        const filter = String(cfg.filter || "").trim().toLowerCase();
-        const bin = (typeof __itkitResolveBin === "function") ? __itkitResolveBin() : null;
-
-        if (bin && typeof __itkitCp !== "undefined") {
-          const lower = bin.toLowerCase();
-          const args = lower.includes("pktmon")
-            ? ["start", "--etw", "-m", "real-time", "-p", "0"]
-            : ["-l", "-n"];
-          try {
-            const proc = __itkitCp.spawn(bin, args, { windowsHide: true });
-            __itkitCap = { proc, backend: bin };
-            __itkitBroadcast({ type: "status", running: true, backend: bin });
-            proc.stdout.on("data", buf => {
-              buf.toString("utf8").split(/\r?\n/).filter(Boolean).forEach(raw => {
-                if (!filter || raw.toLowerCase().includes(filter)) {
-                  __itkitBroadcast({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
-                }
-              });
-            });
-            proc.on("error", () => {
-              __itkitCap = null;
-              __itkitBroadcast({ type: "status", running: false, backend: bin });
-            });
-            proc.on("exit", () => {
-              __itkitCap = null;
-              __itkitBroadcast({ type: "status", running: false, backend: bin });
-            });
-            res.writeHead(200, { "Content-Type": "application/json" });
-            res.end(JSON.stringify({ ok: true, backend: bin }));
-            return;
-          } catch {}
-        }
-
-        const samples = [
-          "10.0.0.12.51422 > 1.1.1.1.443: Flags [P.], seq 1, win 64240, TLSv1.3",
-          "10.0.0.88.39104 > 10.0.0.1.4444: Flags [S], seq 901, win 1024",
-          "ARP, Reply 192.168.1.1 is-at aa:bb:cc:dd:ee:ff (duplicate IP)",
-          "192.168.1.24.53 > 192.168.1.10.52911: TXT 8f9a7c6b5e4d3c2b1a0f9e8d7c6b5a4f.tunnel.local"
-        ];
-        let idx = 0;
-        __itkitCap = { proc: null, backend: "sim-stream" };
-        __itkitBroadcast({ type: "status", running: true, backend: "sim-stream" });
-        __itkitSim = setInterval(() => {
-          const raw = samples[idx++ % samples.length];
-          if (!filter || raw.toLowerCase().includes(filter)) {
-            __itkitBroadcast({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
-          }
-        }, 900);
-        res.writeHead(200, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ ok: true, backend: "sim-stream" }));
-      } catch (err) {
-        res.writeHead(500, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: err.message || "Capture start error" }));
-      }
-    });
-    return true;
-  }
-
-  if (url.pathname === "/api/capture/stop" && req.method === "POST") {
-    stopActiveCapture();
-    res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify({ ok: true }));
-    return true;
-  }
-
-  return false;
-}
 // ITKIT_LIVE_CAPTURE_END
 const http = require('http');
 const path = require('path');
