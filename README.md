@@ -12,32 +12,21 @@ A fast, minimalist, **local & privacy-first** IT sysadmin and troubleshooting to
 
 ## Prerequisites
 
-- **OS:** Windows 10 / 11 (PowerShell 5.1+)
-- **Node.js:** v18+ LTS
+- **OS:** Windows 10 / 11
+- **Node.js:** v18+ LTS (includes `npm`)
 - **Git:** Installed and available in `PATH`
 - **Ollama:** Installed locally with `qwen3.5:9b`
 
 ---
 
-## One-Command Installation (PowerShell)
-
-<details>
-<summary><b>Click to expand PowerShell install command</b></summary>
+## Installation
 
 ```powershell
-$ErrorActionPreference = "Stop"
-$dir = Join-Path$env:LOCALAPPDATA "itkit-app"
-if (!(Test-Path $dir)) { git clone https://github.com/angro-raja/local-ai-powered-it-toolkit.git $dir } else { git -C$dir pull --rebase }
-$bin = Join-Path$env:LOCALAPPDATA "itkit-bin"
-New-Item -ItemType Directory -Force -Path $bin | Out-Null
-$cmd = Join-Path$bin "itkit.cmd"
-@("@echo off", "node -c `"$dir\serve.js`" || exit /b 1", "start `"`" `"http://127.0.0.1:8765/`"", "node `"$dir\serve.js`"") | Set-Content -Path $cmd -Encoding ASCII$uPath = [Environment]::GetEnvironmentVariable("Path", "User")
-if ($uPath -notlike "*$bin*") { [Environment]::SetEnvironmentVariable("Path", "$uPath;$bin", "User") }
-$env:Path += ";$bin"
+git clone https://github.com/angro-raja/local-ai-powered-it-toolkit.git
+cd local-ai-powered-it-toolkit
+npm install -g .
 Write-Host "If the installation completed without errors, open cmd or a new terminal and type: itkit" -ForegroundColor Green
 ```
-
-</details>
 
 ---
 
@@ -49,7 +38,7 @@ If the installation completed without errors, open **cmd** (Command Prompt) or a
 itkit
 ```
 
-This checks `serve.js` syntax, starts the local server on **`http://127.0.0.1:8765/`**, and opens the toolkit in your browser.
+This starts the local server on **`http://127.0.0.1:8765/`**.
 
 ---
 
@@ -79,10 +68,8 @@ ollama list
 ## Clean Uninstall (Including Cache & Logs)
 
 ```powershell
-Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like "*serve.js*" } \vert{} ForEach-Object { Invoke-CimMethod -InputObject $_ -MethodName Terminate | Out-Null }
+npm uninstall -g local-ai-powered-it-toolkit
 Remove-Item -Recurse -Force "$env:LOCALAPPDATA\itkit" -ErrorAction SilentlyContinue
-Remove-Item -Recurse -Force "$env:LOCALAPPDATA\itkit-app" -ErrorAction SilentlyContinue
-Remove-Item -Recurse -Force "$env:LOCALAPPDATA\itkit-bin" -ErrorAction SilentlyContinue
 ```
 
 ### Optional: Remove `qwen3.5:9b` & Ollama Cache
