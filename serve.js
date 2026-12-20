@@ -1,4 +1,5 @@
-﻿// ITKIT_CAPTURE_DISABLED_V23
+﻿#!/usr/bin/env node
+// ITKIT_CAPTURE_DISABLED_V23
 function handleCaptureRoute(req, res) {
   const pathname = (req.url || "/").split("?")[0];
   if (!pathname.startsWith("/api/capture/")) return false;
@@ -235,5 +236,6 @@ const cleanUrl = (req.url || '/').split('?')[0];
 }).listen(listenPort, listenHost, () => {
   console.log(`ITKit v2.4 listening on http://${listenHost}:${listenPort}`);
 });
+
 
 
