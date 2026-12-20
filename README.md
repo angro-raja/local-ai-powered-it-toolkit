@@ -1,4 +1,4 @@
-# ITKit v1.4
+﻿# ITKit v1.4
 
 Zero-dependency local IT & Server Ops web toolkit powered by **Ollama** (`qwen3.5:9b`), with NDJSON streaming, **Network Protocol Analyser**, and safe 15-minute model standby.
 
@@ -8,6 +8,8 @@ npm install -g github:angro-raja/local-ai-powered-it-toolkit
 ```
 If CMD does not recognize `itkit`, add `npm prefix -g` (e.g. `%APPDATA%\\npm`) to User PATH and open a **new** CMD window.
 
+
+If npm blocks postinstall scripts, run: `npm install -g --allow-scripts=local-ai-powered-it-toolkit github:angro-raja/local-ai-powered-it-toolkit`
 ## 2. Model (optional)
 ```cmd
 ollama pull qwen3.5:9b
