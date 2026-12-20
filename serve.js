@@ -1,16 +1,30 @@
 // ITKIT_LIVE_CAPTURE_START
 const { spawn, execFileSync } = require("child_process");
+const fs = require("fs");
 let activeCapture = null;
 const captureClients = new Set();
 
-function detectCaptureBackend() {
+function resolveCaptureBinary() {
   const candidates = process.platform === "win32"
-    ? ["tshark", "pktmon"]
-    : ["tshark", "tcpdump"];
+    ? [
+        "tshark",
+        "C:\\Program Files\\Wireshark\\tshark.exe",
+        "pktmon",
+        "C:\\Windows\\System32\\pktmon.exe"
+      ]
+    : ["tshark", "/usr/bin/tshark", "tcpdump", "/usr/sbin/tcpdump"];
+
   for (const bin of candidates) {
+    if (bin.includes("\\") || bin.includes("/")) {
+      if (fs.existsSync(bin)) return bin;
+      continue;
+    }
     try {
-      execFileSync(process.platform === "win32" ? "where" : "which", [bin], { stdio: "ignore" });
-      return bin;
+      const out = execFileSync(process.platform === "win32" ? "where" : "which", [bin], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"]
+      }).trim();
+      if (out) return out.split(/\r?\n/)[0].trim();
     } catch {}
   }
   return null;
@@ -26,7 +40,7 @@ function broadcastCapture(payload) {
 function handleCaptureRoute(req, res) {
   const url = new URL(req.url, "http://127.0.0.1");
   if (url.pathname === "/api/capture/status") {
-    const backend = detectCaptureBackend();
+    const backend = resolveCaptureBinary();
     res.writeHead(200, { "Content-Type": "application/json" });
     res.end(JSON.stringify({ running: Boolean(activeCapture), backend }));
     return true;
@@ -37,7 +51,7 @@ function handleCaptureRoute(req, res) {
       "Cache-Control": "no-cache",
       "Connection": "keep-alive"
     });
-    res.write(`data: ${JSON.stringify({ type: "status", running: Boolean(activeCapture), backend: detectCaptureBackend() })}\n\n`);
+    res.write("data: " + JSON.stringify({ type: "status", running: Boolean(activeCapture), backend: resolveCaptureBinary() }) + "\n\n");
     captureClients.add(res);
     req.on("close", () => captureClients.delete(res));
     return true;
@@ -46,49 +60,65 @@ function handleCaptureRoute(req, res) {
     let body = "";
     req.on("data", c => body += c);
     req.on("end", () => {
-      if (activeCapture) {
+      if (activeCapture && activeCapture.proc && activeCapture.proc.exitCode === null) {
         res.writeHead(409, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: "Capture already running" }));
+        res.end(JSON.stringify({ error: "Capture is already running. Click Stop first." }));
         return;
       }
-      const backend = detectCaptureBackend();
+      activeCapture = null;
+
+      const backend = resolveCaptureBinary();
       if (!backend) {
         res.writeHead(400, { "Content-Type": "application/json" });
-        res.end(JSON.stringify({ error: "No capture binary found (install Wireshark/tshark, tcpdump, or Windows pktmon)." }));
+        res.end(JSON.stringify({
+          error: "No live capture binary found (tshark.exe / Wireshark or pktmon.exe). Paste flows for Parse & Flag / Local AI Audit."
+        }));
         return;
       }
+
       let cfg = {};
       try { cfg = JSON.parse(body || "{}"); } catch {}
       const filter = String(cfg.filter || "").trim();
+      const lower = backend.toLowerCase();
 
-      let cmd = backend;
       let args = [];
-      if (backend === "tshark") {
+      if (lower.endsWith("tshark.exe") || lower === "tshark") {
         args = ["-l", "-n"];
         if (cfg.iface) args.push("-i", String(cfg.iface));
         if (filter) args.push("-f", filter);
-      } else if (backend === "tcpdump") {
+      } else if (lower.endsWith("tcpdump") || lower.endsWith("tcpdump.exe")) {
         args = ["-l", "-nn"];
         if (cfg.iface) args.push("-i", String(cfg.iface));
         if (filter) args.push(filter);
-      } else if (backend === "pktmon") {
+      } else {
         args = ["start", "--etw", "-m", "real-time", "-p", "0"];
       }
 
-      const proc = spawn(cmd, args, { windowsHide: true });
+      let proc;
+      try {
+        proc = spawn(backend, args, { windowsHide: true });
+      } catch (err) {
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ error: "Spawn failed: " + err.message }));
+        return;
+      }
+
       activeCapture = { proc, backend, startedAt: Date.now() };
       broadcastCapture({ type: "status", running: true, backend });
 
-      const onData = (buf) => {
+      proc.stdout.on("data", (buf) => {
         const lines = buf.toString("utf8").split(/\r?\n/).filter(Boolean);
         for (const raw of lines) {
           broadcastCapture({ type: "packet", ts: new Date().toISOString().slice(11, 23), raw });
         }
-      };
-      proc.stdout.on("data", onData);
+      });
       proc.stderr.on("data", (buf) => {
         const msg = buf.toString("utf8").trim();
         if (msg) broadcastCapture({ type: "info", raw: msg });
+      });
+      proc.on("error", (err) => {
+        activeCapture = null;
+        broadcastCapture({ type: "status", running: false, error: err.message });
       });
       proc.on("exit", (code) => {
         activeCapture = null;
@@ -103,7 +133,7 @@ function handleCaptureRoute(req, res) {
   if (url.pathname === "/api/capture/stop" && req.method === "POST") {
     if (activeCapture && activeCapture.proc) {
       try { activeCapture.proc.kill(); } catch {}
-      if (activeCapture.backend === "pktmon") {
+      if (activeCapture.backend.toLowerCase().includes("pktmon")) {
         try { spawn("pktmon", ["stop"], { windowsHide: true }); } catch {}
       }
       activeCapture = null;

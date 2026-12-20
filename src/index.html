@@ -909,7 +909,7 @@
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok && flagsEl) {
-      flagsEl.innerHTML = `<span style="color:#f87171;">${j.error || 'Capture failed to start'}</span>`;
+      flagsEl.innerHTML = `<span style="color:#f87171;">${(j.error || ('Capture failed to start (HTTP ' + r.status + ')'))}</span>`;
     }
   });
 
@@ -956,7 +956,7 @@
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok && flagsEl) {
-      flagsEl.innerHTML = '<span style="color:#f87171;">' + (j.error || 'Capture failed to start') + '</span>';
+      flagsEl.innerHTML = '<span style="color:#f87171;">' + ((j.error || ('Capture failed to start (HTTP ' + r.status + ')'))) + '</span>';
     }
   });
 
