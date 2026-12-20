@@ -1165,5 +1165,142 @@
 })();
 </script>
 <!-- ITKIT_V21_CAPTURE_END -->
+<!-- ITKIT_REOPEN_FIX_START -->
+<script id="itkit-reopen-fix">
+(function(){
+  const PANEL_ID = "itkit-v17-packet-analyser";
+  let forcedOpen = false;
+  let guardObs = null;
+
+  const $ = id => document.getElementById(id);
+
+  function findHost(panel) {
+    const list = [
+      document.querySelector("main"),
+      document.querySelector(".main-content"),
+      document.querySelector(".content"),
+      document.querySelector("#workspace"),
+      document.querySelector("[class*='workspace']")
+    ].filter(Boolean);
+    for (const el of list) {
+      if (panel && el.contains(panel)) return el;
+    }
+    return list[0] || null;
+  }
+
+  function showPanelNow() {
+    const p = $(PANEL_ID);
+    if (!p) return;
+    const host = findHost(p);
+    if (host && host !== document.body) {
+      if (p.parentElement !== host) host.appendChild(p);
+      Array.from(host.children).forEach(el => {
+        if (el === p || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
+        if (el.dataset.itkitReopenDisp === undefined) el.dataset.itkitReopenDisp = el.style.display || "";
+        el.style.setProperty("display", "none", "important");
+      });
+      p.style.position = "relative";
+      p.style.inset = "";
+      p.style.zIndex = "40";
+      p.style.setProperty("display", "block", "important");
+    } else {
+      p.style.position = "fixed";
+      p.style.top = "56px";
+      p.style.left = "260px";
+      p.style.right = "12px";
+      p.style.bottom = "12px";
+      p.style.overflow = "auto";
+      p.style.zIndex = "9999";
+      p.style.margin = "0";
+      p.style.setProperty("display", "block", "important");
+    }
+  }
+
+  function openReopen() {
+    forcedOpen = true;
+    showPanelNow();
+    if (typeof window.itkitOpenPacketAnalyser === "function") {
+      try { window.itkitOpenPacketAnalyser(); } catch {}
+    }
+    setTimeout(() => { if (forcedOpen) showPanelNow(); }, 40);
+    setTimeout(() => { if (forcedOpen) showPanelNow(); }, 180);
+  }
+
+  function closeReopen() {
+    forcedOpen = false;
+    const p = $(PANEL_ID);
+    const host = p ? findHost(p) : null;
+    if (p) p.style.setProperty("display", "none", "important");
+    if (host) {
+      Array.from(host.children).forEach(el => {
+        if (el === p || /^(SCRIPT|STYLE)$/.test(el.tagName)) return;
+        if (el.dataset.itkitReopenDisp !== undefined) {
+          el.style.display = el.dataset.itkitReopenDisp;
+          delete el.dataset.itkitReopenDisp;
+        }
+      });
+    }
+    if (typeof window.itkitClosePacketAnalyser === "function") {
+      try { window.itkitClosePacketAnalyser(); } catch {}
+    }
+  }
+
+  function matchesPacketButton(target) {
+    if (!target) return false;
+    const p = $(PANEL_ID);
+    if (p && p.contains(target)) return false;
+    const el = target.closest("[data-tool], button, a, li, .card, .tool-card, .nav-item, div");
+    if (!el) return false;
+    const dt = (el.getAttribute("data-tool") || "").toLowerCase();
+    if (dt === "packet-analyser" || dt === "packet-tracer") return true;
+    const txt = (el.textContent || "").replace(/s+/g, " ").trim();
+    return el.children.length <= 4 && /^network packet (analy[sz]er|tracer)/i.test(txt) && txt.length < 90;
+  }
+
+  function onTrigger(e) {
+    if (matchesPacketButton(e.target)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openReopen();
+    }
+  }
+
+  document.addEventListener("pointerdown", onTrigger, true);
+  document.addEventListener("click", onTrigger, true);
+
+  document.addEventListener("click", (e) => {
+    const p = $(PANEL_ID);
+    if (!forcedOpen || !p) return;
+    if (e.target.closest("#v21-close")) {
+      e.preventDefault();
+      closeReopen();
+      return;
+    }
+    if (!p.contains(e.target) && e.target.closest("[data-tool], .brand, .logo, [data-view], a[href='#']")) {
+      closeReopen();
+    }
+  }, true);
+
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#packet-analyser") openReopen();
+  });
+
+  function armGuard() {
+    const p = $(PANEL_ID);
+    if (!p || guardObs) return;
+    guardObs = new MutationObserver(() => {
+      if (forcedOpen && getComputedStyle(p).display === "none") {
+        showPanelNow();
+      }
+    });
+    guardObs.observe(p, { attributes: true, attributeFilter: ["style", "class"] });
+    if (location.hash === "#packet-analyser") openReopen();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", armGuard);
+  else armGuard();
+})();
+</script>
+<!-- ITKIT_REOPEN_FIX_END -->
 </body>
 </html>
