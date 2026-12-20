@@ -1,16 +1,16 @@
 @echo off
 setlocal
-set "REPO_DIR=C:\Users\user\Desktop\Dokumendid\GitHub Projektid\local-ai-powered-it-toolkit"
+for %%I in ("%~dp0..") do set "REPO_DIR=%%~fI"
 if not exist "%REPO_DIR%\serve.js" (
   echo [ERROR] serve.js not found in %REPO_DIR%
   exit /b 1
 )
 if "%~1"=="status" (
-  powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*local-ai-powered-it-toolkit*serve.js*' } | Select-Object ProcessId,CommandLine | Format-Table -AutoSize"
+  powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*serve.js*' } | Select-Object ProcessId,CommandLine | Format-Table -AutoSize"
   exit /b 0
 )
 if "%~1"=="stop" (
-  powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*local-ai-powered-it-toolkit*serve.js*' } | Invoke-CimMethod -MethodName Terminate | Out-Null"
+  powershell -NoProfile -Command "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -like '*serve.js*' } | Invoke-CimMethod -MethodName Terminate | Out-Null"
   echo [OK] ITKit stopped.
   exit /b 0
 )

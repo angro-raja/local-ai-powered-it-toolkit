@@ -4,13 +4,17 @@ $bin  = Join-Path $repo "bin"
 
 $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 $parts = @()
-if ($userPath) { $parts = $userPath.Split(";") | Where-Object { $_ -and $_.Trim() -ne "" } }
+if ($userPath) {
+  $parts = $userPath.Split(";") | Where-Object {
+    $p = $_.Trim()
+    $p -and ($p -notmatch "voco-it-toolbox") -and ($p -notmatch "System32\\local-ai-powered-it-toolkit")
+  }
+}
 if ($parts -notcontains $bin) {
-  [Environment]::SetEnvironmentVariable("Path", (($parts + $bin) -join ";"), "User")
+  [Environment]::SetEnvironmentVariable("Path", ((@($bin) + $parts) -join ";"), "User")
   Write-Host "[OK] Added to User PATH: $bin" -ForegroundColor Green
 } else {
-  Write-Host "[OK] Already in User PATH: $bin" -ForegroundColor Yellow
+  [Environment]::SetEnvironmentVariable("Path", ((@($bin) + ($parts | Where-Object { $_ -ne $bin })) -join ";"), "User")
+  Write-Host "[OK] Prioritized in User PATH: $bin" -ForegroundColor Yellow
 }
-
-Write-Host "[OK] Installed without pulling Ollama model." -ForegroundColor Green
-Write-Host "Restart CMD/PowerShell and run: itkit" -ForegroundColor Cyan
+Write-Host "Open a NEW CMD/PowerShell window and run: itkit" -ForegroundColor Cyan
