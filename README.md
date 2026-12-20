@@ -2,6 +2,8 @@
 
 Zero-dependency local IT & Server Ops web toolkit powered by **Ollama** (`qwen3.5:9b`). Includes real-time NDJSON streaming diagnostics, zero-dep socket/ARP/`pktmon` audits, Server Ops playbooks, CLI references, and a safe **15-minute model standby** mechanism - launched from your terminal via `itkit`. No Desktop shortcuts are created.
 
+<img width="1585" height="825" alt="image" src="https://github.com/user-attachments/assets/903e79f0-ef81-4978-8930-85ec27fe21c1" />
+
 ## Requirements
 - **Windows 10 / 11**
 - **Node.js** 18+ (local HTTP server and Ollama streaming proxy on `127.0.0.1:8765`)
