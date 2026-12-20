@@ -21,31 +21,23 @@ A fast, minimalist, **local & privacy-first** IT sysadmin and troubleshooting to
 
 ## One-Command Installation (PowerShell)
 
-Paste this block into PowerShell. It clones the repository and creates the `itkit` launcher command in your user `PATH`:
+<details>
+<summary><b>Click to expand PowerShell install command</b></summary>
 
 ```powershell
 $ErrorActionPreference = "Stop"
 $dir = Join-Path$env:LOCALAPPDATA "itkit-app"
-if (!(Test-Path $dir)) {
-  git clone https://github.com/angro-raja/local-ai-powered-it-toolkit.git $dir
-} else {
-  git -C $dir pull --rebase
-}
+if (!(Test-Path $dir)) { git clone https://github.com/angro-raja/local-ai-powered-it-toolkit.git $dir } else { git -C$dir pull --rebase }
 $bin = Join-Path$env:LOCALAPPDATA "itkit-bin"
 New-Item -ItemType Directory -Force -Path $bin | Out-Null
 $cmd = Join-Path$bin "itkit.cmd"
-@(
-  "@echo off",
-  "node -c `"$dir\serve.js`" || exit /b 1",
-  "start `"`" `"http://127.0.0.1:8765/`"",
-  "node `"$dir\serve.js`""
-) | Set-Content -Path $cmd -Encoding ASCII$uPath = [Environment]::GetEnvironmentVariable("Path", "User")
-if ($uPath -notlike "*$bin*") {
-  [Environment]::SetEnvironmentVariable("Path", "$uPath;$bin", "User")
-}
+@("@echo off", "node -c `"$dir\serve.js`" || exit /b 1", "start `"`" `"http://127.0.0.1:8765/`"", "node `"$dir\serve.js`"") | Set-Content -Path $cmd -Encoding ASCII$uPath = [Environment]::GetEnvironmentVariable("Path", "User")
+if ($uPath -notlike "*$bin*") { [Environment]::SetEnvironmentVariable("Path", "$uPath;$bin", "User") }
 $env:Path += ";$bin"
 Write-Host "If the installation completed without errors, open cmd or a new terminal and type: itkit" -ForegroundColor Green
 ```
+
+</details>
 
 ---
 
