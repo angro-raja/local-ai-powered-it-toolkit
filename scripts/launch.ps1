@@ -9,6 +9,20 @@ New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $outLog = Join-Path $logDir "serve.out.log"
 $errLog = Join-Path $logDir "serve.err.log"
 
+function Test-Port8765 {
+  $client = New-Object System.Net.Sockets.TcpClient
+  try {
+    $iar = $client.BeginConnect("127.0.0.1", 8765, $null, $null)
+    if (-not $iar.AsyncWaitHandle.WaitOne(250)) { return $false }
+    $client.EndConnect($iar)
+    return $true
+  } catch {
+    return $false
+  } finally {
+    $client.Close()
+  }
+}
+
 if (-not (Test-Path $serveJs)) {
   Write-Host "[ERROR] serve.js not found in $repo" -ForegroundColor Red
   exit 1
@@ -19,9 +33,7 @@ if ($Action -eq "status") {
     Where-Object { $_.CommandLine -like "*serve.js*" } |
     Select-Object ProcessId, CommandLine |
     Format-Table -AutoSize
-  Test-NetConnection -ComputerName 127.0.0.1 -Port 8765 -WarningAction SilentlyContinue |
-    Select-Object ComputerName, RemotePort, TcpTestSucceeded |
-    Format-Table -AutoSize
+  Write-Host ("Port 8765 open: " + (Test-Port8765))
   exit 0
 }
 
@@ -33,22 +45,30 @@ if ($Action -eq "stop") {
   exit 0
 }
 
-# Validate syntax before spawning
 & node -c $serveJs
 if ($LASTEXITCODE -ne 0) {
   Write-Host "[ERROR] Syntax check failed in serve.js" -ForegroundColor Red
   exit 1
 }
 
-$isUp = (Test-NetConnection -ComputerName 127.0.0.1 -Port 8765 -InformationLevel Quiet -WarningAction SilentlyContinue)
+$isUp = Test-Port8765
 if (-not $isUp) {
-  Start-Process -FilePath "node" -ArgumentList @($serveJs) -WorkingDirectory $repo -WindowStyle Hidden -RedirectStandardOutput $outLog -RedirectStandardError $errLog
-  for ($i = 0; $i -lt 20; $i++) {
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = (Get-Command node).Source
+  $psi.Arguments = '"' + $serveJs + '"'
+  $psi.WorkingDirectory = $repo
+  $psi.UseShellExecute = $false
+  $psi.CreateNoWindow = $true
+  $psi.RedirectStandardOutput = $true
+  $psi.RedirectStandardError = $true
+
+  # Start via cmd /c with quoted path so stdio redirects safely to files
+  $argString = '/c ""' + $psi.FileName + '" "' + $serveJs + '" 1>>"' + $outLog + '" 2>>"' + $errLog + '""'
+  Start-Process -FilePath "cmd.exe" -ArgumentList $argString -WorkingDirectory $repo -WindowStyle Hidden
+
+  for ($i = 0; $i -lt 32; $i++) {
     Start-Sleep -Milliseconds 250
-    if (Test-NetConnection -ComputerName 127.0.0.1 -Port 8765 -InformationLevel Quiet -WarningAction SilentlyContinue) {
-      $isUp = $true
-      break
-    }
+    if (Test-Port8765) { $isUp = $true; break }
   }
 }
 
