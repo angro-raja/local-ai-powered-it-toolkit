@@ -1,0 +1,18 @@
+﻿{
+  "name": "local-ai-powered-it-toolkit",
+  "version": "1.3.0",
+  "description": "Zero-dependency local IT & Server Ops toolkit powered by Ollama (qwen3.5:9b) with real-time streaming diagnostics.",
+  "main": "serve.js",
+  "scripts": {
+    "start": "node serve.js"
+  },
+  "keywords": [
+    "ollama",
+    "qwen3.5",
+    "sysadmin",
+    "server-ops",
+    "diagnostics",
+    "cli"
+  ],
+  "license": "MIT"
+}

@@ -1,0 +1,527 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ITKit v1.3</title>
+  <style>
+    :root {
+      --bg: #050508;
+      --rail: rgba(11, 12, 18, 0.88);
+      --card: rgba(17, 18, 27, 0.68);
+      --field: rgba(6, 7, 11, 0.82);
+      --hover: rgba(255, 255, 255, 0.06);
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #f5f6fa;
+      --muted: #989cb0;
+      --red: #ff2e55;
+      --red-glass: rgba(255, 46, 85, 0.16);
+      --red-line: rgba(255, 46, 85, 0.44);
+      --ok: #34d399;
+      --warn: #fbbf24;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      background:
+        radial-gradient(760px 520px at 12% 8%, rgba(255, 46, 85, 0.22), transparent 60%),
+        radial-gradient(820px 560px at 72% 96%, rgba(190, 18, 60, 0.18), transparent 62%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      overflow: hidden;
+    }
+    .hidden { display: none !important; }
+    aside {
+      background: var(--rail);
+      backdrop-filter: blur(26px) saturate(155%);
+      border-right: 1px solid var(--line);
+      padding: 22px 14px;
+      display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+    }
+    .brand { padding: 2px 6px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .brand-row { display: flex; align-items: baseline; justify-content: space-between; }
+    .brand h1 { margin: 0; font-size: 24px; font-weight: 850; letter-spacing: -0.03em; }
+    .brand span { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #ff8fa3; }
+    .brand-rule { margin-top: 10px; height: 1.5px; background: linear-gradient(90deg, var(--red), transparent 80%); }
+
+    details.nav-dd { background: rgba(255,255,255,0.025); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    details.nav-dd > summary {
+      list-style: none; cursor: pointer; padding: 10px 13px; font-size: 11px; font-weight: 750;
+      text-transform: uppercase; letter-spacing: 0.1em; display: flex; justify-content: space-between;
+    }
+    details.nav-dd > summary::-webkit-details-marker { display: none; }
+    details.nav-dd > summary .chev { color: #ff8fa3; transition: transform 0.15s ease; }
+    details.nav-dd[open] > summary { border-bottom: 1px solid var(--line); }
+    details.nav-dd[open] > summary .chev { transform: rotate(90deg); }
+    .dd-body { padding: 6px; display: flex; flex-direction: column; gap: 3px; }
+    .tool-btn {
+      width: 100%; background: transparent; color: var(--muted); border: 1px solid transparent;
+      border-radius: 9px; padding: 8px 11px; text-align: left; font-size: 12.5px; cursor: pointer;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .tool-btn:hover { color: var(--text); background: var(--hover); }
+    .tool-btn.active { color: #fff; background: var(--red-glass); border-color: var(--red-line); }
+
+    main { padding: 24px 30px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+    .toolbar { display: flex; gap: 8px; max-width: 1260px; width: 100%; align-items: center; }
+    input, select, textarea {
+      width: 100%; background: var(--field); color: var(--text);
+      border: 1px solid var(--line); border-radius: 11px; padding: 9px 12px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--red-line); }
+    textarea { min-height: 140px; resize: vertical; line-height: 1.45; }
+
+    .panel {
+      max-width: 1260px; width: 100%; background: var(--card); backdrop-filter: blur(24px);
+      border: 1px solid var(--line); border-radius: 18px; padding: 24px 26px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.1);
+    }
+    .panel-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .panel-top h2 { margin: 0; font-size: 21px; }
+    .panel-top p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
+    .pill { font-family: ui-monospace, Consolas, monospace; font-size: 11px; padding: 5px 11px; border-radius: 999px; background: var(--red-glass); color: #ff9cb0; border: 1px solid var(--red-line); white-space: nowrap; }
+    .pill-ok { color: var(--ok); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.12); }
+    .pill-warn { color: var(--warn); border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.12); }
+
+    .hub-sec { margin-top: 22px; }
+    .hub-sec:first-of-type { margin-top: 0; }
+    .hub-title { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.1em; color: #ff9cb0; margin: 0 0 10px; }
+    .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .hub-btn {
+      background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 14px;
+      padding: 14px 16px; text-align: left; color: var(--text); cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .hub-btn:hover { transform: translateY(-2px); border-color: var(--red-line); background: var(--red-glass); }
+    .hub-btn strong { display: block; font-size: 13.5px; margin-bottom: 4px; }
+    .hub-btn span { display: block; font-size: 12px; color: var(--muted); }
+
+    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    label { display: block; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; align-items: center; }
+    button.btn { background: linear-gradient(135deg, #ff2e55, #be123c); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 11px; padding: 9px 16px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
+    .btn-sec { display: inline-block; text-decoration: none; background: rgba(255,255,255,0.045); color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 8px 13px; font-size: 12.5px; cursor: pointer; }
+    .btn-sec:hover { border-color: var(--red-line); background: var(--red-glass); }
+
+    .ai-status-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: var(--muted);
+      margin-top: 12px; padding: 8px 12px; border-radius: 10px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--line);
+    }
+    .ai-status-bar b { color: var(--text); }
+    .ai-prog { height: 4px; width: 100%; border-radius: 99px; background: rgba(255,255,255,0.06); overflow: hidden; margin-top: 6px; }
+    .ai-prog > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #be123c, #ff2e55, #ff8fa3); transition: width 0.2s ease; }
+    .ai-prog.indet > i { width: 35%; animation: slide 1.1s infinite ease-in-out; }
+    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
+
+    .out {
+      background: var(--field); border: 1px solid var(--line); border-radius: 13px; padding: 15px;
+      font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; white-space: pre-wrap;
+      line-height: 1.55; margin-top: 10px; min-height: 110px;
+    }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: #ff9cb0; font-size: 10.5px; text-transform: uppercase; }
+    .mono { font-family: ui-monospace, Consolas, monospace; }
+    .script-card { background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 13px; padding: 15px; margin-bottom: 12px; }
+    .script-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+    pre { margin: 0; overflow-x: auto; font-size: 12px; line-height: 1.5; color: #e8eaf2; }
+    .chk { display: flex; gap: 11px; align-items: flex-start; background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; margin-bottom: 8px; }
+
+    .ks-wrap { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .ks-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .ks-head h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: #ff9cb0; }
+    .ks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 12px; }
+    .ks-card { background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 13px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .ks-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .ks-top strong { font-size: 13px; }
+    .ks-desc { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .ks-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand" data-open="home">
+      <div class="brand-row"><h1>ITKit</h1><span>v1.3</span></div>
+      <div class="brand-rule"></div>
+    </div>
+
+    <details class="nav-dd" open>
+      <summary><span>AI Tools (8)</span><span class="chev">&rsaquo;</span></summary>
+      <div class="dd-body">
+        <button class="tool-btn" data-open="ai-logs">Log &amp; Error Analysis</button>
+        <button class="tool-btn" data-open="ai-net">Zero-Dep Sockets &amp; ARP</button>
+        <button class="tool-btn" data-open="ai-health">Monitoring Report</button>
+        <button class="tool-btn" data-open="ai-cfg">Config &amp; Security Audit</button>
+        <button class="tool-btn" data-open="ai-script">Script Generator</button>
+        <button class="tool-btn" data-open="ai-fw">Firewall Rules</button>
+        <button class="tool-btn" data-open="ai-postmortem">Incident Report</button>
+        <button class="tool-btn" data-open="ai-explain">CLI Command Explainer</button>
+      </div>
+    </details>
+
+    <details class="nav-dd">
+      <summary><span>Server Ops</span><span class="chev">&rsaquo;</span></summary>
+      <div class="dd-body">
+        <button class="tool-btn" data-open="wd-servers">Servers &amp; Playbooks</button>
+        <button class="tool-btn" data-open="wd-net">Zero-Dep Net Audit (PS)</button>
+      </div>
+    </details>
+
+    <details class="nav-dd">
+      <summary><span>References</span><span class="chev">&rsaquo;</span></summary>
+      <div class="dd-body">
+        <button class="tool-btn" data-open="ports">Ports &amp; Services</button>
+        <button class="tool-btn" data-open="win">Windows CMD / PS</button>
+        <button class="tool-btn" data-open="linux">Linux Bash / CLI</button>
+        <button class="tool-btn" data-open="killer">Killer Scripts</button>
+      </div>
+    </details>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <input id="q" placeholder="Search tools, commands, ports, playbooks..." />
+      <select id="ai-model" style="max-width:190px">
+        <option value="qwen3.5:9b">qwen3.5:9b</option>
+        <option value="qwen2.5-coder:14b">qwen2.5-coder:14b</option>
+        <option value="llama3:8b">llama3:8b</option>
+      </select>
+      <button class="btn" id="btn-search">Search</button>
+      <span class="pill" id="ai-pill">OLLAMA: ?</span>
+      <button class="btn-sec" id="btn-ping">Ping</button>
+    </div>
+
+    <section id="tab-home" class="panel">
+      <div class="panel-top"><div><h2>ITKit v1.3</h2><p>Real-time streaming diagnostics, Server Ops playbooks, and CLI references.</p></div><span class="pill">OLLAMA PROXY</span></div>
+      <div class="hub-sec"><h3 class="hub-title">AI Tools</h3><div class="hub-grid">
+        <button class="hub-btn" data-open="ai-logs"><strong>Log &amp; Error Analysis</strong><span>Root cause, severity, and remediation commands</span></button>
+        <button class="hub-btn" data-open="ai-net"><strong>Zero-Dep Sockets &amp; ARP</strong><span>Socket and ARP anomaly inspection</span></button>
+        <button class="hub-btn" data-open="ai-health"><strong>Monitoring Report</strong><span>CPU, RAM, disk, and ZFS risk summary</span></button>
+        <button class="hub-btn" data-open="ai-cfg"><strong>Config &amp; Security Audit</strong><span>SSHD, Nginx, UFW, and Compose review</span></button>
+        <button class="hub-btn" data-open="ai-script"><strong>Script Generator</strong><span>PowerShell or Bash scripts plus Killer Scripts</span></button>
+        <button class="hub-btn" data-open="ai-fw"><strong>Firewall Rules</strong><span>UFW, nftables, and Windows Firewall rules</span></button>
+        <button class="hub-btn" data-open="ai-postmortem"><strong>Incident Report</strong><span>Turn raw logs into a concise post-mortem</span></button>
+        <button class="hub-btn" data-open="ai-explain"><strong>CLI Command Explainer</strong><span>Flags, risk level, and safer alternatives</span></button>
+      </div></div>
+      <div class="hub-sec"><h3 class="hub-title">Server Ops &amp; References</h3><div class="hub-grid">
+        <button class="hub-btn" data-open="wd-servers"><strong>Servers &amp; Playbooks</strong><span>WinRM / SSH / Local templates</span></button>
+        <button class="hub-btn" data-open="wd-net"><strong>Zero-Dep Net Audit (PS)</strong><span>Sockets, ARP, and pktmon script</span></button>
+        <button class="hub-btn" data-open="ports"><strong>Ports &amp; Services</strong><span>TCP/UDP reference</span></button>
+        <button class="hub-btn" data-open="win"><strong>Windows CMD / PS</strong><span>Copyable commands</span></button>
+        <button class="hub-btn" data-open="linux"><strong>Linux Bash / CLI</strong><span>Copyable commands</span></button>
+        <button class="hub-btn" data-open="killer"><strong>Killer Scripts</strong><span>SteveTheKiller PowerShell</span></button>
+      </div></div>
+    </section>
+
+    <div id="ai-panels"></div>
+
+    <section id="tab-wd-servers" class="panel hidden"><div class="panel-top"><div><h2>Server Ops: Servers &amp; Playbooks</h2><p>WinRM / SSH / Local</p></div><span class="pill">SERVER OPS</span></div><div class="g3"><div><label>Name</label><input id="wd-sname" value="srv-02" /></div><div><label>Host</label><input id="wd-shost" value="10.0.0.10" /></div><div><label>Transport</label><select id="wd-smode"><option>WinRM</option><option>SSH</option><option>Local</option></select></div></div><div class="row"><button class="btn" id="wd-add-srv">Add Server</button></div><div id="wd-srv-list"></div><div class="row"><select id="wd-pb" style="max-width:340px"></select><button class="btn-sec" data-target="wd-pb-code">Copy</button></div><pre id="wd-pb-code"></pre></section>
+    <section id="tab-wd-net" class="panel hidden"><div class="panel-top"><div><h2>Server Ops: Zero-Dep Net Audit (PS)</h2><p>Sockets, ARP, and pktmon</p></div><span class="pill">ZERO-DEP</span></div><div class="g3"><div><label>Port</label><input id="wd-port" placeholder="443" /></div><div><label>pktmon sec</label><input id="wd-sec" type="number" min="0" max="60" value="0" /></div><div style="display:flex;align-items:flex-end"><button class="btn" data-target="wd-net-code">Copy PS</button></div></div><pre id="wd-net-code" style="margin-top:12px"></pre></section>
+    <section id="tab-ports" class="panel hidden"><div class="panel-top"><div><h2>Ports &amp; Services</h2><p>TCP/UDP</p></div><span class="pill">REFERENCE</span></div><input id="pq" placeholder="Filter..." /><table><thead><tr><th>Port</th><th>Proto</th><th>Service</th><th>Description</th></tr></thead><tbody id="pb"></tbody></table></section>
+    <section id="tab-win" class="panel hidden"><div class="panel-top"><div><h2>Windows CMD / PS</h2><p>Commands</p></div><span class="pill">WINDOWS</span></div><input id="wq" placeholder="Search..." /><table><thead><tr><th>Command</th><th>Description</th><th></th></tr></thead><tbody id="wb"></tbody></table></section>
+    <section id="tab-linux" class="panel hidden"><div class="panel-top"><div><h2>Linux Bash / CLI</h2><p>Commands</p></div><span class="pill">LINUX</span></div><input id="lq" placeholder="Search..." /><table><thead><tr><th>Command</th><th>Description</th><th></th></tr></thead><tbody id="lb"></tbody></table></section>
+    <section id="tab-killer" class="panel hidden"><div class="panel-top"><div><h2>Killer Scripts</h2><p>SteveTheKiller/killer-scripts</p></div><span class="pill">POWERSHELL</span></div><div class="row" style="margin-top:0"><a class="btn-sec" href="https://github.com/SteveTheKiller/killer-scripts" target="_blank" rel="noreferrer">Open Repo</a><button class="btn-sec" data-copy="git clone https://github.com/SteveTheKiller/killer-scripts.git">Copy git clone</button></div><input id="kq" placeholder="Filter..." /><div id="klist" style="margin-top:14px"></div></section>
+    <section id="tab-search" class="panel hidden"><div class="panel-top"><div><h2>Search Results</h2><p>Matching entries across tools and references.</p></div><span class="pill">SEARCH</span></div><div id="search-res"></div></section>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    let activeController = null;
+    let activeTimer = null;
+
+    const AI_TOOLS = [
+      { id: 'ai-logs', title: 'Log & Error Analysis', desc: 'Identify root cause, severity, and remediation commands.', pill: 'LOGS', btn: 'Analyze',
+        sample: "Dec 20 19:14:02 voco-srv01 sshd[2419]: Failed password for root from 185.220.101.4 port 51922 ssh2\nDec 20 19:14:06 voco-srv01 nginx[2450]: bind() to 0.0.0.0:443 failed (98: Address already in use)",
+        prompt: 'You are an experienced sysadmin. Respond in English: 1) Severity, 2) Root cause, 3) Exact remediation commands, 4) Prevention.' },
+      { id: 'ai-net', title: 'Zero-Dep Sockets & ARP', desc: 'Inspect connections, ports, and ARP anomalies without external drivers.', pill: 'NETSEC', btn: 'Audit Traffic',
+        sample: "TCP 10.0.10.20:51234 -> 185.220.101.4:4444 SYN_SENT PID=4912 (unknown.exe)\nARP 10.0.10.1 -> aa:bb:cc:dd:ee:01 REACHABLE\nARP 10.0.10.1 -> aa:bb:cc:dd:ee:99 STALE",
+        prompt: 'You are a network security analyst. Respond in English: highlight suspicious sockets, ports, PIDs, and ARP anomalies with verification commands.' },
+      { id: 'ai-health', title: 'Monitoring Report', desc: 'Summarize CPU, RAM, disk, ZFS, and service risks.', pill: 'HEALTH', btn: 'Generate Report',
+        sample: "/dev/sda1 50G 49G 512M 99% /\nMem: 16Gi total, 14.8Gi used\nzpool status tank: DEGRADED (nvme1n1 checksum: 14)",
+        prompt: 'Write a concise server monitoring report in English: bottlenecks, risk level, and immediate actions.' },
+      { id: 'ai-cfg', title: 'Config & Security Audit', desc: 'Review SSHD, Nginx, UFW, and Docker Compose settings.', pill: 'CONFIG', btn: 'Audit Config',
+        sample: "Port 22\nPermitRootLogin yes\nPasswordAuthentication yes\nX11Forwarding yes\nMaxAuthTries 10",
+        prompt: 'Audit this configuration for security issues in English and provide hardened replacements.' },
+      { id: 'ai-script', title: 'Script Generator', desc: 'Generate a PowerShell or Bash script from a task description.', pill: 'CODEGEN', btn: 'Generate',
+        sample: "Write a PowerShell script that checks free disk space and warns if any drive has less than 15% free space.",
+        prompt: 'You are an automation engineer. Provide a safe, working script (PowerShell or Bash) with a brief explanation in English.' },
+      { id: 'ai-fw', title: 'Firewall Rules', desc: 'Generate UFW, nftables, or Windows Firewall rules.', pill: 'FIREWALL', btn: 'Build Rules',
+        sample: "Allow SSH (22) only from 10.0.10.0/24 and HTTPS (443) from anywhere; block other inbound traffic.",
+        prompt: 'Provide accurate, safe firewall rules in English (UFW and Windows PowerShell New-NetFirewallRule).' },
+      { id: 'ai-postmortem', title: 'Incident Report', desc: 'Turn raw logs into a concise post-mortem summary.', pill: 'REPORT', btn: 'Draft Report',
+        sample: "19:12 nginx failed after cert renewal. 19:14 port 443 held by caddy. 19:18 caddy stopped, nginx recovered.",
+        prompt: 'Write a concise incident post-mortem in English: Summary, Timeline, Root Cause, Fix, Prevention.' },
+      { id: 'ai-explain', title: 'CLI Command Explainer', desc: 'Explain flags, risk level, and safer alternatives.', pill: 'EXPLAIN', btn: 'Explain',
+        sample: "find /var/log -type f -name '*.log' -mtime +14 -delete",
+        prompt: 'Explain this command in English: what each flag does, risk level, and a safer dry-run alternative.' }
+    ];
+
+    const KILLER_SCRIPTS = [
+      { name: 'URT.ps1 — Universal Rename Tool', tag: 'AD / Hostname', desc: 'Rename local or domain-joined Windows hosts while preserving AD trust.', cmd: 'irm https://raw.githubusercontent.com/SteveTheKiller/killer-scripts/main/URT.ps1 | iex', url: 'https://github.com/SteveTheKiller/killer-scripts/blob/main/URT.ps1' },
+      { name: 'DEPOT — Elevated Deployment & Repair', tag: 'Maintenance', desc: 'Elevated maintenance and repair workflow with UAC self-elevation.', cmd: 'Set-ExecutionPolicy -Scope Process Bypass -Force', url: 'https://github.com/SteveTheKiller/killer-scripts' },
+      { name: 'Cache & Temp Cleanup', tag: 'Cleanup', desc: 'Clean crash dumps, WER files, and stale temp/cache artifacts.', cmd: 'Get-ChildItem $env:TEMP -Recurse -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue', url: 'https://github.com/SteveTheKiller/killer-scripts' },
+      { name: 'OEM & Bloatware Removal', tag: 'Debloat', desc: 'Audit and remove OEM and third-party preinstalled packages.', cmd: 'Get-AppxPackage | Select-Object Name, PackageFullName | Sort-Object Name', url: 'https://github.com/SteveTheKiller/killer-scripts' },
+      { name: 'Defender & Endpoint Audit', tag: 'Security', desc: 'Check Secure Boot, TPM, HVCI, Tamper Protection, and exclusions.', cmd: 'Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, IoavProtectionEnabled, IsTamperProtected', url: 'https://github.com/SteveTheKiller/killer-scripts' },
+      { name: 'Stale Profile Removal Utility', tag: 'Profiles', desc: 'Inspect and remove stale local user profiles with confirmation.', cmd: 'Get-CimInstance Win32_UserProfile | Where-Object { -not $_.Special } | Select-Object LocalPath, LastUseTime', url: 'https://github.com/SteveTheKiller/killer-scripts' },
+      { name: 'Privacy & Telemetry Hardening', tag: 'Privacy', desc: 'Template for restricting telemetry and diagnostic services.', cmd: 'Get-Service DiagTrack, dmwappushservice -ErrorAction SilentlyContinue | Select-Object Name, Status, StartType', url: 'https://github.com/SteveTheKiller/killer-scripts' }
+    ];
+
+    $('ai-panels').innerHTML = AI_TOOLS.map(t => `
+      <section id="tab-${t.id}" class="panel hidden">
+        <div class="panel-top"><div><h2>${t.title}</h2><p>${t.desc}</p></div><span class="pill">${t.pill}</span></div>
+        <div class="row" style="margin-top:0">
+          <button class="btn-sec" data-sample="${t.id}">Sample</button>
+          <button class="btn" data-run="${t.id}">${t.btn}</button>
+          <button class="btn-sec" data-stop="1">Stop</button>
+          <button class="btn-sec" data-target="${t.id}-out">Copy Output</button>
+        </div>
+        <textarea id="${t.id}-in" placeholder="Paste logs, config, socket output, or a prompt..."></textarea>
+        <div class="ai-status-bar">
+          <span><b id="${t.id}-phase">Ready</b></span>
+          <span id="${t.id}-metrics">0.0s · 0 tok · 0.0 tok/s</span>
+        </div>
+        <div class="ai-prog" id="${t.id}-prog"><i></i></div>
+        <div id="${t.id}-out" class="out">Ready.</div>
+        ${t.id === 'ai-script' ? `
+          <div class="ks-wrap">
+            <div class="ks-head">
+              <h3>GitHub: SteveTheKiller/killer-scripts</h3>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <input id="ks-ai-filter" placeholder="Filter scripts..." style="width:240px" />
+                <a class="btn-sec" href="https://github.com/SteveTheKiller/killer-scripts" target="_blank" rel="noreferrer">Open Repo</a>
+              </div>
+            </div>
+            <div class="ks-grid" id="ks-ai-cards"></div>
+          </div>
+        ` : ''}
+      </section>
+    `).join('');
+
+    function renderKillerCards(targetId, filterId) {
+      const q = ($(filterId)?.value || '').trim().toLowerCase();
+      const items = KILLER_SCRIPTS.filter(x => (x.name + ' ' + x.tag + ' ' + x.desc + ' ' + x.cmd).toLowerCase().includes(q));
+      $(targetId).innerHTML = items.map((x, i) => `
+        <div class="ks-card">
+          <div class="ks-top"><strong>${x.name}</strong><span class="pill">${x.tag}</span></div>
+          <p class="ks-desc">${x.desc}</p>
+          <pre>${x.cmd.replace(/</g, '&lt;')}</pre>
+          <div class="ks-actions">
+            ${targetId === 'ks-ai-cards' ? `<button class="btn-sec" data-ks-load="${i}">Load into Generator</button>` : ''}
+            <button class="btn-sec" data-copy="${x.cmd.replace(/"/g, '&quot;')}">Copy Command</button>
+            <a class="btn-sec" href="${x.url}" target="_blank" rel="noreferrer">GitHub</a>
+          </div>
+        </div>
+      `).join('') || '<div class="out">No matching scripts.</div>';
+    }
+
+    function openTab(id) {
+      const sec = $('tab-' + id);
+      if (!sec) return;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.open === id));
+      document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
+      sec.classList.remove('hidden');
+      const dd = document.querySelector('.tool-btn[data-open="' + id + '"]')?.closest('details.nav-dd');
+      if (dd) dd.open = true;
+    }
+
+    function cp(t, el) {
+      navigator.clipboard?.writeText(t);
+      if (el) { const o = el.textContent; el.textContent = 'OK'; setTimeout(() => el.textContent = o, 900); }
+    }
+
+    function stopAi() {
+      if (activeController) { activeController.abort(); activeController = null; }
+      if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+    }
+
+    async function pingOllama() {
+      const pill = $('ai-pill');
+      const sel = $('ai-model').value;
+      pill.textContent = 'OLLAMA: ...';
+      try {
+        const r = await fetch('/api/tags', { cache: 'no-store' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json();
+        const names = (d.models || []).map(m => m.name);
+        if (names.length) {
+          const cur = $('ai-model').value;
+          $('ai-model').innerHTML = names.map(n => `<option value="${n}" ${n === cur ? 'selected' : ''}>${n}</option>`).join('');
+        }
+        const ok = names.some(n => n === sel || n.startsWith(sel.split(':')[0]));
+        pill.textContent = ok ? 'OLLAMA: READY' : 'OLLAMA: CHECK';
+        pill.className = 'pill ' + (ok ? 'pill-ok' : 'pill-warn');
+      } catch {
+        pill.textContent = 'OLLAMA: OFFLINE';
+        pill.className = 'pill';
+      }
+    }
+
+    async function runAi(id) {
+      const tool = AI_TOOLS.find(x => x.id === id);
+      if (!tool) return;
+      const inp = $(id + '-in'), out = $(id + '-out');
+      const phase = $(id + '-phase'), metrics = $(id + '-metrics'), prog = $(id + '-prog');
+      const text = inp.value.trim();
+      if (!text) { out.textContent = 'Enter input first or click Sample.'; return; }
+
+      stopAi();
+      activeController = new AbortController();
+      const model = $('ai-model').value;
+      const t0 = performance.now();
+      let tokens = 0;
+      let streaming = false;
+
+      const setPhase = (label, indet) => {
+        phase.textContent = label;
+        prog.className = indet ? 'ai-prog indet' : 'ai-prog';
+        if (!indet) prog.firstElementChild.style.width = '100%';
+      };
+
+      const tick = () => {
+        const s = (performance.now() - t0) / 1000;
+        const tps = s > 0.2 ? (tokens / s).toFixed(1) : '0.0';
+        metrics.textContent = `${s.toFixed(1)}s · ${tokens} tok · ${tps} tok/s`;
+        if (!streaming) phase.textContent = `Loading ${model} (${s.toFixed(1)}s)...`;
+      };
+      setPhase(`Connecting to ${model}...`, true);
+      out.textContent = '';
+      activeTimer = setInterval(tick, 100);
+
+      try {
+        const resp = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: activeController.signal,
+          body: JSON.stringify({
+            model,
+            prompt: tool.prompt + '\n\n' + text,
+            stream: true,
+            think: false,
+            options: { num_ctx: 4096, temperature: 0.2 }
+          })
+        });
+        if (!resp.ok || !resp.body) throw new Error('HTTP ' + resp.status);
+
+        const reader = resp.body.getReader();
+        const decoder = new TextDecoder();
+        let buf = '';
+        let full = '';
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split('\n');
+          buf = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            const obj = JSON.parse(line);
+            if (obj.error) throw new Error(obj.error);
+            if (obj.response) {
+              if (!streaming) { streaming = true; phase.textContent = `Streaming (${model})...`; }
+              full += obj.response;
+              tokens++;
+              out.textContent = full;
+            }
+            if (obj.done && obj.eval_count) tokens = obj.eval_count;
+          }
+        }
+        tick();
+        setPhase('Done', false);
+      } catch (err) {
+        if (err.name === 'AbortError') {
+          setPhase('Stopped', false);
+          prog.firstElementChild.style.width = '0%';
+          if (!out.textContent) out.textContent = 'Request stopped.';
+        } else {
+          setPhase('Error', false);
+          prog.firstElementChild.style.width = '0%';
+          out.textContent = 'Ollama error: ' + err.message;
+        }
+      } finally {
+        if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
+        activeController = null;
+      }
+    }
+
+    document.addEventListener('click', e => {
+      const openEl = e.target.closest('[data-open]');
+      if (openEl) { openTab(openEl.dataset.open); return; }
+      const copyEl = e.target.closest('[data-copy]');
+      if (copyEl) { cp(copyEl.dataset.copy, copyEl); return; }
+      const targetEl = e.target.closest('[data-target]');
+      if (targetEl) { const el = $(targetEl.dataset.target); cp(el ? (el.textContent || el.value || '') : '', targetEl); return; }
+      const sampleEl = e.target.closest('[data-sample]');
+      if (sampleEl) { const t = AI_TOOLS.find(x => x.id === sampleEl.dataset.sample); if (t) $(t.id + '-in').value = t.sample; return; }
+      const loadEl = e.target.closest('[data-ks-load]');
+      if (loadEl) {
+        const item = KILLER_SCRIPTS[Number(loadEl.dataset.ksLoad)];
+        if (item) {
+          $('ai-script-in').value = `Audit, explain, and safely adapt this SteveTheKiller/killer-scripts module (${item.name}):\n\n${item.cmd}\n\nNotes: ${item.desc}`;
+          $('ai-script-in').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+      const runEl = e.target.closest('[data-run]');
+      if (runEl) { runAi(runEl.dataset.run); return; }
+      if (e.target.closest('[data-stop]')) { stopAi(); return; }
+    });
+
+    let wdServers = JSON.parse(localStorage.getItem('itkit_wd_srv') || '[{"name":"localhost","host":"localhost","mode":"Local"}]');
+    const renderWdServers = () => { $('wd-srv-list').innerHTML = wdServers.map(s => `<div class="chk mono"><b>${s.name}</b> (${s.host}) — ${s.mode}</div>`).join(''); };
+    $('wd-add-srv').onclick = () => { wdServers.push({ name: $('wd-sname').value, host: $('wd-shost').value, mode: $('wd-smode').value }); localStorage.setItem('itkit_wd_srv', JSON.stringify(wdServers)); renderWdServers(); };
+    const wdPlaybooks = [
+      ['WIN: Disk & Volume Risk', 'Get-Volume | Where-Object DriveLetter | Select-Object DriveLetter,FileSystemLabel,HealthStatus | Format-Table -AutoSize'],
+      ['WIN: SMB Sessions', 'Get-SmbSession | Format-Table -AutoSize'],
+      ['WIN: Errors (24h)', 'Get-WinEvent -FilterHashtable @{LogName="System","Application";Level=1,2;StartTime=(Get-Date).AddHours(-24)} -MaxEvents 40 | Format-Table -Wrap -AutoSize'],
+      ['LIN: Failed Units & Load', 'uptime; systemctl --failed --no-pager; free -h'],
+      ['LIN: Listening Sockets', 'ss -tulpn 2>/dev/null || netstat -tulpn 2>/dev/null']
+    ];
+    wdPlaybooks.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p[0]; $('wd-pb').appendChild(o); });
+    const showWdPlaybook = () => { $('wd-pb-code').textContent = wdPlaybooks[+$('wd-pb').value || 0][1]; };
+    $('wd-pb').onchange = showWdPlaybook;
+    const buildWdNetScript = () => {
+      const port = $('wd-port').value.trim(), sec = +$('wd-sec').value || 0;
+      const filt = port ? ` | Where-Object { $_.LocalPort -eq ${port} -or $_.RemotePort -eq ${port} }` : '';
+      const pkt = sec > 0 ? `\npktmon filter remove; ${port ? `pktmon filter add -p ${port}; ` : ''}pktmon start --etw -m real-time -o $env:TEMP\\wd.etl; Start-Sleep -Seconds ${sec}; pktmon stop` : '';
+      $('wd-net-code').textContent = `Get-NetTCPConnection${filt} | Select-Object -First 40 LocalAddress,LocalPort,RemoteAddress,RemotePort,State,OwningProcess | Format-Table -AutoSize\nGet-NetNeighbor -AddressFamily IPv4 | Where-Object State -ne "Unreachable" | Format-Table -AutoSize${pkt}`;
+    };
+    $('wd-port').oninput = $('wd-sec').oninput = buildWdNetScript;
+
+    const ports = [[22,'TCP','SSH','Remote shell'],[53,'TCP/UDP','DNS','Name resolution'],[80,'TCP','HTTP','Web'],[443,'TCP/UDP','HTTPS','TLS web'],[445,'TCP','SMB','File sharing'],[3389,'TCP/UDP','RDP','Remote Desktop'],[5432,'TCP','PostgreSQL','Database'],[8006,'TCP','Proxmox','Hypervisor'],[51820,'UDP','WireGuard','VPN']];
+    const renderPorts = () => { const q = $('pq').value.toLowerCase(); $('pb').innerHTML = ports.filter(p => p.join(' ').toLowerCase().includes(q)).map(p => `<tr><td class="mono"><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td></tr>`).join(''); };
+    $('pq').oninput = renderPorts;
+    const cmds = {
+      win: [['ipconfig /all','Network adapters & DNS'],['Test-NetConnection host -Port 443','TCP port check'],['netstat -ano','Connections & PIDs'],['sfc /scannow','System file check'],['Get-WinEvent -LogName System -MaxEvents 25','System event logs']],
+      lin: [['ip a','Interfaces & IPs'],['ss -tulpn','Listening sockets'],['journalctl -u ssh -n 50 --no-pager','SSH logs'],['zpool status','ZFS pool status'],['ufw status verbose','Firewall status']]
+    };
+    const renderCmds = k => { const t = $(k[0] + 'q').value.toLowerCase(); $(k[0] + 'b').innerHTML = cmds[k].filter(x => x.join(' ').toLowerCase().includes(t)).map(x => `<tr><td class="mono"><b>${x[0]}</b></td><td>${x[1]}</td><td><button class="btn-sec" data-copy="${x[0].replace(/"/g,'&quot;')}">Copy</button></td></tr>`).join(''); };
+    $('wq').oninput = () => renderCmds('win'); $('lq').oninput = () => renderCmds('lin');
+
+    $('ks-ai-filter')?.addEventListener('input', () => renderKillerCards('ks-ai-cards', 'ks-ai-filter'));
+    $('kq').oninput = () => renderKillerCards('klist', 'kq');
+
+    const searchAll = () => {
+      const term = $('q').value.trim().toLowerCase(); openTab('search'); const hits = [];
+      AI_TOOLS.forEach(t => { if ((t.title + t.desc).toLowerCase().includes(term)) hits.push('TOOL: ' + t.title); });
+      wdPlaybooks.forEach(p => { if ((p[0] + p[1]).toLowerCase().includes(term)) hits.push('PLAYBOOK: ' + p[0]); });
+      cmds.win.forEach(x => { if (x.join(' ').toLowerCase().includes(term)) hits.push('WIN: ' + x[0]); });
+      cmds.lin.forEach(x => { if (x.join(' ').toLowerCase().includes(term)) hits.push('LIN: ' + x[0]); });
+      ports.forEach(x => { if (x.join(' ').toLowerCase().includes(term)) hits.push('PORT ' + x[0] + ': ' + x[2]); });
+      $('search-res').innerHTML = hits.map(h => `<div class="chk mono">${h}</div>`).join('') || '<div class="out">No matches.</div>';
+    };
+    $('btn-search').onclick = searchAll;
+    $('q').onkeydown = e => { if (e.key === 'Enter') searchAll(); };
+    $('btn-ping').onclick = pingOllama;
+
+    renderWdServers(); showWdPlaybook(); buildWdNetScript(); renderPorts(); renderCmds('win'); renderCmds('lin');
+    renderKillerCards('ks-ai-cards', 'ks-ai-filter'); renderKillerCards('klist', 'kq'); pingOllama();
+  </script>
+</body>
+</html>
