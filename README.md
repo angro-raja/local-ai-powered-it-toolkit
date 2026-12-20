@@ -21,17 +21,37 @@ A fast, minimalist, **local & privacy-first** IT sysadmin and troubleshooting to
 
 ## One-Command Installation (PowerShell)
 
-Paste this **single command** into PowerShell. It clones the repository and creates the `itkit` launcher command in your user `PATH`:
+Paste this block into PowerShell. It clones the repository and creates the `itkit` launcher command in your user `PATH`:
 
 ```powershell
-$dir = Join-Path $env:LOCALAPPDATA "itkit-app"; if (!(Test-Path $dir)) { git clone https://github.com/angro-raja/local-ai-powered-it-toolkit.git $dir } else { git -C$dir pull --rebase }; $bin = Join-Path$env:LOCALAPPDATA "itkit-bin"; New-Item -ItemType Directory -Force -Path $bin \vert{} Out-Null; $cmd = Join-Path $bin "itkit.cmd"; Set-Content -Path $cmd -Value "@echo off`r`nnode -c `"$dir\serve.js`" || exit /b 1`r`nstart `"`" `"http://127.0.0.1:8765/`"`r`nnode `"$dir\serve.js`"" -Encoding ASCII; $uPath = [Environment]::GetEnvironmentVariable("Path","User"); if ($uPath -notlike "*$bin*") { [Environment]::SetEnvironmentVariable("Path","$uPath;$bin","User") }; $env:Path += ";$bin"; Write-Host "Installed! Open a new terminal and type: itkit" -ForegroundColor Green
+$ErrorActionPreference = "Stop"
+$dir = Join-Path$env:LOCALAPPDATA "itkit-app"
+if (!(Test-Path $dir)) {
+  git clone https://github.com/angro-raja/local-ai-powered-it-toolkit.git $dir
+} else {
+  git -C $dir pull --rebase
+}
+$bin = Join-Path$env:LOCALAPPDATA "itkit-bin"
+New-Item -ItemType Directory -Force -Path $bin | Out-Null
+$cmd = Join-Path$bin "itkit.cmd"
+@(
+  "@echo off",
+  "node -c `"$dir\serve.js`" || exit /b 1",
+  "start `"`" `"http://127.0.0.1:8765/`"",
+  "node `"$dir\serve.js`""
+) | Set-Content -Path $cmd -Encoding ASCII$uPath = [Environment]::GetEnvironmentVariable("Path", "User")
+if ($uPath -notlike "*$bin*") {
+  [Environment]::SetEnvironmentVariable("Path", "$uPath;$bin", "User")
+}
+$env:Path += ";$bin"
+Write-Host "If the installation completed without errors, open cmd or a new terminal and type: itkit" -ForegroundColor Green
 ```
 
 ---
 
 ## Opening Guide
 
-After installing, open any terminal (PowerShell or Command Prompt) and type:
+If the installation completed without errors, open **cmd** (Command Prompt) or a new PowerShell window and type:
 
 ```text
 itkit
