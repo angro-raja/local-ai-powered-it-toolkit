@@ -10,7 +10,13 @@ npm install -g github:angro-raja/local-ai-powered-it-toolkit
 ```
 No extra script permissions are required.
 
-### 2. Install Ollama & pull the model
+### One-Line Install With Completion Message
+```powershell
+npm install -g github:angro-raja/local-ai-powered-it-toolkit; if ($LASTEXITCODE -eq 0) { Write-Host 'Installation finished successfully - type "itkit" in a new command terminal to launch' -ForegroundColor Green }
+```
+
+
+## 2. Install Ollama & pull the model
 Choose one option:
 
 - **Windows (winget):**
