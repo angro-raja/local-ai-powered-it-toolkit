@@ -3,3 +3,6 @@
 reports/
 .DS_Store
 Thumbs.db
+desktop/bin/
+desktop/obj/
+desktop/publish/

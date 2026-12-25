@@ -1,145 +1,86 @@
-# ITKit v3.0 — Local AI-Powered IT Toolkit & Packet Analyzer
+<p align="center">
+  <img src="docs/logo.svg" width="84" height="84" alt="ITKit Net Radar Logo" />
+</p>
 
-![Version](https://img.shields.io/badge/version-3.0.0-931a4b?style=flat-square)
-![Runtime](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)
-![AI](https://img.shields.io/badge/Ollama-Local%20LLM-c2487c?style=flat-square)
-![Dependencies](https://img.shields.io/badge/dependencies-zero-61162a?style=flat-square)
-![Privacy](https://img.shields.io/badge/privacy-100%25%20local-5ec49f?style=flat-square)
-![License](https://img.shields.io/badge/license-MIT-3a1925?style=flat-square)
+<h1 align="center">ITKit v3.0 — Native Windows IT Ops Powerhouse</h1>
 
-**ITKit v3.0** is a complete architectural and visual rewrite of the zero-dependency, privacy-first IT & Network Operations toolkit running locally on `http://127.0.0.1:8765`.  
-It features a **dark burgundy-berry Liquid Glass UI**, a clean **3-pane Packet Analyzer** with real `.pcap` import/export, live system & socket monitoring, native network diagnostics, an interactive IPv4 subnet calculator, and an organized local **Ollama AI** suite.
+<p align="center">
+  <img src="https://img.shields.io/badge/version-3.0.0-e11d48?style=flat-square" />
+  <img src="https://img.shields.io/badge/app-ITKIT.exe%20(.NET%208)-ff2e55?style=flat-square" />
+  <img src="https://img.shields.io/badge/UI-WebView2%20Crimson%20Glass-9f1239?style=flat-square" />
+  <img src="https://img.shields.io/badge/AI-Ollama%20Local%20LLM-a78bfa?style=flat-square" />
+  <img src="https://img.shields.io/badge/privacy-100%25%20local-34d399?style=flat-square" />
+  <img src="https://img.shields.io/badge/license-MIT-4c0519?style=flat-square" />
+</p>
+
+**ITKit v3.0** is now a **standalone native Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2** — featuring the **Net Radar** app icon, a deep **Crimson Liquid Glass UI**, all frontend & backend assets embedded inside a single **1.5 MB executable**, and optional **100% local Ollama AI**.
+
+No Node.js required for the desktop app! Just launch **`ITKIT.exe`**.
 
 ---
 
 ## Screenshots
 
-### Operations Console (Liquid Glass Dashboard)
+### Operations Console (Radial Gauges, Live Telemetry & Storage Volumes)
 ![ITKit v3.0 Dashboard](docs/screenshots/dashboard.png)
 
-### Packet Analyzer (3-Pane Inspector)
+### Packet Analyzer (3-Pane Inspector & Real `.pcap` Support)
 ![ITKit v3.0 Packet Analyzer](docs/screenshots/packet-analyzer.png)
 
-### Live System & Socket Monitor
-![ITKit v3.0 System & Socket Monitor](docs/screenshots/sysmon.png)
+### System & Health
+![ITKit v3.0 System & Health](docs/screenshots/sysmon.png)
 
 ### Network Diagnostics & IPv4 Subnet Calculator
 ![ITKit v3.0 Network Diagnostics](docs/screenshots/netdiag.png)
 
 ---
 
-## What's New in v3.0.0
+## Install Desktop App (`ITKIT.exe`) — 1-Line PowerShell
 
-| Feature | Details |
-| :--- | :--- |
-| **Burgundy-Berry Glass UI** | Layered frosted glass (`backdrop-filter`) in a cohesive `#c2487c / #931a4b / #61162a / #3a1925 / #21151d` dark plum palette, clean sidebar categories with `AI` badges on AI category headers, and **`Ctrl+K` Command Palette**. |
-| **Packet Analyzer** | Clean 3-pane layout: tinted Packet List, expandable **Packet Details** dissection tree (Frame, Ethernet II, IPv4/IPv6, ARP, TCP, UDP, ICMP, DNS, HTTP, TLS, SSH), and **Hex / ASCII Bytes** dump. |
-| **Display Filter Engine** | Filter live with `tcp`, `udp`, `dns`, `http`, `tls`, `ssh`, `arp`, `icmp`, `alert`, `ip.addr == ...`, `ip.src == ...`, `tcp.port == 443`, `len > 100`, `info contains "..."`, `&&`, `||`, `!`, and quick chips. |
-| **Real `.pcap` Import & Export** | Pure-JS binary parser/writer — drag & drop classic `.pcap` files directly into the UI or export captured traffic to standard `.pcap`. |
-| **3 Capture Modes** | **Live Sockets (Zero-Dep)**, **Raw NIC Capture (`tshark`)** (auto-detected when installed), and **Simulated Lab (Demo)** for testing & learning. |
-| **Follow Stream & Stats** | Reconstruct conversations between endpoints, view Top Talkers / Top Conversations, live PPS/BPS sparkline, and protocol breakdown bar. |
-| **AI Deep Packet Audit** | Send filtered/captured packets directly to your local Ollama model for anomaly detection, filter suggestions, and remediation steps. |
-| **System & Socket Monitor** | Live CPU/RAM gauges, network interfaces (IPv4/MAC), filterable active TCP/UDP sockets with PIDs, ARP neighbor table, and one-click **Audit Sockets with AI**. |
-| **Network Diagnostics** | Native zero-dep **Ping (4x)**, **DNS Lookup** (A, AAAA, MX, TXT, NS, CNAME, PTR), **TCP Port Checker**, and instant **IPv4 CIDR / Subnet Calculator**. |
-| **Upgraded AI Suite (8 Tools)** | Streaming Markdown renderer with copyable fenced code blocks, live token/s metrics, Stop button, `.md` export, dynamic Ollama model discovery, and 15-minute idle standby with one-click unload. |
-| **Zero External Dependencies** | Built exclusively on Node.js core modules (`http`, `fs`, `path`, `os`, `dns`, `net`, `child_process`). |
-
----
-
-## Project Architecture
-
-```text
-local-ai-powered-it-toolkit/
-├── serve.js                 # HTTP server, API router, static serving & SSE stream
-├── lib/
-│   ├── capture.js           # PacketCaptureManager (Live Sockets, tshark, Simulated Lab)
-│   ├── pcap.js              # Pure-JS Ethernet/IP/TCP/UDP/ICMP/DNS/HTTP/TLS & PCAP codec
-│   ├── system.js            # Zero-dep CPU, RAM, sockets, ARP, ping, DNS, port check
-│   └── ollama.js            # Ollama streaming proxy & 15-minute model standby manager
-├── src/
-│   ├── index.html           # Semantic v3.0 workspace shell
-│   ├── styles.css           # Liquid Obsidian Glass design system (Crimson & Cyan themes)
-│   ├── data.js              # AI tools, playbooks, ports, Windows/Linux commands, Killer Scripts
-│   ├── packet-analyzer.js   # Wireshark-style 3-pane UI, filter engine, hex dump, stats
-│   └── app.js               # Dashboard, Markdown renderer, Command Palette, diagnostics
-├── docs/screenshots/        # UI screenshots for README
-├── bin/itkit.cmd            # Windows global CLI wrapper
-└── scripts/                 # PowerShell launcher & helper scripts
-```
-
----
-
-## Prerequisites
-
-- **Windows 10 / 11**, Linux, or macOS
-- **Node.js 18+ LTS** (`npm` in `PATH`)
-- **Git** in `PATH`
-- **Ollama** (optional — required only for the AI Suite & AI Packet Audit; `qwen3.5:9b` recommended)
-- **Wireshark / `tshark`** (optional — auto-detected for raw NIC live capture; Live Sockets, PCAP import/export, and Simulated Lab work without it)
-
----
-
-## Installation (Windows — 1-Line PowerShell)
-
-No Git required, works on **all** Node/npm versions (including npm 12+, avoids `EALLOWGIT` / `EALLOWREMOTE`):
+Downloads `ITKIT.exe` from GitHub, creates a **Desktop shortcut** with the **Net Radar** icon, and registers the `itkit` command:
 
 ```powershell
 iex ((curl.exe -sSL 'https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/install.ps1') -join "`n")
 ```
 
-Then simply run in any **cmd** or **PowerShell** window:
+Or download [`release/ITKIT.exe`](release/ITKIT.exe) directly and double-click it.
 
-```text
-itkit
-```
-
-### Alternative: Global npm install (npm 12+ requires `--allow-git=all`)
-
-```powershell
-npm install -g --allow-git=all github:angro-raja/local-ai-powered-it-toolkit
-```
-
-### Run from Source
-
-```bash
-git clone https://github.com/angro-raja/local-ai-powered-it-toolkit.git
-cd local-ai-powered-it-toolkit
-npm start
-```
-
-Open `http://127.0.0.1:8765` (opens automatically on Windows). Press `Ctrl + C` to stop.
-
-### Optional Environment Variables
-
-| Variable | Default | Purpose |
-| :--- | :--- | :--- |
-| `ITKIT_PORT` | `8765` | Web UI listen port |
-| `ITKIT_HOST` | `127.0.0.1` | Bind address |
-| `OLLAMA_HOST` | `127.0.0.1` | Ollama API host |
-| `OLLAMA_PORT` | `11434` | Ollama API port |
-| `ITKIT_NO_OPEN` | `0` | Set to `1` to disable auto-opening the browser |
+### Requirements
+- Windows 10 / 11 (x64)
+- [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) *(usually already installed on modern Windows dev machines)*
+- Microsoft Edge WebView2 Runtime *(built into Windows 11)*
+- **Ollama** (optional — only needed for tools with the **`AI`** badge)
 
 ---
 
-## Install Ollama + Model (Optional)
+## Features & Tool Categories
 
-```powershell
-winget install Ollama.Ollama
-ollama pull qwen3.5:9b
-ollama list
-```
-
-ITKit v3.0 automatically discovers **all** models installed in your local Ollama instance when you click **Ping**.
+| Category | Tools |
+| :--- | :--- |
+| **Overview** | **Dashboard** (SVG CPU/RAM radial gauges, 60s dual sparkline, socket breakdown, disk usage bars) · **System & Health** (drives, top RAM processes, interfaces, sockets, ARP) |
+| **Network** | **Packet Analyzer** `AI` (3-pane inspector, display filters, hex/ASCII dump, stream view, `.pcap` import/export, live sockets & simulated lab) · **Net Diag & Subnet** (Ping, DNS, TCP port check, IPv4 CIDR) · **TLS & HTTP Inspector** (SSL cert expiry, cipher, security headers score) · **Socket & ARP Audit** `AI` |
+| **Security & Logs** | **Log & Error Analysis** `AI` · **Config & Security Audit** `AI` · **Firewall Rules** `AI` |
+| **Ops & Utilities** | **IT Utility Box** (offline Base64/URL, JWT decoder, SHA-1/256/512, Password generator, JSON formatter, Unix timestamp) · **Script Generator** `AI` · **CLI Explainer** `AI` · **Servers & Playbooks** |
+| **Reference** | **Ports & Services** · **Windows CMD / PS** · **Linux Bash / CLI** |
 
 ---
 
-## Clean Uninstall
+## Build `ITKIT.exe` from Source
+
+```powershell
+cd desktop
+dotnet publish ITKIT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+```
+
+The Node.js fallback server (`npm start` → `node serve.js`) is also still included in the repository for cross-platform development.
+
+---
+
+## Uninstall
 
 ```powershell
 iex ((curl.exe -sSL 'https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/uninstall.ps1') -join "`n")
 ```
-
----
 
 ## License
 

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>ITKIT</AssemblyName>
+    <RootNamespace>ITKIT</RootNamespace>
+    <ApplicationIcon>ITKIT.ico</ApplicationIcon>
+    <Version>3.0.0</Version>
+    <Product>ITKit v3.0 — IT Ops Powerhouse</Product>
+    <Authors>angro-raja</Authors>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2903.40" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="ITKIT.ico" LogicalName="assets.icon" />
+    <EmbeddedResource Include="..\src\index.html" LogicalName="assets.index.html" />
+    <EmbeddedResource Include="..\src\styles.css" LogicalName="assets.styles.css" />
+    <EmbeddedResource Include="..\src\data.js" LogicalName="assets.data.js" />
+    <EmbeddedResource Include="..\src\packet-analyzer.js" LogicalName="assets.packet-analyzer.js" />
+    <EmbeddedResource Include="..\src\app.js" LogicalName="assets.app.js" />
+    <EmbeddedResource Include="..\docs\logo.svg" LogicalName="assets.favicon.svg" />
+  </ItemGroup>
+</Project>
