@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="crimson">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,7 +19,7 @@
           <div class="brand-mark">&gt;/</div>
           <div>
             <h1>ITKit</h1>
-            <div class="brand-sub">Local AI IT Toolkit</div>
+            <div class="brand-sub">Local IT Toolkit</div>
           </div>
         </div>
         <span class="ver-badge">v3.0</span>
@@ -32,22 +32,28 @@
     </button>
 
     <details class="nav-group" open>
-      <summary><span>Command Center</span><span class="chev">&rsaquo;</span></summary>
+      <summary><span class="sum-left">Network</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
-        <button class="nav-btn active" data-open="home"><span class="lbl">Dashboard Overview</span></button>
-        <button class="nav-btn" data-open="packet"><span class="lbl"><i class="nav-dot" id="nav-pa-dot"></i>Packet Analyzer</span><span class="pill" style="padding:1px 6px;font-size:9px">NEW</span></button>
-        <button class="nav-btn" data-open="sysmon"><span class="lbl">System &amp; Socket Monitor</span></button>
-        <button class="nav-btn" data-open="netdiag"><span class="lbl">Net Diag &amp; Subnet Calc</span></button>
+        <button class="nav-btn active" data-open="home"><span class="lbl">Dashboard</span></button>
+        <button class="nav-btn" data-open="packet"><span class="lbl"><i class="nav-dot" id="nav-pa-dot"></i>Packet Analyzer</span></button>
+        <button class="nav-btn" data-open="sysmon"><span class="lbl">System &amp; Sockets</span></button>
+        <button class="nav-btn" data-open="netdiag"><span class="lbl">Net Diag &amp; Subnet</span></button>
       </div>
     </details>
 
     <details class="nav-group" open>
-      <summary><span>AI Suite (8)</span><span class="chev">&rsaquo;</span></summary>
+      <summary><span class="sum-left">Diagnostics <span class="ai-badge">AI</span></span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn" data-open="ai-logs"><span class="lbl">Log &amp; Error Analysis</span></button>
         <button class="nav-btn" data-open="ai-net"><span class="lbl">Socket &amp; ARP Audit</span></button>
         <button class="nav-btn" data-open="ai-health"><span class="lbl">Monitoring Report</span></button>
         <button class="nav-btn" data-open="ai-cfg"><span class="lbl">Config &amp; Security Audit</span></button>
+      </div>
+    </details>
+
+    <details class="nav-group" open>
+      <summary><span class="sum-left">Automation <span class="ai-badge">AI</span></span><span class="chev">&rsaquo;</span></summary>
+      <div class="nav-body">
         <button class="nav-btn" data-open="ai-script"><span class="lbl">Script Generator</span></button>
         <button class="nav-btn" data-open="ai-fw"><span class="lbl">Firewall Rules</span></button>
         <button class="nav-btn" data-open="ai-postmortem"><span class="lbl">Incident Post-Mortem</span></button>
@@ -56,7 +62,7 @@
     </details>
 
     <details class="nav-group">
-      <summary><span>Server Ops &amp; Manuals</span><span class="chev">&rsaquo;</span></summary>
+      <summary><span class="sum-left">Ops &amp; Reference</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn" data-open="wd-servers"><span class="lbl">Servers &amp; Playbooks</span></button>
         <button class="nav-btn" data-open="wd-net"><span class="lbl">Net Audit Script (PS)</span></button>
@@ -69,10 +75,6 @@
 
     <div class="rail-foot">
       <div class="rail-stat"><span>CPU <b id="rail-cpu">—</b></span><span>RAM <b id="rail-ram">—</b></span><span>UP <b id="rail-uptime">—</b></span></div>
-      <div class="rail-actions">
-        <button class="btn-sec btn-sm" id="btn-theme" style="flex:1">Cyan</button>
-        <a class="btn-sec btn-sm" href="https://github.com/angro-raja/local-ai-powered-it-toolkit" target="_blank" rel="noreferrer" style="flex:1">GitHub</a>
-      </div>
     </div>
   </aside>
 
@@ -98,8 +100,8 @@
     <section id="tab-home" class="panel">
       <div class="panel-head">
         <div>
-          <h2>ITKit v3.0 — Operations Console</h2>
-          <p>100% local, zero-dependency IT toolkit with Wireshark-style Packet Analyzer, live telemetry, network diagnostics, and Ollama AI.</p>
+          <h2>Operations Console</h2>
+          <p>Local, zero-dependency IT toolkit with Packet Analyzer, live telemetry, network diagnostics, and Ollama AI.</p>
         </div>
         <span class="pill pill-ok">LOCAL &amp; PRIVATE</span>
       </div>
@@ -130,31 +132,37 @@
       </div>
 
       <div class="hub-sec">
-        <h3 class="hub-title">Network &amp; Diagnostics</h3>
+        <h3 class="hub-title">Network</h3>
         <div class="hub-grid">
           <button class="hub-card featured" data-open="packet">
-            <div class="hub-card-top"><strong>Packet Analyzer (Wireshark-style)</strong><span class="pill pill-ok">V3.0 FLAGSHIP</span></div>
-            <span>3-pane live inspection, protocol dissection tree, hex/ASCII dump, display filters, Follow Stream, real .pcap import/export, optional tshark capture, Simulated Lab &amp; AI Deep Audit.</span>
+            <div class="hub-card-top"><strong>Packet Analyzer</strong><span class="pill">LIVE</span></div>
+            <span>Clean 3-pane packet inspection, dissection tree, hex/ASCII dump, display filters, stream view, .pcap import/export, and AI packet audit.</span>
           </button>
           <button class="hub-card" data-open="sysmon">
-            <div class="hub-card-top"><strong>System &amp; Socket Monitor</strong><span class="pill pill-info">LIVE</span></div>
-            <span>Interfaces, active TCP/UDP sockets with PIDs, ARP cache &amp; one-click AI export.</span>
+            <div class="hub-card-top"><strong>System &amp; Sockets</strong></div>
+            <span>Interfaces, active TCP/UDP sockets with PIDs, and ARP cache.</span>
           </button>
           <button class="hub-card" data-open="netdiag">
-            <div class="hub-card-top"><strong>Net Diag &amp; Subnet Calc</strong><span class="pill pill-info">TOOLS</span></div>
-            <span>Ping latency, native DNS lookup, TCP port check &amp; interactive IPv4 CIDR calculator.</span>
+            <div class="hub-card-top"><strong>Net Diag &amp; Subnet</strong></div>
+            <span>Ping latency, DNS lookup, TCP port check, and IPv4 CIDR calculator.</span>
           </button>
         </div>
       </div>
 
       <div class="hub-sec">
-        <h3 class="hub-title">AI Diagnostic Suite</h3>
+        <h3 class="hub-title">Diagnostics <span class="ai-badge">AI</span></h3>
         <div class="hub-grid">
           <button class="hub-card" data-open="ai-logs"><strong>Log &amp; Error Analysis</strong><span>Root cause, severity &amp; fix commands</span></button>
           <button class="hub-card" data-open="ai-net"><strong>Socket &amp; ARP Audit</strong><span>Connection &amp; neighbor anomaly triage</span></button>
           <button class="hub-card" data-open="ai-health"><strong>Monitoring Report</strong><span>CPU, RAM, disk &amp; ZFS risk brief</span></button>
           <button class="hub-card" data-open="ai-cfg"><strong>Config &amp; Security Audit</strong><span>SSHD, Nginx, UFW &amp; Compose hardening</span></button>
-          <button class="hub-card" data-open="ai-script"><strong>Script Generator</strong><span>Production PowerShell &amp; Bash scripts</span></button>
+        </div>
+      </div>
+
+      <div class="hub-sec">
+        <h3 class="hub-title">Automation <span class="ai-badge">AI</span></h3>
+        <div class="hub-grid">
+          <button class="hub-card" data-open="ai-script"><strong>Script Generator</strong><span>PowerShell &amp; Bash automation</span></button>
           <button class="hub-card" data-open="ai-fw"><strong>Firewall Rules</strong><span>UFW, nftables &amp; Windows Firewall</span></button>
           <button class="hub-card" data-open="ai-postmortem"><strong>Incident Post-Mortem</strong><span>Structured timeline &amp; action items</span></button>
           <button class="hub-card" data-open="ai-explain"><strong>CLI Explainer</strong><span>Flag breakdown &amp; safe dry-runs</span></button>
@@ -162,71 +170,69 @@
       </div>
     </section>
 
-    <!-- PACKET ANALYZER (WIRESHARK-STYLE) -->
+    <!-- PACKET ANALYZER (CLEAN 3-PANE) -->
     <section id="tab-packet" class="panel hidden">
       <div class="panel-head">
         <div>
-          <h2>Packet Analyzer — Wireshark-Style Inspector</h2>
-          <p>Capture live sockets, run Simulated Lab traffic, attach tshark for raw NIC capture, or drop any classic <code>.pcap</code> file.</p>
+          <h2>Packet Analyzer</h2>
+          <p>Live socket flows, simulated lab traffic, raw NIC capture (tshark), and classic <code>.pcap</code> files.</p>
         </div>
         <span class="pill pill-info" id="pa-status-pill">READY</span>
       </div>
 
-      <div class="pa-controls">
-        <select id="pa-mode" style="max-width:265px">
-          <option value="sim">Simulated Lab Traffic (DEMO)</option>
-          <option value="sockets">Live Sockets &amp; Flow Monitor (Zero-Dep)</option>
-          <option value="tshark">tshark Raw NIC Capture (Wireshark)</option>
-        </select>
-        <select id="pa-iface" class="hidden" style="max-width:210px"></select>
-        <button class="btn" id="pa-start">&#9654; Start Capture</button>
-        <button class="btn-danger" id="pa-stop" disabled>&#9632; Stop</button>
-        <button class="btn-sec" id="pa-clear">Clear</button>
-        <button class="btn-sec" id="pa-import">Open .pcap</button>
-        <input type="file" id="pa-import-file" accept=".pcap,.cap" class="hidden" />
-        <button class="btn-sec" id="pa-export">Export .pcap</button>
-        <button class="btn-sec" id="pa-follow">Follow Stream</button>
-        <button class="btn-sec" id="pa-stats">Stats</button>
-        <button class="btn-sec" id="pa-autoscroll">Auto-Scroll: ON</button>
-        <button class="btn-ok" id="pa-ai-btn">AI Packet Audit</button>
-      </div>
-
-      <div class="pa-filter-bar">
-        <input id="pa-filter" placeholder="Display filter (e.g. dns || http || ip.addr == 10.0.10.20 || tcp.port == 443 || len > 100 || alert)" />
-        <button class="btn-sec btn-sm" id="pa-filter-clear">Clear</button>
-      </div>
-
-      <div class="pa-chips">
-        <span class="chip" data-pa-chip="tcp">tcp</span>
-        <span class="chip" data-pa-chip="udp">udp</span>
-        <span class="chip" data-pa-chip="dns">dns</span>
-        <span class="chip" data-pa-chip="http">http</span>
-        <span class="chip" data-pa-chip="tls">tls</span>
-        <span class="chip" data-pa-chip="ssh">ssh</span>
-        <span class="chip" data-pa-chip="arp">arp</span>
-        <span class="chip" data-pa-chip="icmp">icmp</span>
-        <span class="chip" data-pa-chip="alert">alert</span>
-        <span class="chip" data-pa-chip="port == 443">port == 443</span>
-      </div>
-
-      <div class="pa-telemetry">
-        <div class="pa-kpis">
-          <div class="pa-kpi"><small>Packets</small><b id="pa-k-total">0/0</b></div>
-          <div class="pa-kpi"><small>Rate</small><b id="pa-k-pps">0.0</b></div>
-          <div class="pa-kpi"><small>Throughput</small><b id="pa-k-bps">0 B/s</b></div>
-          <div class="pa-kpi"><small>Flows</small><b id="pa-k-flows">0</b></div>
-          <div class="pa-kpi"><small>Alerts</small><b id="pa-k-alerts">0</b></div>
+      <div class="pa-toolbar">
+        <div class="pa-toolbar-group">
+          <select id="pa-mode" style="width:225px">
+            <option value="sim">Simulated Lab (Demo)</option>
+            <option value="sockets">Live Sockets (Zero-Dep)</option>
+            <option value="tshark">Raw NIC Capture (tshark)</option>
+          </select>
+          <select id="pa-iface" class="hidden" style="width:190px"></select>
+          <button class="btn btn-sm" id="pa-start">&#9654; Start</button>
+          <button class="btn-danger btn-sm" id="pa-stop" disabled>&#9632; Stop</button>
+          <button class="btn-sec btn-sm" id="pa-clear">Clear</button>
         </div>
+        <div class="pa-toolbar-group">
+          <button class="btn-sec btn-sm" id="pa-import">Open .pcap</button>
+          <input type="file" id="pa-import-file" accept=".pcap,.cap" class="hidden" />
+          <button class="btn-sec btn-sm" id="pa-export">Export</button>
+          <button class="btn-sec btn-sm" id="pa-follow">Stream</button>
+          <button class="btn-sec btn-sm" id="pa-stats">Stats</button>
+          <button class="btn-sec btn-sm" id="pa-autoscroll">Scroll: ON</button>
+          <button class="btn-ok btn-sm" id="pa-ai-btn">AI Audit</button>
+        </div>
+      </div>
+
+      <div class="pa-filter-row">
+        <input id="pa-filter" placeholder="Filter: dns || http || ip.addr == 10.0.10.20 || port == 443 || alert" />
+        <button class="btn-sec btn-sm" id="pa-filter-clear">Reset</button>
+        <div class="pa-chips">
+          <span class="chip" data-pa-chip="tcp">tcp</span>
+          <span class="chip" data-pa-chip="udp">udp</span>
+          <span class="chip" data-pa-chip="dns">dns</span>
+          <span class="chip" data-pa-chip="http">http</span>
+          <span class="chip" data-pa-chip="tls">tls</span>
+          <span class="chip" data-pa-chip="arp">arp</span>
+          <span class="chip" data-pa-chip="icmp">icmp</span>
+          <span class="chip" data-pa-chip="alert">alert</span>
+        </div>
+      </div>
+
+      <div class="pa-metrics">
+        <div class="pa-stat"><small>Packets</small><b id="pa-k-total">0/0</b></div>
+        <div class="pa-stat"><small>Throughput</small><b id="pa-k-bps">0 B/s</b></div>
+        <div class="pa-stat"><small>Flows</small><b id="pa-k-flows">0</b></div>
+        <div class="pa-stat"><small>Alerts</small><b id="pa-k-alerts">0</b></div>
         <div class="pa-spark-box">
-          <div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em">
-            <span>Packets / Sec</span><span>36s Window</span>
+          <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em">
+            <span>Packets / Sec</span><span id="pa-k-pps">0.0</span>
           </div>
           <canvas id="pa-spark"></canvas>
         </div>
       </div>
 
       <div class="proto-bar" id="pa-proto-bar"></div>
-      <div id="pa-proto-legend" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"></div>
+      <div id="pa-proto-legend" class="pa-legend"></div>
 
       <!-- Pane 1: Packet List -->
       <div class="pa-list-wrap" id="pa-list-wrap">
@@ -235,8 +241,8 @@
             <tr>
               <th style="width:52px">No.</th>
               <th style="width:76px">Time</th>
-              <th style="width:130px">Source</th>
-              <th style="width:130px">Destination</th>
+              <th style="width:132px">Source</th>
+              <th style="width:132px">Destination</th>
               <th style="width:76px">Proto</th>
               <th style="width:56px">Len</th>
               <th>Info</th>
@@ -249,16 +255,16 @@
       <!-- Panes 2 & 3: Details Tree + Hex/ASCII -->
       <div class="pa-bottom">
         <div class="pa-pane">
-          <div class="pa-pane-title"><span>Packet Details (Dissection Tree)</span></div>
-          <div id="pa-tree"><div class="muted mono" style="font-size:11.5px">Select any packet row above to inspect protocol layers.</div></div>
+          <div class="pa-pane-title">Packet Details</div>
+          <div id="pa-tree"><div class="muted mono" style="font-size:11.2px">Select a packet row to inspect layers.</div></div>
         </div>
         <div class="pa-pane">
-          <div class="pa-pane-title"><span>Raw Frame Bytes (Hex / ASCII)</span></div>
+          <div class="pa-pane-title">Hex / ASCII Bytes</div>
           <div id="pa-hex" class="hexdump"><span class="muted">No packet selected.</span></div>
         </div>
       </div>
 
-      <!-- Optional AI Deep Packet Audit Drawer -->
+      <!-- Optional AI Audit Drawer -->
       <div id="pa-ai-wrap" class="hidden" style="margin-top:14px">
         <div class="ai-status-bar">
           <span><b id="pa-ai-phase">Ready</b></span>
@@ -272,12 +278,12 @@
     <section id="tab-sysmon" class="panel hidden">
       <div class="panel-head">
         <div>
-          <h2>System &amp; Socket Monitor</h2>
+          <h2>System &amp; Sockets</h2>
           <p>Real-time local network interfaces, TCP/UDP sockets with PIDs, and ARP neighbor cache.</p>
         </div>
         <div class="row" style="margin:0">
           <button class="btn-sec btn-sm" id="sys-refresh">Refresh</button>
-          <button class="btn btn-sm" id="sys-send-ai">Audit Sockets with AI</button>
+          <button class="btn btn-sm" id="sys-send-ai">Audit with AI</button>
         </div>
       </div>
 
@@ -308,8 +314,8 @@
     <section id="tab-netdiag" class="panel hidden">
       <div class="panel-head">
         <div>
-          <h2>Network Diagnostics &amp; IPv4 Subnet Calculator</h2>
-          <p>Native zero-dependency Ping, DNS record lookup, TCP port connectivity checker, and instant CIDR math.</p>
+          <h2>Net Diag &amp; Subnet Calculator</h2>
+          <p>Native zero-dependency Ping, DNS record lookup, TCP port check, and instant CIDR math.</p>
         </div>
         <span class="pill pill-info">ZERO-DEP</span>
       </div>
@@ -341,11 +347,11 @@
     <!-- AI TOOL PANELS (rendered dynamically) -->
     <div id="ai-panels"></div>
 
-    <!-- SERVER OPS -->
+    <!-- OPS & REFERENCE -->
     <section id="tab-wd-servers" class="panel hidden">
       <div class="panel-head">
         <div><h2>Servers &amp; Playbooks</h2><p>Persistent inventory (localStorage) with copyable WinRM / SSH / Local playbooks.</p></div>
-        <span class="pill">SERVER OPS</span>
+        <span class="pill">OPS</span>
       </div>
       <div class="g3">
         <div><label>Name</label><input id="wd-sname" value="srv-02" /></div>
@@ -363,7 +369,7 @@
 
     <section id="tab-wd-net" class="panel hidden">
       <div class="panel-head">
-        <div><h2>Zero-Dep Net Audit (PowerShell)</h2><p>Generate PowerShell socket, ARP, and optional <code>pktmon</code> capture scripts.</p></div>
+        <div><h2>Net Audit Script (PowerShell)</h2><p>Generate PowerShell socket, ARP, and optional <code>pktmon</code> capture scripts.</p></div>
         <span class="pill">POWERSHELL</span>
       </div>
       <div class="g3">
@@ -374,7 +380,6 @@
       <div class="code-block" style="margin-top:12px"><pre id="wd-net-code"></pre></div>
     </section>
 
-    <!-- MANUALS -->
     <section id="tab-ports" class="panel hidden">
       <div class="panel-head"><div><h2>Ports &amp; Services</h2><p>Common TCP/UDP reference table.</p></div><span class="pill">REFERENCE</span></div>
       <input id="pq" placeholder="Filter port, protocol, service..." style="margin-bottom:12px" />
@@ -409,7 +414,7 @@
     </section>
   </main>
 
-  <!-- Modal (Command Palette / Follow Stream / Stats) -->
+  <!-- Modal -->
   <div id="modal-backdrop" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">
@@ -420,7 +425,6 @@
     </div>
   </div>
 
-  <!-- Toast Container -->
   <div id="toast-wrap" style="position:fixed;right:20px;bottom:20px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none"></div>
 
   <script src="/data.js"></script>

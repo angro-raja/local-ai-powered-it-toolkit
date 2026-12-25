@@ -2,9 +2,9 @@
 
 window.ITKIT_PA = (() => {
   const PROTO_COLORS = {
-    HTTP: '#22c55e', DNS: '#38bdf8', TLS: '#a855f7', QUIC: '#8b5cf6',
-    TCP: '#94a3b8', UDP: '#06b6d4', ARP: '#fbbf24', ICMP: '#f472b6',
-    ICMPv6: '#f472b6', SSH: '#818cf8', SMB2: '#fb923c', ALERT: '#f43f5e'
+    HTTP: '#5ec49f', DNS: '#e79abb', TLS: '#c2487c', QUIC: '#a83668',
+    TCP: '#8e7380', UDP: '#d79cb6', ARP: '#e2b165', ICMP: '#931a4b',
+    ICMPv6: '#931a4b', SSH: '#61162a', SMB2: '#c99352', ALERT: '#f06d8a'
   };
 
   let allPackets = [];
@@ -211,7 +211,7 @@ window.ITKIT_PA = (() => {
     const max = Math.max(4, ...ppsHistory);
     const step = w / (ppsHistory.length - 1);
 
-    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ff2e55';
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#c2487c';
     const grad = ctx.createLinearGradient(0, 0, 0, h);
     grad.addColorStop(0, accent + '66');
     grad.addColorStop(1, accent + '05');
@@ -281,7 +281,7 @@ window.ITKIT_PA = (() => {
     const tsharkOpt = modeSel?.querySelector('option[value="tshark"]');
     if (tsharkOpt) {
       tsharkOpt.disabled = !status.tsharkAvailable;
-      tsharkOpt.textContent = status.tsharkAvailable ? 'tshark Raw NIC Capture (Wireshark)' : 'tshark Raw NIC (install Wireshark)';
+      tsharkOpt.textContent = status.tsharkAvailable ? 'Raw NIC Capture (tshark)' : 'Raw NIC Capture (tshark missing)';
     }
 
     const ifaceSel = $('pa-iface');
@@ -397,7 +397,7 @@ window.ITKIT_PA = (() => {
     outEl.innerHTML = '<span class="muted">Streaming deep packet inspection...</span>';
 
     await window.ITKIT_APP.streamOllama({
-      prompt: `You are a senior Wireshark / DFIR network analyst. Analyze this packet capture summary in concise Markdown:\n1) Traffic Summary & Top Protocols\n2) Security Anomalies / Suspicious Flows / Alerts\n3) Recommended Wireshark Display Filters\n4) Safe Investigation & Remediation Steps\n\nPackets:\n${lines}`,
+      prompt: `You are a senior network / DFIR analyst. Analyze this packet capture summary in concise Markdown:\n1) Traffic Summary & Top Protocols\n2) Security Anomalies / Suspicious Flows / Alerts\n3) Recommended Display Filters\n4) Safe Investigation & Remediation Steps\n\nPackets:\n${lines}`,
       outEl,
       phaseEl,
       renderMarkdown: true
@@ -466,7 +466,7 @@ window.ITKIT_PA = (() => {
     $('pa-clear').addEventListener('click', () => fetch('/api/capture/clear', { method: 'POST' }));
     $('pa-autoscroll').addEventListener('click', e => {
       autoScroll = !autoScroll;
-      e.currentTarget.textContent = `Auto-Scroll: ${autoScroll ? 'ON' : 'OFF'}`;
+      e.currentTarget.textContent = `Scroll: ${autoScroll ? 'ON' : 'OFF'}`;
     });
     $('pa-follow').addEventListener('click', showFollowStream);
     $('pa-stats').addEventListener('click', showTalkersModal);

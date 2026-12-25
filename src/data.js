@@ -122,7 +122,7 @@ window.ITKIT_DATA = {
     ['ip neigh show', 'View ARP / neighbor table'],
     ['ss -tulpn', 'Listening TCP/UDP sockets with PIDs'],
     ['tcpdump -ni any port 443', 'Capture live HTTPS packets'],
-    ['tshark -i eth0 -f "tcp port 53"', 'Wireshark CLI capture filter'],
+    ['tshark -i eth0 -f "tcp port 53"', 'Live CLI packet capture filter'],
     ['journalctl -u ssh -n 50 --no-pager', 'Recent SSH daemon logs'],
     ['systemctl --failed', 'List failed systemd services'],
     ['ufw status verbose', 'Inspect UFW firewall rules'],

@@ -1,14 +1,14 @@
 # ITKit v3.0 — Local AI-Powered IT Toolkit & Packet Analyzer
 
-![Version](https://img.shields.io/badge/version-3.0.0-ff2e55?style=flat-square)
+![Version](https://img.shields.io/badge/version-3.0.0-931a4b?style=flat-square)
 ![Runtime](https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white)
-![AI](https://img.shields.io/badge/Ollama-Local%20LLM-7c3aed?style=flat-square)
-![Dependencies](https://img.shields.io/badge/dependencies-zero-06b6d4?style=flat-square)
-![Privacy](https://img.shields.io/badge/privacy-100%25%20local-34d399?style=flat-square)
-![License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
+![AI](https://img.shields.io/badge/Ollama-Local%20LLM-c2487c?style=flat-square)
+![Dependencies](https://img.shields.io/badge/dependencies-zero-61162a?style=flat-square)
+![Privacy](https://img.shields.io/badge/privacy-100%25%20local-5ec49f?style=flat-square)
+![License](https://img.shields.io/badge/license-MIT-3a1925?style=flat-square)
 
 **ITKit v3.0** is a complete architectural and visual rewrite of the zero-dependency, privacy-first IT & Network Operations toolkit running locally on `http://127.0.0.1:8765`.  
-It introduces a **Liquid Obsidian Glass UI**, a **Wireshark-style 3-pane Packet Analyzer** with real `.pcap` import/export, live system & socket monitoring, native network diagnostics, an interactive IPv4 subnet calculator, and an upgraded local **Ollama AI** suite.
+It features a **dark burgundy-berry Liquid Glass UI**, a clean **3-pane Packet Analyzer** with real `.pcap` import/export, live system & socket monitoring, native network diagnostics, an interactive IPv4 subnet calculator, and an organized local **Ollama AI** suite.
 
 ---
 
@@ -17,7 +17,7 @@ It introduces a **Liquid Obsidian Glass UI**, a **Wireshark-style 3-pane Packet 
 ### Operations Console (Liquid Glass Dashboard)
 ![ITKit v3.0 Dashboard](docs/screenshots/dashboard.png)
 
-### Packet Analyzer (Wireshark-Style 3-Pane Inspector)
+### Packet Analyzer (3-Pane Inspector)
 ![ITKit v3.0 Packet Analyzer](docs/screenshots/packet-analyzer.png)
 
 ### Live System & Socket Monitor
@@ -32,11 +32,11 @@ It introduces a **Liquid Obsidian Glass UI**, a **Wireshark-style 3-pane Packet 
 
 | Feature | Details |
 | :--- | :--- |
-| **Liquid Obsidian Glass UI** | Rebuilt from scratch with layered frosted glass (`backdrop-filter`), animated aurora mesh background, specular highlights, **Crimson / Arctic Cyan** theme switcher, and **`Ctrl+K` Command Palette**. |
-| **Packet Analyzer (Wireshark-style)** | Full 3-pane layout: color-coded Packet List, expandable **Protocol Dissection Tree** (Frame, Ethernet II, IPv4/IPv6, ARP, TCP, UDP, ICMP, DNS, HTTP, TLS, SSH), and **Raw Hex / ASCII Byte Dump**. |
+| **Burgundy-Berry Glass UI** | Layered frosted glass (`backdrop-filter`) in a cohesive `#c2487c / #931a4b / #61162a / #3a1925 / #21151d` dark plum palette, clean sidebar categories with `AI` badges on AI category headers, and **`Ctrl+K` Command Palette**. |
+| **Packet Analyzer** | Clean 3-pane layout: tinted Packet List, expandable **Packet Details** dissection tree (Frame, Ethernet II, IPv4/IPv6, ARP, TCP, UDP, ICMP, DNS, HTTP, TLS, SSH), and **Hex / ASCII Bytes** dump. |
 | **Display Filter Engine** | Filter live with `tcp`, `udp`, `dns`, `http`, `tls`, `ssh`, `arp`, `icmp`, `alert`, `ip.addr == ...`, `ip.src == ...`, `tcp.port == 443`, `len > 100`, `info contains "..."`, `&&`, `||`, `!`, and quick chips. |
-| **Real `.pcap` Import & Export** | Pure-JS binary parser/writer — drag & drop classic `.pcap` files directly into the UI or export captured traffic to `.pcap` that opens directly in **Wireshark / tshark / tcpdump**. |
-| **3 Capture Modes** | **Live Sockets & Flow Monitor** (zero-dep, works without admin/drivers), **tshark Raw NIC Capture** (auto-detected when Wireshark is installed), and **Simulated Lab Traffic (DEMO)** for testing & learning. |
+| **Real `.pcap` Import & Export** | Pure-JS binary parser/writer — drag & drop classic `.pcap` files directly into the UI or export captured traffic to standard `.pcap`. |
+| **3 Capture Modes** | **Live Sockets (Zero-Dep)**, **Raw NIC Capture (`tshark`)** (auto-detected when installed), and **Simulated Lab (Demo)** for testing & learning. |
 | **Follow Stream & Stats** | Reconstruct conversations between endpoints, view Top Talkers / Top Conversations, live PPS/BPS sparkline, and protocol breakdown bar. |
 | **AI Deep Packet Audit** | Send filtered/captured packets directly to your local Ollama model for anomaly detection, filter suggestions, and remediation steps. |
 | **System & Socket Monitor** | Live CPU/RAM gauges, network interfaces (IPv4/MAC), filterable active TCP/UDP sockets with PIDs, ARP neighbor table, and one-click **Audit Sockets with AI**. |

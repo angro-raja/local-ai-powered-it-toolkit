@@ -68,11 +68,11 @@ async function readJson(req) {
 
 const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
   + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-  + '<stop offset="0%" stop-color="#ff2e55"/><stop offset="100%" stop-color="#6366f1"/>'
+  + '<stop offset="0%" stop-color="#c2487c"/><stop offset="100%" stop-color="#61162a"/>'
   + '</linearGradient></defs>'
-  + '<rect x="2" y="2" width="28" height="28" rx="8" fill="#0d0d16" stroke="url(#g)" stroke-width="2.2"/>'
-  + '<path d="M8.5 11 L14.5 16 L8.5 21" fill="none" stroke="#ff4d73" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-  + '<line x1="17.5" y1="21.5" x2="23.5" y2="10.5" stroke="#818cf8" stroke-width="2.4" stroke-linecap="round"/>'
+  + '<rect x="2" y="2" width="28" height="28" rx="8" fill="#21151d" stroke="url(#g)" stroke-width="2.2"/>'
+  + '<path d="M8.5 11 L14.5 16 L8.5 21" fill="none" stroke="#e79abb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '<line x1="17.5" y1="21.5" x2="23.5" y2="10.5" stroke="#c2487c" stroke-width="2.4" stroke-linecap="round"/>'
   + '</svg>';
 
 const server = http.createServer(async (req, res) => {

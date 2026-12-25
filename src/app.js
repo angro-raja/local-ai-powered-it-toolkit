@@ -379,12 +379,12 @@ window.ITKIT_APP = (() => {
 
   function openCmdPalette() {
     const items = [
-      { label: 'Packet Analyzer (Wireshark)', tag: 'LIVE', open: 'packet' },
-      { label: 'Live System & Socket Monitor', tag: 'SYS', open: 'sysmon' },
-      { label: 'Network Diagnostics (Ping / DNS / Ports / Subnet)', tag: 'NET', open: 'netdiag' },
-      ...AI_TOOLS.map(t => ({ label: t.title, tag: t.pill, open: t.id })),
+      { label: 'Packet Analyzer', tag: 'LIVE', open: 'packet' },
+      { label: 'System & Sockets', tag: 'SYS', open: 'sysmon' },
+      { label: 'Net Diag & Subnet Calculator', tag: 'NET', open: 'netdiag' },
+      ...AI_TOOLS.map(t => ({ label: t.title, tag: 'AI', open: t.id })),
       { label: 'Servers & Playbooks', tag: 'OPS', open: 'wd-servers' },
-      { label: 'Zero-Dep Net Audit (PS)', tag: 'PS', open: 'wd-net' },
+      { label: 'Net Audit Script (PS)', tag: 'PS', open: 'wd-net' },
       { label: 'Ports & Services Reference', tag: 'REF', open: 'ports' },
       { label: 'Windows CMD / PS Manual', tag: 'WIN', open: 'win' },
       { label: 'Linux Bash / CLI Manual', tag: 'LIN', open: 'linux' },
@@ -403,7 +403,7 @@ window.ITKIT_APP = (() => {
     const term = ($('q').value || '').trim().toLowerCase();
     openTab('search');
     const hits = [];
-    if ('packet analyzer wireshark pcap tshark'.includes(term)) hits.push({ label: 'Packet Analyzer (Wireshark-style)', open: 'packet' });
+    if ('packet analyzer pcap tshark'.includes(term)) hits.push({ label: 'Packet Analyzer', open: 'packet' });
     if ('system monitor cpu ram sockets arp'.includes(term)) hits.push({ label: 'Live System & Socket Monitor', open: 'sysmon' });
     if ('ping dns port subnet cidr calculator'.includes(term)) hits.push({ label: 'Network Diagnostics', open: 'netdiag' });
     AI_TOOLS.forEach(t => { if (`${t.title} ${t.desc}`.toLowerCase().includes(term)) hits.push({ label: `AI: ${t.title}`, open: t.id }); });
@@ -419,22 +419,8 @@ window.ITKIT_APP = (() => {
     `).join('') || '<div class="out">No matches found.</div>';
   }
 
-  function initTheme() {
-    const saved = localStorage.getItem('itkit_theme') || 'crimson';
-    document.documentElement.setAttribute('data-theme', saved);
-    $('btn-theme').textContent = saved === 'cyan' ? 'Crimson' : 'Cyan';
-    $('btn-theme').addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'cyan' ? 'crimson' : 'cyan';
-      document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('itkit_theme', next);
-      $('btn-theme').textContent = next === 'cyan' ? 'Crimson' : 'Cyan';
-      window.ITKIT_PA?.drawSparkline?.();
-    });
-  }
-
   function init() {
     renderAiPanels();
-    initTheme();
 
     // Server Ops
     let wdServers = JSON.parse(localStorage.getItem('itkit_wd_srv') || '[{"name":"localhost","host":"127.0.0.1","mode":"Local"}]');
