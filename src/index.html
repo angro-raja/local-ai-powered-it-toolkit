@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ITKit v3.0 — IT Operations Powerhouse</title>
+  <title>ITKit v3.2</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -27,10 +27,10 @@
           </div>
           <div>
             <h1>ITKit</h1>
-            <div class="brand-sub">IT Ops Powerhouse</div>
+            <div class="brand-sub">IT Ops Toolkit</div>
           </div>
         </div>
-        <span class="ver-badge">v3.0</span>
+        <span class="ver-badge">v3.2</span>
       </div>
     </div>
 
@@ -39,7 +39,7 @@
       <span class="kbd">Ctrl+K</span>
     </button>
 
-    <details class="nav-group" open>
+    <details class="nav-group cat-overview" open>
       <summary><span class="sum-left">Overview</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn active" data-open="home"><span class="lbl">Dashboard</span></button>
@@ -47,7 +47,7 @@
       </div>
     </details>
 
-    <details class="nav-group" open>
+    <details class="nav-group cat-net" open>
       <summary><span class="sum-left">Network</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn" data-open="packet"><span class="lbl">Packet Analyzer</span></button>
@@ -57,7 +57,7 @@
       </div>
     </details>
 
-    <details class="nav-group" open>
+    <details class="nav-group cat-sec" open>
       <summary><span class="sum-left">Security &amp; Logs</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn" data-open="ai-logs"><span class="lbl">Log &amp; Error Analysis</span></button>
@@ -66,7 +66,7 @@
       </div>
     </details>
 
-    <details class="nav-group" open>
+    <details class="nav-group cat-ops" open>
       <summary><span class="sum-left">Ops &amp; Utilities</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn" data-open="utils"><span class="lbl">IT Utility Box</span></button>
@@ -76,7 +76,7 @@
       </div>
     </details>
 
-    <details class="nav-group" open>
+    <details class="nav-group cat-ref" open>
       <summary><span class="sum-left">Reference</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn" data-open="ports"><span class="lbl">Ports &amp; Services</span></button>
@@ -159,38 +159,44 @@
         </div>
       </div>
 
-      <div class="hub-sec">
+      <div class="hub-sec cat-net">
         <h3 class="hub-title">Network</h3>
         <div class="hub-grid">
-          <button class="hub-card featured" data-open="packet">
+          <button class="hub-card cat-net featured" data-open="packet">
             <div class="hub-card-top"><strong>Packet Analyzer</strong></div>
             <span>Clean 3-pane packet inspection, dissection tree, hex/ASCII dump, display filters, stream view, .pcap import/export, and AI audit.</span>
           </button>
-          <button class="hub-card" data-open="tlshttp">
-            <div class="hub-card-top"><strong>TLS &amp; HTTP Inspector</strong><span class="pill pill-violet">SSL</span></div>
+          <button class="hub-card cat-net" data-open="tlshttp">
+            <div class="hub-card-top"><strong>TLS &amp; HTTP Inspector</strong><span class="pill pill-info">SSL</span></div>
             <span>Cert expiry, SANs, cipher, HTTP latency &amp; security headers score.</span>
           </button>
-          <button class="hub-card" data-open="netdiag">
+          <button class="hub-card cat-net" data-open="netdiag">
             <div class="hub-card-top"><strong>Net Diag &amp; Subnet</strong><span class="pill pill-info">NET</span></div>
             <span>Ping latency, DNS lookup, TCP port check &amp; IPv4 CIDR calculator.</span>
           </button>
-          <button class="hub-card" data-open="ai-net">
+          <button class="hub-card cat-net" data-open="ai-net">
             <div class="hub-card-top"><strong>Socket &amp; ARP Audit</strong></div>
             <span>Connection &amp; neighbor anomaly triage</span>
           </button>
         </div>
       </div>
 
-      <div class="hub-sec">
-        <h3 class="hub-title">Security, Ops &amp; Utilities</h3>
+      <div class="hub-sec cat-sec">
+        <h3 class="hub-title">Security &amp; Logs</h3>
         <div class="hub-grid">
-          <button class="hub-card" data-open="sysmon"><div class="hub-card-top"><strong>System &amp; Health</strong><span class="pill pill-ok">HOST</span></div><span>Disks, top RAM processes, sockets &amp; ARP</span></button>
-          <button class="hub-card" data-open="utils"><div class="hub-card-top"><strong>IT Utility Box</strong><span class="pill pill-info">OFFLINE</span></div><span>Base64, JWT, SHA hash, Pass gen, JSON &amp; Epoch</span></button>
-          <button class="hub-card" data-open="ai-logs"><div class="hub-card-top"><strong>Log &amp; Error Analysis</strong></div><span>Root cause, severity &amp; fix commands</span></button>
-          <button class="hub-card" data-open="ai-cfg"><div class="hub-card-top"><strong>Config &amp; Security Audit</strong></div><span>SSHD, Nginx, UFW &amp; Compose hardening</span></button>
-          <button class="hub-card" data-open="ai-script"><div class="hub-card-top"><strong>Script Generator</strong></div><span>PowerShell &amp; Bash automation</span></button>
-          <button class="hub-card" data-open="ai-fw"><div class="hub-card-top"><strong>Firewall Rules</strong></div><span>UFW, nftables &amp; Windows Firewall</span></button>
-          <button class="hub-card" data-open="ai-explain"><div class="hub-card-top"><strong>CLI Explainer</strong></div><span>Flag breakdown &amp; safe dry-runs</span></button>
+          <button class="hub-card cat-sec" data-open="ai-logs"><div class="hub-card-top"><strong>Log &amp; Error Analysis</strong></div><span>Root cause, severity &amp; fix commands</span></button>
+          <button class="hub-card cat-sec" data-open="ai-cfg"><div class="hub-card-top"><strong>Config &amp; Security Audit</strong></div><span>SSHD, Nginx, UFW &amp; Compose hardening</span></button>
+          <button class="hub-card cat-sec" data-open="ai-fw"><div class="hub-card-top"><strong>Firewall Rules</strong></div><span>UFW, nftables &amp; Windows Firewall</span></button>
+        </div>
+      </div>
+
+      <div class="hub-sec cat-ops">
+        <h3 class="hub-title">Ops &amp; Utilities</h3>
+        <div class="hub-grid">
+          <button class="hub-card cat-overview" data-open="sysmon"><div class="hub-card-top"><strong>System &amp; Health</strong><span class="pill pill-ok">HOST</span></div><span>Disks, top RAM processes, sockets &amp; ARP</span></button>
+          <button class="hub-card cat-ops" data-open="utils"><div class="hub-card-top"><strong>IT Utility Box</strong></div><span>Base64, JWT, SHA hash, Pass gen, JSON &amp; Epoch</span></button>
+          <button class="hub-card cat-ops" data-open="ai-script"><div class="hub-card-top"><strong>Script Generator</strong></div><span>PowerShell &amp; Bash automation</span></button>
+          <button class="hub-card cat-ops" data-open="ai-explain"><div class="hub-card-top"><strong>CLI Explainer</strong></div><span>Flag breakdown &amp; safe dry-runs</span></button>
         </div>
       </div>
     </section>
@@ -200,7 +206,7 @@
       <div class="panel-head">
         <div>
           <h2>Packet Analyzer</h2>
-          <p>Live socket flows, simulated lab traffic, raw NIC capture (tshark), and classic <code>.pcap</code> files.</p>
+          <p>Built-in live socket flow monitor, simulated lab traffic, and classic <code>.pcap</code> import/export — zero extra installs required.</p>
         </div>
         <span class="pill pill-info" id="pa-status-pill">READY</span>
       </div>
@@ -209,8 +215,7 @@
         <div class="pa-toolbar-group">
           <select id="pa-mode" style="width:225px">
             <option value="sim">Simulated Lab (Demo)</option>
-            <option value="sockets">Live Sockets (Zero-Dep)</option>
-            <option value="tshark">Raw NIC Capture (tshark)</option>
+            <option value="sockets">Live Sockets (Built-in)</option>
           </select>
           <select id="pa-iface" class="hidden" style="width:190px"></select>
           <button class="btn btn-sm" id="pa-start">&#9654; Start</button>

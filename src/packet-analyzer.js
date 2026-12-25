@@ -268,7 +268,7 @@ window.ITKIT_PA = (() => {
       $('pa-start').disabled = true;
       $('pa-stop').disabled = false;
     } else {
-      pill.textContent = status.tsharkAvailable ? 'READY · tshark detected' : 'READY · Zero-Dep';
+      pill.textContent = 'READY';
       pill.className = 'pill pill-info';
       $('pa-start').disabled = false;
       $('pa-stop').disabled = true;

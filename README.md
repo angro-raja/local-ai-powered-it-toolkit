@@ -2,10 +2,10 @@
   <img src="docs/logo.svg" width="88" height="88" alt="ITKit Net Radar Logo" />
 </p>
 
-<h1 align="center">ITKit v3.0 — Native Windows IT Operations Powerhouse</h1>
+<h1 align="center">ITKit v3.2</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.1.0-e11d48?style=flat-square" />
+  <img src="https://img.shields.io/badge/version-3.2.0-e11d48?style=flat-square" />
   <img src="https://img.shields.io/badge/desktop-ITKIT.exe%20(.NET%208)-ff2e55?style=flat-square" />
   <img src="https://img.shields.io/badge/UI-WebView2%20Crimson%20Glass-9f1239?style=flat-square" />
   <img src="https://img.shields.io/badge/size-1.5%20MB%20single--file-a78bfa?style=flat-square" />
@@ -13,7 +13,19 @@
   <img src="https://img.shields.io/badge/license-MIT-4c0519?style=flat-square" />
 </p>
 
-**ITKit** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. Every UI asset and backend service is compiled into a single **1.5 MB executable** with the **Net Radar** icon — no Node.js required.
+**ITKit v3.2** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. Every UI asset and backend service is compiled into a single **1.5 MB executable** with the **Net Radar** icon — no Node.js or external capture drivers required.
+
+---
+
+## Color-Coded Categories
+
+| Category | Accent | Tools |
+| :--- | :--- | :--- |
+| **Overview** | Crimson (`#ff476c`) | Dashboard, System & Health |
+| **Network** | Sky (`#38bdf8`) | Packet Analyzer, Net Diag & Subnet, TLS & HTTP Inspector, Socket & ARP Audit |
+| **Security & Logs** | Amber (`#fbbf24`) | Log & Error Analysis, Config & Security Audit, Firewall Rules |
+| **Ops & Utilities** | Violet (`#a78bfa`) | IT Utility Box, Script Generator, CLI Explainer, Servers & Playbooks |
+| **Reference** | Emerald (`#34d399`) | Ports & Services, Windows CMD (60+), Linux BASH (67+) |
 
 ---
 
@@ -63,7 +75,7 @@ Or download [`release/ITKIT.exe`](release/ITKIT.exe) directly and double-click i
 | :--- | :--- | :--- |
 | **Overview** | **Dashboard** | SVG radial gauges for CPU & RAM, 60s dual telemetry sparkline, active socket breakdown bar, and live storage volume meters. |
 | | **System & Health** | Storage drives, top RAM processes, network interfaces, filterable active TCP/UDP sockets with PIDs, and ARP neighbor cache. |
-| **Network** | **Packet Analyzer** | Clean 3-pane packet inspector (Packet List, Dissection Tree, Hex/ASCII Dump), display filter engine, live throughput sparkline, Follow Stream, Top Talkers stats, real `.pcap` import/export, Live Sockets mode, Simulated Lab mode, and optional Ollama packet audit. |
+| | **Packet Analyzer** | Built-in 3-pane packet inspector (Packet List, Dissection Tree, Hex/ASCII Dump), display filter engine, live throughput sparkline, Follow Stream, Top Talkers stats, real `.pcap` import/export, Live Sockets mode, Simulated Lab mode, and optional Ollama packet audit — zero extra installs required. |
 | | **Net Diag & Subnet** | Native Ping (4x), DNS lookup, TCP port connectivity checker, and instant IPv4 CIDR / Subnet calculator. |
 | | **TLS & HTTP Inspector** | SSL/TLS certificate inspection (expiry days, trust status, issuer, protocol, cipher, SHA-256 fingerprint) and HTTP security header scoring (`HSTS`, `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`). |
 | | **Socket & ARP Audit** | Analyze suspicious sockets, ports, PIDs, and ARP cache anomalies using local Ollama. |
