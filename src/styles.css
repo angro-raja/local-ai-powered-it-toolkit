@@ -148,19 +148,15 @@ aside.rail {
 }
 .brand-logo { display: flex; align-items: center; gap: 10px; }
 .brand-mark {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, rgba(194, 72, 124, 0.28), rgba(58, 25, 37, 0.72));
-  border: 1px solid var(--accent-line);
-  box-shadow: 0 6px 18px rgba(147, 26, 75, 0.35), inset 0 1px 0 rgba(255, 225, 238, 0.22);
-  font-family: var(--font-mono);
-  font-weight: 800;
-  font-size: 13px;
-  color: var(--accent-soft);
+  background: transparent;
+  filter: drop-shadow(0 4px 12px rgba(225, 29, 72, 0.35));
 }
+.brand-mark svg { width: 36px; height: 36px; display: block; }
 .brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
 .brand-sub { margin-top: 2px; font-size: 11px; color: var(--muted); }
 .ver-badge {
@@ -280,6 +276,7 @@ details.nav-group[open] > summary .chev { transform: rotate(90deg); }
   text-overflow: ellipsis;
 }
 .nav-btn:hover { color: var(--text); background: var(--hover); }
+.nav-btn:focus-visible { outline: none; border-color: var(--accent-line); box-shadow: 0 0 0 2px var(--accent-glass); }
 .nav-btn.active {
   color: #fff;
   background: var(--accent-glass);

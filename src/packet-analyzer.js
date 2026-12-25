@@ -262,17 +262,14 @@ window.ITKIT_PA = (() => {
   function updateStatusUI(st) {
     status = { ...status, ...st };
     const pill = $('pa-status-pill');
-    const dot = $('nav-pa-dot');
     if (status.running) {
       pill.textContent = `LIVE · ${status.backend}`;
       pill.className = 'pill pill-ok';
-      dot?.classList.add('live');
       $('pa-start').disabled = true;
       $('pa-stop').disabled = false;
     } else {
       pill.textContent = status.tsharkAvailable ? 'READY · tshark detected' : 'READY · Zero-Dep';
       pill.className = 'pill pill-info';
-      dot?.classList.remove('live');
       $('pa-start').disabled = false;
       $('pa-stop').disabled = true;
     }

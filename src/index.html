@@ -16,7 +16,15 @@
     <div class="brand" data-open="home">
       <div class="brand-row">
         <div class="brand-logo">
-          <div class="brand-mark">&gt;/</div>
+          <div class="brand-mark">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+              <circle cx="32" cy="32" r="26" fill="#180a10" stroke="#e11d48" stroke-width="3.2"/>
+              <circle cx="32" cy="32" r="16" fill="none" stroke="#ff5c7c" stroke-width="2" stroke-dasharray="4 3"/>
+              <circle cx="32" cy="32" r="5" fill="#ff2e55"/>
+              <line x1="32" y1="32" x2="49" y2="17" stroke="#f6eff2" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="43" cy="23" r="2.6" fill="#34d399"/>
+            </svg>
+          </div>
           <div>
             <h1>ITKit</h1>
             <div class="brand-sub">IT Ops Powerhouse</div>
@@ -32,45 +40,45 @@
     </button>
 
     <details class="nav-group" open>
-      <summary><span class="sum-left">Monitor</span><span class="chev">&rsaquo;</span></summary>
+      <summary><span class="sum-left">Overview</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn active" data-open="home"><span class="lbl">Dashboard</span></button>
-        <button class="nav-btn" data-open="packet"><span class="lbl"><i class="nav-dot" id="nav-pa-dot"></i>Packet Analyzer</span></button>
         <button class="nav-btn" data-open="sysmon"><span class="lbl">System &amp; Health</span></button>
       </div>
     </details>
 
     <details class="nav-group" open>
-      <summary><span class="sum-left">Network &amp; Tools</span><span class="chev">&rsaquo;</span></summary>
+      <summary><span class="sum-left">Network</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
+        <button class="nav-btn" data-open="packet"><span class="lbl">Packet Analyzer</span><span class="ai-badge">AI</span></button>
         <button class="nav-btn" data-open="netdiag"><span class="lbl">Net Diag &amp; Subnet</span></button>
         <button class="nav-btn" data-open="tlshttp"><span class="lbl">TLS &amp; HTTP Inspector</span></button>
+        <button class="nav-btn" data-open="ai-net"><span class="lbl">Socket &amp; ARP Audit</span><span class="ai-badge">AI</span></button>
+      </div>
+    </details>
+
+    <details class="nav-group" open>
+      <summary><span class="sum-left">Security &amp; Logs</span><span class="chev">&rsaquo;</span></summary>
+      <div class="nav-body">
+        <button class="nav-btn" data-open="ai-logs"><span class="lbl">Log &amp; Error Analysis</span><span class="ai-badge">AI</span></button>
+        <button class="nav-btn" data-open="ai-cfg"><span class="lbl">Config &amp; Security Audit</span><span class="ai-badge">AI</span></button>
+        <button class="nav-btn" data-open="ai-fw"><span class="lbl">Firewall Rules</span><span class="ai-badge">AI</span></button>
+      </div>
+    </details>
+
+    <details class="nav-group" open>
+      <summary><span class="sum-left">Ops &amp; Utilities</span><span class="chev">&rsaquo;</span></summary>
+      <div class="nav-body">
         <button class="nav-btn" data-open="utils"><span class="lbl">IT Utility Box</span></button>
-      </div>
-    </details>
-
-    <details class="nav-group" open>
-      <summary><span class="sum-left">Diagnostics <span class="ai-badge">AI</span></span><span class="chev">&rsaquo;</span></summary>
-      <div class="nav-body">
-        <button class="nav-btn" data-open="ai-logs"><span class="lbl">Log &amp; Error Analysis</span></button>
-        <button class="nav-btn" data-open="ai-net"><span class="lbl">Socket &amp; ARP Audit</span></button>
-        <button class="nav-btn" data-open="ai-cfg"><span class="lbl">Config &amp; Security Audit</span></button>
-      </div>
-    </details>
-
-    <details class="nav-group" open>
-      <summary><span class="sum-left">Automation <span class="ai-badge">AI</span></span><span class="chev">&rsaquo;</span></summary>
-      <div class="nav-body">
-        <button class="nav-btn" data-open="ai-script"><span class="lbl">Script Generator</span></button>
-        <button class="nav-btn" data-open="ai-fw"><span class="lbl">Firewall Rules</span></button>
-        <button class="nav-btn" data-open="ai-explain"><span class="lbl">CLI Explainer</span></button>
+        <button class="nav-btn" data-open="ai-script"><span class="lbl">Script Generator</span><span class="ai-badge">AI</span></button>
+        <button class="nav-btn" data-open="ai-explain"><span class="lbl">CLI Explainer</span><span class="ai-badge">AI</span></button>
+        <button class="nav-btn" data-open="wd-servers"><span class="lbl">Servers &amp; Playbooks</span></button>
       </div>
     </details>
 
     <details class="nav-group">
       <summary><span class="sum-left">Reference</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
-        <button class="nav-btn" data-open="wd-servers"><span class="lbl">Servers &amp; Playbooks</span></button>
         <button class="nav-btn" data-open="ports"><span class="lbl">Ports &amp; Services</span></button>
         <button class="nav-btn" data-open="win"><span class="lbl">Windows CMD / PS</span></button>
         <button class="nav-btn" data-open="linux"><span class="lbl">Linux Bash / CLI</span></button>
@@ -152,40 +160,37 @@
       </div>
 
       <div class="hub-sec">
-        <h3 class="hub-title">Powerhouse Tools</h3>
+        <h3 class="hub-title">Network</h3>
         <div class="hub-grid">
           <button class="hub-card featured" data-open="packet">
-            <div class="hub-card-top"><strong>Packet Analyzer</strong><span class="pill">LIVE</span></div>
+            <div class="hub-card-top"><strong>Packet Analyzer</strong><span class="ai-badge">AI</span></div>
             <span>Clean 3-pane packet inspection, dissection tree, hex/ASCII dump, display filters, stream view, .pcap import/export, and AI audit.</span>
           </button>
           <button class="hub-card" data-open="tlshttp">
             <div class="hub-card-top"><strong>TLS &amp; HTTP Inspector</strong><span class="pill pill-violet">SSL</span></div>
             <span>Cert expiry, SANs, cipher, HTTP latency &amp; security headers score.</span>
           </button>
-          <button class="hub-card" data-open="utils">
-            <div class="hub-card-top"><strong>IT Utility Box</strong><span class="pill pill-info">OFFLINE</span></div>
-            <span>Base64, JWT decoder, SHA-256/512 hash, Password gen, JSON &amp; Epoch.</span>
-          </button>
-          <button class="hub-card" data-open="sysmon">
-            <div class="hub-card-top"><strong>System &amp; Health</strong><span class="pill pill-ok">HOST</span></div>
-            <span>Disks, top RAM processes, interfaces, TCP/UDP sockets &amp; ARP cache.</span>
-          </button>
           <button class="hub-card" data-open="netdiag">
             <div class="hub-card-top"><strong>Net Diag &amp; Subnet</strong><span class="pill pill-info">NET</span></div>
             <span>Ping latency, DNS lookup, TCP port check &amp; IPv4 CIDR calculator.</span>
+          </button>
+          <button class="hub-card" data-open="ai-net">
+            <div class="hub-card-top"><strong>Socket &amp; ARP Audit</strong><span class="ai-badge">AI</span></div>
+            <span>Connection &amp; neighbor anomaly triage</span>
           </button>
         </div>
       </div>
 
       <div class="hub-sec">
-        <h3 class="hub-title">AI Workspace <span class="ai-badge">AI</span></h3>
+        <h3 class="hub-title">Security, Ops &amp; Utilities</h3>
         <div class="hub-grid">
-          <button class="hub-card" data-open="ai-logs"><strong>Log &amp; Error Analysis</strong><span>Root cause, severity &amp; fix commands</span></button>
-          <button class="hub-card" data-open="ai-net"><strong>Socket &amp; ARP Audit</strong><span>Connection &amp; neighbor anomaly triage</span></button>
-          <button class="hub-card" data-open="ai-cfg"><strong>Config &amp; Security Audit</strong><span>SSHD, Nginx, UFW &amp; Compose hardening</span></button>
-          <button class="hub-card" data-open="ai-script"><strong>Script Generator</strong><span>PowerShell &amp; Bash automation</span></button>
-          <button class="hub-card" data-open="ai-fw"><strong>Firewall Rules</strong><span>UFW, nftables &amp; Windows Firewall</span></button>
-          <button class="hub-card" data-open="ai-explain"><strong>CLI Explainer</strong><span>Flag breakdown &amp; safe dry-runs</span></button>
+          <button class="hub-card" data-open="sysmon"><div class="hub-card-top"><strong>System &amp; Health</strong><span class="pill pill-ok">HOST</span></div><span>Disks, top RAM processes, sockets &amp; ARP</span></button>
+          <button class="hub-card" data-open="utils"><div class="hub-card-top"><strong>IT Utility Box</strong><span class="pill pill-info">OFFLINE</span></div><span>Base64, JWT, SHA hash, Pass gen, JSON &amp; Epoch</span></button>
+          <button class="hub-card" data-open="ai-logs"><div class="hub-card-top"><strong>Log &amp; Error Analysis</strong><span class="ai-badge">AI</span></div><span>Root cause, severity &amp; fix commands</span></button>
+          <button class="hub-card" data-open="ai-cfg"><div class="hub-card-top"><strong>Config &amp; Security Audit</strong><span class="ai-badge">AI</span></div><span>SSHD, Nginx, UFW &amp; Compose hardening</span></button>
+          <button class="hub-card" data-open="ai-script"><div class="hub-card-top"><strong>Script Generator</strong><span class="ai-badge">AI</span></div><span>PowerShell &amp; Bash automation</span></button>
+          <button class="hub-card" data-open="ai-fw"><div class="hub-card-top"><strong>Firewall Rules</strong><span class="ai-badge">AI</span></div><span>UFW, nftables &amp; Windows Firewall</span></button>
+          <button class="hub-card" data-open="ai-explain"><div class="hub-card-top"><strong>CLI Explainer</strong><span class="ai-badge">AI</span></div><span>Flag breakdown &amp; safe dry-runs</span></button>
         </div>
       </div>
     </section>

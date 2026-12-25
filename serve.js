@@ -66,13 +66,12 @@ async function readJson(req) {
   return JSON.parse(buf.toString('utf8'));
 }
 
-const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
-  + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-  + '<stop offset="0%" stop-color="#c2487c"/><stop offset="100%" stop-color="#61162a"/>'
-  + '</linearGradient></defs>'
-  + '<rect x="2" y="2" width="28" height="28" rx="8" fill="#21151d" stroke="url(#g)" stroke-width="2.2"/>'
-  + '<path d="M8.5 11 L14.5 16 L8.5 21" fill="none" stroke="#e79abb" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-  + '<line x1="17.5" y1="21.5" x2="23.5" y2="10.5" stroke="#c2487c" stroke-width="2.4" stroke-linecap="round"/>'
+const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+  + '<circle cx="32" cy="32" r="26" fill="#180a10" stroke="#e11d48" stroke-width="3.2"/>'
+  + '<circle cx="32" cy="32" r="16" fill="none" stroke="#ff5c7c" stroke-width="2" stroke-dasharray="4 3"/>'
+  + '<circle cx="32" cy="32" r="5" fill="#ff2e55"/>'
+  + '<line x1="32" y1="32" x2="49" y2="17" stroke="#f6eff2" stroke-width="2.8" stroke-linecap="round"/>'
+  + '<circle cx="43" cy="23" r="2.6" fill="#34d399"/>'
   + '</svg>';
 
 const server = http.createServer(async (req, res) => {
