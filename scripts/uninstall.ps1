@@ -1,14 +1,23 @@
-﻿$ErrorActionPreference = "Stop"
-$repo = "C:\Users\user\Desktop\Dokumendid\GitHub Projektid\local-ai-powered-it-toolkit"
-$bin  = Join-Path $repo "bin"
+﻿# ITKit v3.0 — Clean Uninstaller (PowerShell)
+# Usage: irm https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/uninstall.ps1 | iex
 
-Get-CimInstance Win32_Process |
-  Where-Object { $_.CommandLine -like "*local-ai-powered-it-toolkit*serve.js*" } |
-  Invoke-CimMethod -MethodName Terminate -ErrorAction SilentlyContinue | Out-Null
+Get-CimInstance Win32_Process -Filter "Name='node.exe'" -ErrorAction SilentlyContinue |
+  Where-Object { $_.CommandLine -like "*itkit*" -or $_.CommandLine -like "*serve.js*" } |
+  ForEach-Object { try { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue } catch {} }
 
-$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
-if ($userPath) {
-  $filtered = $userPath.Split(";") | Where-Object { $_ -and $_.Trim() -ne "" -and $_.TrimEnd("\") -ne $bin.TrimEnd("\") }
-  [Environment]::SetEnvironmentVariable("Path", ($filtered -join ";"), "User")
+if (Get-Command npm -ErrorAction SilentlyContinue) {
+  & npm uninstall -g local-ai-powered-it-toolkit 2>$null | Out-Null
+  $npmPrefix = (& npm config get prefix 2>$null).Trim()
+  if ($npmPrefix) {
+    Remove-Item -Force (Join-Path $npmPrefix "itkit.cmd") -ErrorAction SilentlyContinue
+  }
 }
-Write-Host "[OK] ITKit stopped and removed from User PATH." -ForegroundColor Green
+
+Remove-Item -Recurse -Force `
+  "$env:LOCALAPPDATA\itkit", `
+  "$env:LOCALAPPDATA\itkit-v3", `
+  "$env:LOCALAPPDATA\itkit-app", `
+  "$env:LOCALAPPDATA\itkit-bin" `
+  -ErrorAction SilentlyContinue
+
+Write-Host "[OK] ITKit uninstalled cleanly." -ForegroundColor Green

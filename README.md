@@ -79,10 +79,24 @@ local-ai-powered-it-toolkit/
 
 ---
 
-## Installation (PowerShell)
+## Installation (Windows — 1-Line PowerShell)
+
+No Git required, works on **all** Node/npm versions (including npm 12+, avoids `EALLOWGIT` / `EALLOWREMOTE`):
 
 ```powershell
-taskkill /F /IM node.exe 2>$null; npm uninstall -g local-ai-powered-it-toolkit 2>$null; npm cache clean --force; npm install -g github:angro-raja/local-ai-powered-it-toolkit; if ($LASTEXITCODE -eq 0) { Write-Host "Installed ITKit v3.0! Open cmd/PowerShell and run: itkit" -ForegroundColor Green }
+irm https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/install.ps1 | iex
+```
+
+Then simply run in any **cmd** or **PowerShell** window:
+
+```text
+itkit
+```
+
+### Alternative: Global npm install (npm 12+ requires `--allow-git=all`)
+
+```powershell
+npm install -g --allow-git=all github:angro-raja/local-ai-powered-it-toolkit
 ```
 
 ### Run from Source
@@ -122,10 +136,7 @@ ITKit v3.0 automatically discovers **all** models installed in your local Ollama
 ## Clean Uninstall
 
 ```powershell
-taskkill /F /IM node.exe 2>$null
-npm uninstall -g local-ai-powered-it-toolkit
-npm cache clean --force
-Remove-Item -Recurse -Force "$env:LOCALAPPDATA\itkit","$env:LOCALAPPDATA\itkit-app","$env:LOCALAPPDATA\itkit-bin","$env:APPDATA\npm-cache" -ErrorAction SilentlyContinue
+irm https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/uninstall.ps1 | iex
 ```
 
 ---
