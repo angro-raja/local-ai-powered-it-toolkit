@@ -1,21 +1,23 @@
 {
-    "name":  "local-ai-powered-it-toolkit",
-    "version":  "2.4.0",
-    "description":  "Zero-dependency local IT \u0026 Server Ops web toolkit powered by Ollama (qwen3.5:9b) with real-time NDJSON streaming diagnostics, Network Protocol Analyser, and safe 15-minute model standby.",
-    "main":  "serve.js",
-    "files":  [
-                  "bin/",
-                  "scripts/",
-                  "src/",
-                  "serve.js",
-                  "README.md",
-                  "LICENSE"
-              ],
-    "scripts":  {
-                    "start":  "node serve.js"
-                },
-    "license":  "MIT",
-    "bin":  {
-                "itkit":  "./serve.js"
-            }
+  "name": "local-ai-powered-it-toolkit",
+  "version": "3.0.0",
+  "description": "Zero-dependency local AI-powered IT & Network Ops toolkit with a Liquid Glass UI, Wireshark-style Packet Analyzer (live sockets, PCAP import/export, tshark, Simulated Lab), live telemetry, diagnostics, and Ollama AI.",
+  "main": "serve.js",
+  "files": [
+    "bin/",
+    "lib/",
+    "scripts/",
+    "src/",
+    "serve.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node serve.js",
+    "check": "node -c serve.js && node -c lib/pcap.js && node -c lib/system.js && node -c lib/capture.js && node -c lib/ollama.js && node -c src/data.js && node -c src/packet-analyzer.js && node -c src/app.js"
+  },
+  "license": "MIT",
+  "bin": {
+    "itkit": "./serve.js"
+  }
 }

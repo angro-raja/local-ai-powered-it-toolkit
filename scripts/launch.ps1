@@ -78,5 +78,5 @@ if (-not $isUp) {
   exit 1
 }
 
-Write-Host "ITKit v2.0 running at $url" -ForegroundColor Green
+Write-Host "ITKit v3.0 running at $url" -ForegroundColor Green
 Start-Process $url

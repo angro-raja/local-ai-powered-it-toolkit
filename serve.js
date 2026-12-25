@@ -1,243 +1,213 @@
 #!/usr/bin/env node
-// ITKIT_CAPTURE_DISABLED_V23
-function handleCaptureRoute(req, res) {
-  const pathname = (req.url || "/").split("?")[0];
-  if (!pathname.startsWith("/api/capture/")) return false;
-  res.writeHead(410, { "Content-Type": "application/json" });
-  res.end(JSON.stringify({ disabled: true, version: "2.3.0", reason: "Disabled failed features" }));
-  return true;
-}
+'use strict';
 
-
-
-
-
-
-// ITKIT_LIVE_CAPTURE_START
-const { spawn, execFileSync } = require("child_process");
-const fs = require("fs");
-let activeCapture = null;
-let simTimer = null;
-const captureClients = new Set();
-
-function resolveCaptureBinary() {
-  const candidates = process.platform === "win32"
-    ? ["tshark", "C:\\Program Files\\Packet Engine\\tshark.exe", "pktmon", "C:\\Windows\\System32\\pktmon.exe"]
-    : ["tshark", "/usr/bin/tshark", "tcpdump", "/usr/sbin/tcpdump"];
-  for (const bin of candidates) {
-    if (bin.includes("\\") || bin.includes("/")) {
-      if (fs.existsSync(bin)) return bin;
-      continue;
-    }
-    try {
-      const out = execFileSync(process.platform === "win32" ? "where" : "which", [bin], {
-        encoding: "utf8", stdio: ["ignore", "pipe", "ignore"]
-      }).trim();
-      if (out) return out.split(/\r?\n/)[0].trim();
-    } catch {}
-  }
-  return null;
-}
-
-function listCaptureInterfaces(bin) {
-  if (!bin || !bin.toLowerCase().includes("tshark")) return ["auto (default)"];
-  try {
-    const out = execFileSync(bin, ["-D"], { encoding: "utf8", timeout: 4000 });
-    const list = out.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    return list.length ? list : ["auto (default)"];
-  } catch {
-    return ["auto (default)"];
-  }
-}
-
-function broadcastCapture(payload) {
-  const line = "data: " + JSON.stringify(payload) + "\n\n";
-  for (const res of captureClients) {
-    try { res.write(line); } catch {}
-  }
-}
-
-function stopActiveCapture() {
-  if (simTimer) { clearInterval(simTimer); simTimer = null; }
-  if (activeCapture && activeCapture.proc) {
-    try { activeCapture.proc.kill(); } catch {}
-    if (activeCapture.backend && activeCapture.backend.toLowerCase().includes("pktmon")) {
-      try { spawn("pktmon", ["stop"], { windowsHide: true }); } catch {}
-    }
-  }
-  activeCapture = null;
-  broadcastCapture({ type: "status", running: false, mode: "stopped" });
-}
-
-
-
-// ITKIT_LIVE_CAPTURE_END
 const http = require('http');
+const fs = require('fs');
 const path = require('path');
+const { exec } = require('child_process');
 
-const htmlFile = path.join(__dirname, 'src', 'index.html');
-const ollamaHost = process.env.OLLAMA_HOST || '127.0.0.1';
-const ollamaPort = Number(process.env.OLLAMA_PORT || 11434);
-const listenHost = process.env.ITKIT_HOST || '127.0.0.1';
-const listenPort = Number(process.env.ITKIT_PORT || 8765);
-const STANDBY_MS = 15 * 60 * 1000;
+const { PacketCaptureManager } = require('./lib/capture');
+const { OllamaProxy } = require('./lib/ollama');
+const sys = require('./lib/system');
 
-let activeStreams = 0;
-let lastModel = 'qwen3.5:9b';
-let lastActivity = Date.now();
-let unloadedForStandby = false;
+const VERSION = '3.0.0';
+const SRC_DIR = path.join(__dirname, 'src');
+const LISTEN_HOST = process.env.ITKIT_HOST || '127.0.0.1';
+const LISTEN_PORT = Number(process.env.ITKIT_PORT || 8765);
+const NO_OPEN = process.env.ITKIT_NO_OPEN === '1' || process.argv.includes('--no-open');
 
-const mime = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'application/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8'
-};
-
-function unloadModel(modelName) {
-  if (!modelName) return;
-  const payload = JSON.stringify({ model: modelName, keep_alive: 0, prompt: '' });
-  const req = http.request({
-    hostname: ollamaHost,
-    port: ollamaPort,
-    path: '/api/generate',
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) }
-  }, res => { res.resume(); });
-  req.on('error', () => {});
-  req.end(payload);
-}
-
-setInterval(() => {
-  if (activeStreams > 0 || unloadedForStandby) return;
-  if (Date.now() - lastActivity >= STANDBY_MS) {
-    unloadedForStandby = true;
-    unloadModel(lastModel);
-  }
-}, 15000).unref();
-
-function proxyOllama(req, res) {
-  const cleanUrl = (req.url || '/').split('?')[0];
-  const isGenerate = req.method === 'POST' && cleanUrl === '/api/generate';
-
-  if (req.method === 'GET' && cleanUrl === '/api/itkit/standby') {
-    const remainingMs = Math.max(0, STANDBY_MS - (Date.now() - lastActivity));
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({
-      version: '2.1.0',
-      standbyMinutes: 15,
-      activeStreams,
-      lastModel,
-      unloadedForStandby,
-      remainingSeconds: Math.ceil(remainingMs / 1000)
-    }));
-    return;
-  }
-
-  if (req.method === 'POST' && cleanUrl === '/api/itkit/standby/unload') {
-    unloadedForStandby = true;
-    unloadModel(lastModel);
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(JSON.stringify({ ok: true, unloaded: lastModel }));
-    return;
-  }
-
-  if (isGenerate) {
-    const chunks = [];
-    req.on('data', d => chunks.push(d));
-    req.on('end', () => {
-      let raw = Buffer.concat(chunks);
-      try {
-        const parsed = JSON.parse(raw.toString('utf8'));
-        if (parsed && typeof parsed === 'object') {
-          if (parsed.model) lastModel = parsed.model;
-          if (parsed.keep_alive === undefined) parsed.keep_alive = '15m';
-          raw = Buffer.from(JSON.stringify(parsed), 'utf8');
-        }
-      } catch {}
-
-      activeStreams++;
-      unloadedForStandby = false;
-      lastActivity = Date.now();
-
-      const proxyReq = http.request({
-        hostname: ollamaHost,
-        port: ollamaPort,
-        path: req.url,
-        method: req.method,
-        headers: { 'Content-Type': 'application/json', 'Content-Length': raw.length }
-      }, proxyRes => {
-        res.writeHead(proxyRes.statusCode || 502, {
-          'Content-Type': proxyRes.headers['content-type'] || 'application/json; charset=utf-8',
-          'Cache-Control': 'no-cache',
-          'Connection': 'keep-alive'
-        });
-        proxyRes.pipe(res);
-        proxyRes.on('end', () => {
-          activeStreams = Math.max(0, activeStreams - 1);
-          lastActivity = Date.now();
-        });
-      });
-
-      proxyReq.setTimeout(180000, () => proxyReq.destroy(new Error('Ollama proxy timeout (180s)')));
-      proxyReq.on('error', err => {
-        activeStreams = Math.max(0, activeStreams - 1);
-        if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ error: err.message }));
-      });
-      proxyReq.end(raw);
-    });
-    return;
-  }
-
-  const proxyReq = http.request({
-    hostname: ollamaHost,
-    port: ollamaPort,
-    path: req.url,
-    method: req.method,
-    headers: { 'Content-Type': 'application/json' }
-  }, proxyRes => {
-    res.writeHead(proxyRes.statusCode || 502, {
-      'Content-Type': proxyRes.headers['content-type'] || 'application/json; charset=utf-8',
-      'Cache-Control': 'no-cache',
-      'Connection': 'keep-alive'
-    });
-    proxyRes.pipe(res);
-  });
-
-  proxyReq.setTimeout(180000, () => proxyReq.destroy(new Error('Ollama proxy timeout (180s)')));
-  proxyReq.on('error', err => {
-    if (!res.headersSent) res.writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({ error: err.message }));
-  });
-  req.pipe(proxyReq);
-}
-
-http.createServer((req, res) => {
-const cleanUrl = (req.url || '/').split('?')[0];
-  if (cleanUrl === '/favicon.svg') {
-    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="6" fill="#26060e" stroke="#ff2e55" stroke-width="2.5"/><path d="M8 10.5 L14.5 16 L8 21.5" fill="none" stroke="#ff2e55" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="17.5" y1="22.5" x2="24" y2="9.5" stroke="#ff2e55" stroke-width="2.6" stroke-linecap="round"/></svg>';
-    res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'no-cache' });
-    res.end(svg);
-    return;
-  }
-  if (cleanUrl.startsWith('/api/')) return proxyOllama(req, res);
-
-  const filePath = (cleanUrl === '/' || cleanUrl === '/index.html')
-    ? htmlFile
-    : path.join(__dirname, cleanUrl.replace(/^\/+/, ''));
-
-  if (!filePath.startsWith(__dirname)) { res.writeHead(403); res.end('Forbidden'); return; }
-  fs.readFile(filePath, (err, data) => {
-    if (err) { res.writeHead(404); res.end('Not found'); return; }
-    res.writeHead(200, { 'Content-Type': mime[path.extname(filePath)] || 'application/octet-stream' });
-    res.end(data);
-  });
-}).listen(listenPort, listenHost, () => {
-  console.log(`ITKit v2.4 listening on http://${listenHost}:${listenPort}`);
+const capture = new PacketCaptureManager();
+const ollama = new OllamaProxy({
+  host: process.env.OLLAMA_HOST || '127.0.0.1',
+  port: Number(process.env.OLLAMA_PORT || 11434),
+  standbyMinutes: 15,
+  version: VERSION
 });
 
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml; charset=utf-8',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon'
+};
 
+function sendJson(res, status, obj) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store'
+  });
+  res.end(JSON.stringify(obj));
+}
 
+function readBody(req, limitBytes = 25 * 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let total = 0;
+    req.on('data', chunk => {
+      total += chunk.length;
+      if (total > limitBytes) {
+        reject(new Error('Payload too large'));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('error', reject);
+  });
+}
 
-require('child_process').exec('cmd /c start "" "http://127.0.0.1:8765"');
+async function readJson(req) {
+  const buf = await readBody(req, 2 * 1024 * 1024);
+  if (!buf.length) return {};
+  return JSON.parse(buf.toString('utf8'));
+}
+
+const FAVICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">'
+  + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+  + '<stop offset="0%" stop-color="#ff2e55"/><stop offset="100%" stop-color="#6366f1"/>'
+  + '</linearGradient></defs>'
+  + '<rect x="2" y="2" width="28" height="28" rx="8" fill="#0d0d16" stroke="url(#g)" stroke-width="2.2"/>'
+  + '<path d="M8.5 11 L14.5 16 L8.5 21" fill="none" stroke="#ff4d73" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+  + '<line x1="17.5" y1="21.5" x2="23.5" y2="10.5" stroke="#818cf8" stroke-width="2.4" stroke-linecap="round"/>'
+  + '</svg>';
+
+const server = http.createServer(async (req, res) => {
+  const urlObj = new URL(req.url || '/', `http://${LISTEN_HOST}:${LISTEN_PORT}`);
+  const pathname = urlObj.pathname;
+
+  try {
+    if (pathname === '/favicon.svg') {
+      res.writeHead(200, { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'public, max-age=86400' });
+      res.end(FAVICON_SVG);
+      return;
+    }
+
+    // --- ITKit meta & standby ---
+    if (req.method === 'GET' && pathname === '/api/itkit/info') {
+      return sendJson(res, 200, { name: 'ITKit', version: VERSION, platform: process.platform, node: process.version });
+    }
+    if (req.method === 'GET' && pathname === '/api/itkit/standby') {
+      return sendJson(res, 200, ollama.getStandbyStatus());
+    }
+    if (req.method === 'POST' && pathname === '/api/itkit/standby/unload') {
+      return sendJson(res, 200, ollama.forceUnload());
+    }
+
+    // --- System & Network Diagnostics (zero-dep, read-only) ---
+    if (req.method === 'GET' && pathname === '/api/sys/overview') {
+      return sendJson(res, 200, await sys.getOverview());
+    }
+    if (req.method === 'GET' && pathname === '/api/sys/sockets') {
+      return sendJson(res, 200, { sockets: await sys.getSockets() });
+    }
+    if (req.method === 'GET' && pathname === '/api/sys/arp') {
+      return sendJson(res, 200, { entries: await sys.getArpTable() });
+    }
+    if (req.method === 'POST' && pathname === '/api/sys/ping') {
+      const body = await readJson(req);
+      return sendJson(res, 200, await sys.pingHost(body.host, body.count));
+    }
+    if (req.method === 'POST' && pathname === '/api/sys/dns') {
+      const body = await readJson(req);
+      return sendJson(res, 200, await sys.dnsLookup(body.host, body.type));
+    }
+    if (req.method === 'POST' && pathname === '/api/sys/portcheck') {
+      const body = await readJson(req);
+      return sendJson(res, 200, await sys.scanPorts(body.host, body.ports));
+    }
+
+    // --- Wireshark-style Packet Analyzer API ---
+    if (req.method === 'GET' && pathname === '/api/capture/status') {
+      return sendJson(res, 200, capture.getStatus());
+    }
+    if (req.method === 'GET' && pathname === '/api/capture/packets') {
+      return sendJson(res, 200, { packets: capture.packets, status: capture.getStatus() });
+    }
+    if (req.method === 'GET' && pathname === '/api/capture/stream') {
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive'
+      });
+      res.flushHeaders?.();
+      capture.addClient(res);
+      return;
+    }
+    if (req.method === 'POST' && pathname === '/api/capture/start') {
+      const body = await readJson(req);
+      const st = capture.start({ mode: body.mode || 'sockets', iface: body.iface || '1', filter: body.filter || '' });
+      return sendJson(res, 200, st);
+    }
+    if (req.method === 'POST' && pathname === '/api/capture/stop') {
+      capture.stop();
+      return sendJson(res, 200, capture.getStatus());
+    }
+    if (req.method === 'POST' && pathname === '/api/capture/clear') {
+      capture.clear();
+      return sendJson(res, 200, { ok: true });
+    }
+    if (req.method === 'POST' && pathname === '/api/capture/import') {
+      const buf = await readBody(req, 20 * 1024 * 1024);
+      const result = capture.importPcap(buf);
+      return sendJson(res, 200, { ok: true, ...result });
+    }
+    if (req.method === 'GET' && pathname === '/api/capture/export') {
+      const buf = capture.exportPcap();
+      res.writeHead(200, {
+        'Content-Type': 'application/vnd.tcpdump.pcap',
+        'Content-Disposition': 'attachment; filename="itkit-capture.pcap"',
+        'Content-Length': buf.length
+      });
+      res.end(buf);
+      return;
+    }
+
+    // --- Ollama Proxy ---
+    if (pathname.startsWith('/api/')) {
+      return ollama.proxy(req, res);
+    }
+
+    // --- Static Files from src/ ---
+    const rel = (pathname === '/' || pathname === '/index.html') ? 'index.html' : pathname.replace(/^\/+/, '');
+    const filePath = path.resolve(SRC_DIR, rel);
+    if (!filePath.startsWith(SRC_DIR)) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
+
+    fs.readFile(filePath, (err, data) => {
+      if (err) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream',
+        'Cache-Control': 'no-cache'
+      });
+      res.end(data);
+    });
+  } catch (err) {
+    if (!res.headersSent) sendJson(res, 400, { error: err.message || 'Bad request' });
+    else res.end();
+  }
+});
+
+server.on('close', () => capture.stop());
+process.on('SIGINT', () => { capture.stop(); process.exit(0); });
+process.on('SIGTERM', () => { capture.stop(); process.exit(0); });
+
+server.listen(LISTEN_PORT, LISTEN_HOST, () => {
+  const url = `http://${LISTEN_HOST}:${LISTEN_PORT}`;
+  console.log(`ITKit v${VERSION} listening on ${url}`);
+  if (capture.tsharkBin) console.log(`Packet Engine: tshark detected (${capture.tsharkBin})`);
+  else console.log('Packet Engine: Zero-Dep Live Sockets + PCAP + Simulated Lab (install Wireshark/tshark for raw NIC capture)');
+  if (!NO_OPEN && process.platform === 'win32') {
+    exec(`cmd /c start "" "${url}"`, () => {});
+  }
+});

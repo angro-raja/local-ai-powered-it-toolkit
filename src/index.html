@@ -1,926 +1,430 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="crimson">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ITKit v2.3</title>
+  <title>ITKit v3.0 — AI IT Toolkit &amp; Packet Analyzer</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="alternate icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%2228%22%20height%3D%2228%22%20rx%3D%226%22%20fill%3D%22%2326060e%22%20stroke%3D%22%23ff2e55%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M8%2010.5%20L14.5%2016%20L8%2021.5%22%20fill%3D%22none%22%20stroke%3D%22%23ff2e55%22%20stroke-width%3D%222.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cline%20x1%3D%2217.5%22%20y1%3D%2222.5%22%20x2%3D%2224%22%20y2%3D%229.5%22%20stroke%3D%22%23ff2e55%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" />
-<style>
-    :root {
-      --bg: #050508;
-      --rail: rgba(11, 12, 18, 0.88);
-      --card: rgba(17, 18, 27, 0.68);
-      --field: rgba(6, 7, 11, 0.82);
-      --hover: rgba(255, 255, 255, 0.06);
-      --line: rgba(255, 255, 255, 0.09);
-      --text: #f5f6fa;
-      --muted: #989cb0;
-      --red: #ff2e55;
-      --red-glass: rgba(255, 46, 85, 0.16);
-      --red-line: rgba(255, 46, 85, 0.44);
-      --ok: #34d399;
-      --warn: #fbbf24;
-    }
-    * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; }
-    body {
-      background:
-        radial-gradient(760px 520px at 12% 8%, rgba(255, 46, 85, 0.22), transparent 60%),
-        radial-gradient(820px 560px at 72% 96%, rgba(190, 18, 60, 0.18), transparent 62%),
-        var(--bg);
-      color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
-      display: grid;
-      grid-template-columns: 300px minmax(0, 1fr);
-      overflow: hidden;
-    }
-    .hidden { display: none !important; }
-    aside {
-      background: var(--rail);
-      backdrop-filter: blur(26px) saturate(155%);
-      border-right: 1px solid var(--line);
-      padding: 22px 14px;
-      display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
-    }
-    .brand { padding: 2px 6px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
-    .brand-row { display: flex; align-items: baseline; justify-content: space-between; }
-    .brand h1 { margin: 0; font-size: 24px; font-weight: 850; letter-spacing: -0.03em; }
-    .brand span { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #ff8fa3; }
-    .brand-rule { margin-top: 10px; height: 1.5px; background: linear-gradient(90deg, var(--red), transparent 80%); }
-
-    details.nav-dd { background: rgba(255,255,255,0.025); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-    details.nav-dd > summary {
-      list-style: none; cursor: pointer; padding: 10px 13px; font-size: 11px; font-weight: 750;
-      text-transform: uppercase; letter-spacing: 0.1em; display: flex; justify-content: space-between;
-    }
-    details.nav-dd > summary::-webkit-details-marker { display: none; }
-    details.nav-dd > summary .chev { color: #ff8fa3; transition: transform 0.15s ease; }
-    details.nav-dd[open] > summary { border-bottom: 1px solid var(--line); }
-    details.nav-dd[open] > summary .chev { transform: rotate(90deg); }
-    .dd-body { padding: 6px; display: flex; flex-direction: column; gap: 3px; }
-    .tool-btn {
-      width: 100%; background: transparent; color: var(--muted); border: 1px solid transparent;
-      border-radius: 9px; padding: 8px 11px; text-align: left; font-size: 12.5px; cursor: pointer;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .tool-btn:hover { color: var(--text); background: var(--hover); }
-    .tool-btn.active { color: #fff; background: var(--red-glass); border-color: var(--red-line); }
-
-    main { padding: 24px 30px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-    .toolbar { display: flex; gap: 8px; max-width: 1260px; width: 100%; align-items: center; }
-    input, select, textarea {
-      width: 100%; background: var(--field); color: var(--text);
-      border: 1px solid var(--line); border-radius: 11px; padding: 9px 12px;
-      font-family: ui-monospace, Consolas, monospace; font-size: 12.5px;
-    }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--red-line); }
-    textarea { min-height: 140px; resize: vertical; line-height: 1.45; }
-
-    .panel {
-      max-width: 1260px; width: 100%; background: var(--card); backdrop-filter: blur(24px);
-      border: 1px solid var(--line); border-radius: 18px; padding: 24px 26px;
-      box-shadow: 0 24px 64px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.1);
-    }
-    .panel-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
-    .panel-top h2 { margin: 0; font-size: 21px; }
-    .panel-top p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
-    .pill { font-family: ui-monospace, Consolas, monospace; font-size: 11px; padding: 5px 11px; border-radius: 999px; background: var(--red-glass); color: #ff9cb0; border: 1px solid var(--red-line); white-space: nowrap; }
-    .pill-ok { color: var(--ok); border-color: rgba(52,211,153,0.45); background: rgba(52,211,153,0.12); }
-    .pill-warn { color: var(--warn); border-color: rgba(251,191,36,0.45); background: rgba(251,191,36,0.12); }
-
-    .hub-sec { margin-top: 22px; }
-    .hub-sec:first-of-type { margin-top: 0; }
-    .hub-title { font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.1em; color: #ff9cb0; margin: 0 0 10px; }
-    .hub-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-    .hub-btn {
-      background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 14px;
-      padding: 14px 16px; text-align: left; color: var(--text); cursor: pointer;
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-    }
-    .hub-btn:hover { transform: translateY(-2px); border-color: var(--red-line); background: var(--red-glass); }
-    .hub-btn strong { display: block; font-size: 13.5px; margin-bottom: 4px; }
-    .hub-btn span { display: block; font-size: 12px; color: var(--muted); }
-
-    .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    label { display: block; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; align-items: center; }
-    button.btn { background: linear-gradient(135deg, #ff2e55, #be123c); color: #fff; border: 1px solid rgba(255,255,255,0.18); border-radius: 11px; padding: 9px 16px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
-    .btn-sec { display: inline-block; text-decoration: none; background: rgba(255,255,255,0.045); color: var(--text); border: 1px solid var(--line); border-radius: 11px; padding: 8px 13px; font-size: 12.5px; cursor: pointer; }
-    .btn-sec:hover { border-color: var(--red-line); background: var(--red-glass); }
-
-    .ai-status-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: var(--muted);
-      margin-top: 12px; padding: 8px 12px; border-radius: 10px;
-      background: rgba(255,255,255,0.03); border: 1px solid var(--line);
-    }
-    .ai-status-bar b { color: var(--text); }
-    .ai-prog { height: 4px; width: 100%; border-radius: 99px; background: rgba(255,255,255,0.06); overflow: hidden; margin-top: 6px; }
-    .ai-prog > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #be123c, #ff2e55, #ff8fa3); transition: width 0.2s ease; }
-    .ai-prog.indet > i { width: 35%; animation: slide 1.1s infinite ease-in-out; }
-    @keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
-
-    .out {
-      background: var(--field); border: 1px solid var(--line); border-radius: 13px; padding: 15px;
-      font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; white-space: pre-wrap;
-      line-height: 1.55; margin-top: 10px; min-height: 110px;
-    }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-    th { color: #ff9cb0; font-size: 10.5px; text-transform: uppercase; }
-    .mono { font-family: ui-monospace, Consolas, monospace; }
-    .script-card { background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 13px; padding: 15px; margin-bottom: 12px; }
-    .script-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
-    pre { margin: 0; overflow-x: auto; font-size: 12px; line-height: 1.5; color: #e8eaf2; }
-    .chk { display: flex; gap: 11px; align-items: flex-start; background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; margin-bottom: 8px; }
-
-    .ks-wrap { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
-    .ks-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-    .ks-head h3 { margin: 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: #ff9cb0; }
-    .ks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 12px; }
-    .ks-card { background: rgba(255,255,255,0.03); border: 1px solid var(--line); border-radius: 13px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-    .ks-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .ks-top strong { font-size: 13px; }
-    .ks-desc { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
-    .ks-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
-  </style>
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <aside>
+  <div class="bg-mesh"><div class="bg-orb o1"></div><div class="bg-orb o2"></div><div class="bg-orb o3"></div></div>
+  <div class="bg-grid"></div>
+
+  <!-- Sidebar Rail -->
+  <aside class="rail">
     <div class="brand" data-open="home">
-      <div class="brand-row"><h1>ITKit</h1><span>v2.3</span></div>
-      <div class="brand-rule"></div>
+      <div class="brand-row">
+        <div class="brand-logo">
+          <div class="brand-mark">&gt;/</div>
+          <div>
+            <h1>ITKit</h1>
+            <div class="brand-sub">Local AI IT Toolkit</div>
+          </div>
+        </div>
+        <span class="ver-badge">v3.0</span>
+      </div>
     </div>
 
-    <details class="nav-dd" open>
-      <summary><span>AI Tools (9)</span><span class="chev">&rsaquo;</span></summary>
-      <div class="dd-body">
-        <button class="tool-btn" data-open="ai-logs">Log &amp; Error Analysis</button>
-        <button class="tool-btn" data-open="ai-net">Zero-Dep Sockets &amp; ARP</button>
-        <button class="tool-btn" data-open="ai-health">Monitoring Report</button>
-        <button class="tool-btn" data-open="ai-cfg">Config &amp; Security Audit</button>
-        <button class="tool-btn" data-open="ai-script">Script Generator</button>
-        <button class="tool-btn" data-open="ai-fw">Firewall Rules</button>
-        <button class="tool-btn" data-open="ai-postmortem">Incident Report</button>
-        <button class="tool-btn" data-open="ai-explain">CLI Command Explainer</button>
-      
-  </div>
-    </details>
+    <button class="cmd-trigger" id="btn-cmd">
+      <span>Quick Jump...</span>
+      <span class="kbd">Ctrl+K</span>
+    </button>
 
-    <details class="nav-dd">
-      <summary><span>Server Ops</span><span class="chev">&rsaquo;</span></summary>
-      <div class="dd-body">
-        <button class="tool-btn" data-open="wd-servers">Servers &amp; Playbooks</button>
-        <button class="tool-btn" data-open="wd-net">Zero-Dep Net Audit (PS)</button>
+    <details class="nav-group" open>
+      <summary><span>Command Center</span><span class="chev">&rsaquo;</span></summary>
+      <div class="nav-body">
+        <button class="nav-btn active" data-open="home"><span class="lbl">Dashboard Overview</span></button>
+        <button class="nav-btn" data-open="packet"><span class="lbl"><i class="nav-dot" id="nav-pa-dot"></i>Packet Analyzer</span><span class="pill" style="padding:1px 6px;font-size:9px">NEW</span></button>
+        <button class="nav-btn" data-open="sysmon"><span class="lbl">System &amp; Socket Monitor</span></button>
+        <button class="nav-btn" data-open="netdiag"><span class="lbl">Net Diag &amp; Subnet Calc</span></button>
       </div>
     </details>
 
-    <details class="nav-dd">
-      <summary><span>Manuals</span><span class="chev">&rsaquo;</span></summary>
-      <div class="dd-body">
-        <button class="tool-btn" data-open="ports">Ports &amp; Services</button>
-        <button class="tool-btn" data-open="win">Windows CMD / PS</button>
-        <button class="tool-btn" data-open="linux">Linux Bash / CLI</button>
-        <button class="tool-btn" data-open="killer">Killer Scripts</button>
+    <details class="nav-group" open>
+      <summary><span>AI Suite (8)</span><span class="chev">&rsaquo;</span></summary>
+      <div class="nav-body">
+        <button class="nav-btn" data-open="ai-logs"><span class="lbl">Log &amp; Error Analysis</span></button>
+        <button class="nav-btn" data-open="ai-net"><span class="lbl">Socket &amp; ARP Audit</span></button>
+        <button class="nav-btn" data-open="ai-health"><span class="lbl">Monitoring Report</span></button>
+        <button class="nav-btn" data-open="ai-cfg"><span class="lbl">Config &amp; Security Audit</span></button>
+        <button class="nav-btn" data-open="ai-script"><span class="lbl">Script Generator</span></button>
+        <button class="nav-btn" data-open="ai-fw"><span class="lbl">Firewall Rules</span></button>
+        <button class="nav-btn" data-open="ai-postmortem"><span class="lbl">Incident Post-Mortem</span></button>
+        <button class="nav-btn" data-open="ai-explain"><span class="lbl">CLI Explainer</span></button>
       </div>
     </details>
+
+    <details class="nav-group">
+      <summary><span>Server Ops &amp; Manuals</span><span class="chev">&rsaquo;</span></summary>
+      <div class="nav-body">
+        <button class="nav-btn" data-open="wd-servers"><span class="lbl">Servers &amp; Playbooks</span></button>
+        <button class="nav-btn" data-open="wd-net"><span class="lbl">Net Audit Script (PS)</span></button>
+        <button class="nav-btn" data-open="ports"><span class="lbl">Ports &amp; Services</span></button>
+        <button class="nav-btn" data-open="win"><span class="lbl">Windows CMD / PS</span></button>
+        <button class="nav-btn" data-open="linux"><span class="lbl">Linux Bash / CLI</span></button>
+        <button class="nav-btn" data-open="killer"><span class="lbl">Killer Scripts</span></button>
+      </div>
+    </details>
+
+    <div class="rail-foot">
+      <div class="rail-stat"><span>CPU <b id="rail-cpu">—</b></span><span>RAM <b id="rail-ram">—</b></span><span>UP <b id="rail-uptime">—</b></span></div>
+      <div class="rail-actions">
+        <button class="btn-sec btn-sm" id="btn-theme" style="flex:1">Cyan</button>
+        <a class="btn-sec btn-sm" href="https://github.com/angro-raja/local-ai-powered-it-toolkit" target="_blank" rel="noreferrer" style="flex:1">GitHub</a>
+      </div>
+    </div>
   </aside>
 
-  <main>
-    <div class="toolbar">
-      <input id="q" placeholder="Search tools, commands, ports, playbooks..." />
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <div class="topbar">
+      <div class="topbar-search">
+        <span class="ico">&#8981;</span>
+        <input id="q" placeholder="Search tools, ports, commands, playbooks..." />
+      </div>
       <select id="ai-model" style="max-width:190px">
         <option value="qwen3.5:9b">qwen3.5:9b</option>
         <option value="qwen2.5-coder:14b">qwen2.5-coder:14b</option>
         <option value="llama3:8b">llama3:8b</option>
       </select>
       <button class="btn" id="btn-search">Search</button>
-      <span class="pill" id="ai-pill">OLLAMA: ?</span>
-      <button class="btn-sec" id="btn-ping">Ping</button>
-      <span class="pill" id="standby-pill">STANDBY: 15:00</span>
+      <span class="pill" id="ai-pill">OLLAMA: ...</span>
+      <button class="btn-sec btn-sm" id="btn-ping">Ping</button>
+      <span class="pill pill-click" id="standby-pill" title="Click to unload idle model now">STANDBY: 15:00</span>
     </div>
 
+    <!-- HOME DASHBOARD -->
     <section id="tab-home" class="panel">
-      <div class="panel-top"><div><h2>ITKit v2.3</h2><p>Real-time streaming diagnostics, Server Ops playbooks, and CLI Manuals.</p></div><span class="pill">OLLAMA PROXY</span></div>
-      <div class="hub-sec"><h3 class="hub-title">AI Tools</h3><div class="hub-grid">
-        <button class="hub-btn" data-open="ai-logs"><strong>Log &amp; Error Analysis</strong><span>Root cause, severity, and remediation commands</span></button>
-        <button class="hub-btn" data-open="ai-net"><strong>Zero-Dep Sockets &amp; ARP</strong><span>Socket and ARP anomaly inspection</span></button>
-        <button class="hub-btn" data-open="ai-health"><strong>Monitoring Report</strong><span>CPU, RAM, disk, and ZFS risk summary</span></button>
-        <button class="hub-btn" data-open="ai-cfg"><strong>Config &amp; Security Audit</strong><span>SSHD, Nginx, UFW, and Compose review</span></button>
-        <button class="hub-btn" data-open="ai-script"><strong>Script Generator</strong><span>PowerShell or Bash scripts plus Killer Scripts</span></button>
-        <button class="hub-btn" data-open="ai-fw"><strong>Firewall Rules</strong><span>UFW, nftables, and Windows Firewall rules</span></button>
-        <button class="hub-btn" data-open="ai-postmortem"><strong>Incident Report</strong><span>Turn raw logs into a concise post-mortem</span></button>
-        <button class="hub-btn" data-open="ai-explain"><strong>CLI Command Explainer</strong><span>Flags, risk level, and safer alternatives</span></button>
-      
-  </div></div>
-      <div class="hub-sec"><h3 class="hub-title">Server Ops &amp; Manuals</h3><div class="hub-grid">
-        <button class="hub-btn" data-open="wd-servers"><strong>Servers &amp; Playbooks</strong><span>WinRM / SSH / Local templates</span></button>
-        <button class="hub-btn" data-open="wd-net"><strong>Zero-Dep Net Audit (PS)</strong><span>Sockets, ARP, and pktmon script</span></button>
-        <button class="hub-btn" data-open="ports"><strong>Ports &amp; Services</strong><span>TCP/UDP reference</span></button>
-        <button class="hub-btn" data-open="win"><strong>Windows CMD / PS</strong><span>Copyable commands</span></button>
-        <button class="hub-btn" data-open="linux"><strong>Linux Bash / CLI</strong><span>Copyable commands</span></button>
-        <button class="hub-btn" data-open="killer"><strong>Killer Scripts</strong><span>SteveTheKiller PowerShell</span></button>
-      </div></div>
+      <div class="panel-head">
+        <div>
+          <h2>ITKit v3.0 — Operations Console</h2>
+          <p>100% local, zero-dependency IT toolkit with Wireshark-style Packet Analyzer, live telemetry, network diagnostics, and Ollama AI.</p>
+        </div>
+        <span class="pill pill-ok">LOCAL &amp; PRIVATE</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">CPU Load</div>
+          <div class="kpi-val" id="home-cpu-val">—</div>
+          <div class="kpi-sub" id="home-cpu-sub">Sampling host...</div>
+          <div class="kpi-bar"><i id="home-cpu-bar" style="width:0%"></i></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Memory Usage</div>
+          <div class="kpi-val" id="home-ram-val">—</div>
+          <div class="kpi-sub" id="home-ram-sub">Reading memory...</div>
+          <div class="kpi-bar"><i id="home-ram-bar" style="width:0%"></i></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Sockets</div>
+          <div class="kpi-val" id="home-net-val">—</div>
+          <div class="kpi-sub" id="home-net-sub">Live TCP/UDP table</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Local AI Engine</div>
+          <div class="kpi-val" id="home-ai-val" style="font-size:17px">Checking...</div>
+          <div class="kpi-sub" id="home-ai-sub">Ollama 127.0.0.1:11434</div>
+        </div>
+      </div>
+
+      <div class="hub-sec">
+        <h3 class="hub-title">Network &amp; Diagnostics</h3>
+        <div class="hub-grid">
+          <button class="hub-card featured" data-open="packet">
+            <div class="hub-card-top"><strong>Packet Analyzer (Wireshark-style)</strong><span class="pill pill-ok">V3.0 FLAGSHIP</span></div>
+            <span>3-pane live inspection, protocol dissection tree, hex/ASCII dump, display filters, Follow Stream, real .pcap import/export, optional tshark capture, Simulated Lab &amp; AI Deep Audit.</span>
+          </button>
+          <button class="hub-card" data-open="sysmon">
+            <div class="hub-card-top"><strong>System &amp; Socket Monitor</strong><span class="pill pill-info">LIVE</span></div>
+            <span>Interfaces, active TCP/UDP sockets with PIDs, ARP cache &amp; one-click AI export.</span>
+          </button>
+          <button class="hub-card" data-open="netdiag">
+            <div class="hub-card-top"><strong>Net Diag &amp; Subnet Calc</strong><span class="pill pill-info">TOOLS</span></div>
+            <span>Ping latency, native DNS lookup, TCP port check &amp; interactive IPv4 CIDR calculator.</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hub-sec">
+        <h3 class="hub-title">AI Diagnostic Suite</h3>
+        <div class="hub-grid">
+          <button class="hub-card" data-open="ai-logs"><strong>Log &amp; Error Analysis</strong><span>Root cause, severity &amp; fix commands</span></button>
+          <button class="hub-card" data-open="ai-net"><strong>Socket &amp; ARP Audit</strong><span>Connection &amp; neighbor anomaly triage</span></button>
+          <button class="hub-card" data-open="ai-health"><strong>Monitoring Report</strong><span>CPU, RAM, disk &amp; ZFS risk brief</span></button>
+          <button class="hub-card" data-open="ai-cfg"><strong>Config &amp; Security Audit</strong><span>SSHD, Nginx, UFW &amp; Compose hardening</span></button>
+          <button class="hub-card" data-open="ai-script"><strong>Script Generator</strong><span>Production PowerShell &amp; Bash scripts</span></button>
+          <button class="hub-card" data-open="ai-fw"><strong>Firewall Rules</strong><span>UFW, nftables &amp; Windows Firewall</span></button>
+          <button class="hub-card" data-open="ai-postmortem"><strong>Incident Post-Mortem</strong><span>Structured timeline &amp; action items</span></button>
+          <button class="hub-card" data-open="ai-explain"><strong>CLI Explainer</strong><span>Flag breakdown &amp; safe dry-runs</span></button>
+        </div>
+      </div>
     </section>
 
+    <!-- PACKET ANALYZER (WIRESHARK-STYLE) -->
+    <section id="tab-packet" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>Packet Analyzer — Wireshark-Style Inspector</h2>
+          <p>Capture live sockets, run Simulated Lab traffic, attach tshark for raw NIC capture, or drop any classic <code>.pcap</code> file.</p>
+        </div>
+        <span class="pill pill-info" id="pa-status-pill">READY</span>
+      </div>
+
+      <div class="pa-controls">
+        <select id="pa-mode" style="max-width:265px">
+          <option value="sim">Simulated Lab Traffic (DEMO)</option>
+          <option value="sockets">Live Sockets &amp; Flow Monitor (Zero-Dep)</option>
+          <option value="tshark">tshark Raw NIC Capture (Wireshark)</option>
+        </select>
+        <select id="pa-iface" class="hidden" style="max-width:210px"></select>
+        <button class="btn" id="pa-start">&#9654; Start Capture</button>
+        <button class="btn-danger" id="pa-stop" disabled>&#9632; Stop</button>
+        <button class="btn-sec" id="pa-clear">Clear</button>
+        <button class="btn-sec" id="pa-import">Open .pcap</button>
+        <input type="file" id="pa-import-file" accept=".pcap,.cap" class="hidden" />
+        <button class="btn-sec" id="pa-export">Export .pcap</button>
+        <button class="btn-sec" id="pa-follow">Follow Stream</button>
+        <button class="btn-sec" id="pa-stats">Stats</button>
+        <button class="btn-sec" id="pa-autoscroll">Auto-Scroll: ON</button>
+        <button class="btn-ok" id="pa-ai-btn">AI Packet Audit</button>
+      </div>
+
+      <div class="pa-filter-bar">
+        <input id="pa-filter" placeholder="Display filter (e.g. dns || http || ip.addr == 10.0.10.20 || tcp.port == 443 || len > 100 || alert)" />
+        <button class="btn-sec btn-sm" id="pa-filter-clear">Clear</button>
+      </div>
+
+      <div class="pa-chips">
+        <span class="chip" data-pa-chip="tcp">tcp</span>
+        <span class="chip" data-pa-chip="udp">udp</span>
+        <span class="chip" data-pa-chip="dns">dns</span>
+        <span class="chip" data-pa-chip="http">http</span>
+        <span class="chip" data-pa-chip="tls">tls</span>
+        <span class="chip" data-pa-chip="ssh">ssh</span>
+        <span class="chip" data-pa-chip="arp">arp</span>
+        <span class="chip" data-pa-chip="icmp">icmp</span>
+        <span class="chip" data-pa-chip="alert">alert</span>
+        <span class="chip" data-pa-chip="port == 443">port == 443</span>
+      </div>
+
+      <div class="pa-telemetry">
+        <div class="pa-kpis">
+          <div class="pa-kpi"><small>Packets</small><b id="pa-k-total">0/0</b></div>
+          <div class="pa-kpi"><small>Rate</small><b id="pa-k-pps">0.0</b></div>
+          <div class="pa-kpi"><small>Throughput</small><b id="pa-k-bps">0 B/s</b></div>
+          <div class="pa-kpi"><small>Flows</small><b id="pa-k-flows">0</b></div>
+          <div class="pa-kpi"><small>Alerts</small><b id="pa-k-alerts">0</b></div>
+        </div>
+        <div class="pa-spark-box">
+          <div style="display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em">
+            <span>Packets / Sec</span><span>36s Window</span>
+          </div>
+          <canvas id="pa-spark"></canvas>
+        </div>
+      </div>
+
+      <div class="proto-bar" id="pa-proto-bar"></div>
+      <div id="pa-proto-legend" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px"></div>
+
+      <!-- Pane 1: Packet List -->
+      <div class="pa-list-wrap" id="pa-list-wrap">
+        <table class="pa-table">
+          <thead>
+            <tr>
+              <th style="width:52px">No.</th>
+              <th style="width:76px">Time</th>
+              <th style="width:130px">Source</th>
+              <th style="width:130px">Destination</th>
+              <th style="width:76px">Proto</th>
+              <th style="width:56px">Len</th>
+              <th>Info</th>
+            </tr>
+          </thead>
+          <tbody id="pa-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Panes 2 & 3: Details Tree + Hex/ASCII -->
+      <div class="pa-bottom">
+        <div class="pa-pane">
+          <div class="pa-pane-title"><span>Packet Details (Dissection Tree)</span></div>
+          <div id="pa-tree"><div class="muted mono" style="font-size:11.5px">Select any packet row above to inspect protocol layers.</div></div>
+        </div>
+        <div class="pa-pane">
+          <div class="pa-pane-title"><span>Raw Frame Bytes (Hex / ASCII)</span></div>
+          <div id="pa-hex" class="hexdump"><span class="muted">No packet selected.</span></div>
+        </div>
+      </div>
+
+      <!-- Optional AI Deep Packet Audit Drawer -->
+      <div id="pa-ai-wrap" class="hidden" style="margin-top:14px">
+        <div class="ai-status-bar">
+          <span><b id="pa-ai-phase">Ready</b></span>
+          <button class="btn-sec btn-sm" data-stop="1">Stop AI</button>
+        </div>
+        <div id="pa-ai-out" class="md-out"></div>
+      </div>
+    </section>
+
+    <!-- SYSTEM & SOCKET MONITOR -->
+    <section id="tab-sysmon" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>System &amp; Socket Monitor</h2>
+          <p>Real-time local network interfaces, TCP/UDP sockets with PIDs, and ARP neighbor cache.</p>
+        </div>
+        <div class="row" style="margin:0">
+          <button class="btn-sec btn-sm" id="sys-refresh">Refresh</button>
+          <button class="btn btn-sm" id="sys-send-ai">Audit Sockets with AI</button>
+        </div>
+      </div>
+
+      <h3 class="hub-title">Network Interfaces</h3>
+      <div id="sys-ifaces" class="subnet-res" style="margin-bottom:18px"></div>
+
+      <div class="row" style="justify-content:space-between">
+        <h3 class="hub-title" style="margin:0">Active TCP / UDP Sockets</h3>
+        <input id="sys-sock-filter" placeholder="Filter by port, IP, state, PID..." style="max-width:280px" />
+      </div>
+      <div class="table-wrap" style="max-height:300px;overflow-y:auto;margin-bottom:18px">
+        <table>
+          <thead><tr><th>Proto</th><th>Local Address</th><th>Remote Address</th><th>State</th><th>PID</th></tr></thead>
+          <tbody id="sys-sock-body"></tbody>
+        </table>
+      </div>
+
+      <h3 class="hub-title">ARP Neighbor Table</h3>
+      <div class="table-wrap" style="max-height:220px;overflow-y:auto">
+        <table>
+          <thead><tr><th>IP Address</th><th>MAC Address</th><th>Type</th></tr></thead>
+          <tbody id="sys-arp-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- NETWORK DIAGNOSTICS & SUBNET CALCULATOR -->
+    <section id="tab-netdiag" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>Network Diagnostics &amp; IPv4 Subnet Calculator</h2>
+          <p>Native zero-dependency Ping, DNS record lookup, TCP port connectivity checker, and instant CIDR math.</p>
+        </div>
+        <span class="pill pill-info">ZERO-DEP</span>
+      </div>
+
+      <div class="g2">
+        <div>
+          <label>Target Hostname or IP</label>
+          <input id="net-host" value="1.1.1.1" placeholder="e.g. cloudflare.com or 10.0.10.1" />
+        </div>
+        <div>
+          <label>TCP Ports (comma-separated)</label>
+          <input id="net-ports" value="22, 53, 80, 443, 445, 3389, 5432, 8080" />
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="btn-ping-host">Ping (4x)</button>
+        <button class="btn-sec" id="btn-dns-host">DNS Lookup (ALL)</button>
+        <button class="btn-sec" id="btn-port-check">Check TCP Ports</button>
+      </div>
+      <div id="net-diag-out" class="out">Run Ping, DNS Lookup, or TCP Port Check above.</div>
+
+      <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+        <h3 class="hub-title">IPv4 CIDR / Subnet Calculator</h3>
+        <input id="net-cidr" value="10.0.10.20/24" placeholder="192.168.1.0/24" style="max-width:280px" />
+        <div id="subnet-res" class="subnet-res"></div>
+      </div>
+    </section>
+
+    <!-- AI TOOL PANELS (rendered dynamically) -->
     <div id="ai-panels"></div>
 
-    <section id="tab-wd-servers" class="panel hidden"><div class="panel-top"><div><h2>Server Ops: Servers &amp; Playbooks</h2><p>WinRM / SSH / Local</p></div><span class="pill">SERVER OPS</span></div><div class="g3"><div><label>Name</label><input id="wd-sname" value="srv-02" /></div><div><label>Host</label><input id="wd-shost" value="10.0.0.10" /></div><div><label>Transport</label><select id="wd-smode"><option>WinRM</option><option>SSH</option><option>Local</option></select></div></div><div class="row"><button class="btn" id="wd-add-srv">Add Server</button></div><div id="wd-srv-list"></div><div class="row"><select id="wd-pb" style="max-width:340px"></select><button class="btn-sec" data-target="wd-pb-code">Copy</button></div><pre id="wd-pb-code"></pre></section>
-    <section id="tab-wd-net" class="panel hidden"><div class="panel-top"><div><h2>Server Ops: Zero-Dep Net Audit (PS)</h2><p>Sockets, ARP, and pktmon</p></div><span class="pill">ZERO-DEP</span></div><div class="g3"><div><label>Port</label><input id="wd-port" placeholder="443" /></div><div><label>pktmon sec</label><input id="wd-sec" type="number" min="0" max="60" value="0" /></div><div style="display:flex;align-items:flex-end"><button class="btn" data-target="wd-net-code">Copy PS</button></div></div><pre id="wd-net-code" style="margin-top:12px"></pre></section>
-    <section id="tab-ports" class="panel hidden"><div class="panel-top"><div><h2>Ports &amp; Services</h2><p>TCP/UDP</p></div><span class="pill">REFERENCE</span></div><input id="pq" placeholder="Filter..." /><table><thead><tr><th>Port</th><th>Proto</th><th>Service</th><th>Description</th></tr></thead><tbody id="pb"></tbody></table></section>
-    <section id="tab-win" class="panel hidden"><div class="panel-top"><div><h2>Windows CMD / PS</h2><p>Commands</p></div><span class="pill">WINDOWS</span></div><input id="wq" placeholder="Search..." /><table><thead><tr><th>Command</th><th>Description</th><th></th></tr></thead><tbody id="wb"></tbody></table></section>
-    <section id="tab-linux" class="panel hidden"><div class="panel-top"><div><h2>Linux Bash / CLI</h2><p>Commands</p></div><span class="pill">LINUX</span></div><input id="lq" placeholder="Search..." /><table><thead><tr><th>Command</th><th>Description</th><th></th></tr></thead><tbody id="lb"></tbody></table></section>
-    <section id="tab-killer" class="panel hidden"><div class="panel-top"><div><h2>Killer Scripts</h2><p>SteveTheKiller/killer-scripts</p></div><span class="pill">POWERSHELL</span></div><div class="row" style="margin-top:0"><a class="btn-sec" href="https://github.com/SteveTheKiller/killer-scripts" target="_blank" rel="noreferrer">Open Repo</a><button class="btn-sec" data-copy="git clone https://github.com/SteveTheKiller/killer-scripts.git">Copy git clone</button></div><input id="kq" placeholder="Filter..." /><div id="klist" style="margin-top:14px"></div></section>
-    <section id="tab-search" class="panel hidden"><div class="panel-top"><div><h2>Search Results</h2><p>Matching entries across tools and Manuals.</p></div><span class="pill">SEARCH</span></div><div id="search-res"></div></section>
-  <section class="tool-panel hidden" id="tool-proto-analyser" data-tool="proto-analyser">
-  <div class="panel-head">
-    <h3>Network Protocol Analyser</h3>
-    <span class="muted">Live-stream filter + stream summary + AI protocol diagnostics</span>
-  </div>
-  <div class="grid-2">
-    <div>
-      <label for="pa-filter">Display / BPF Filter</label>
-      <input id="pa-filter" type="text" placeholder="e.g. tcp.port==443 or dns or retrans" />
+    <!-- SERVER OPS -->
+    <section id="tab-wd-servers" class="panel hidden">
+      <div class="panel-head">
+        <div><h2>Servers &amp; Playbooks</h2><p>Persistent inventory (localStorage) with copyable WinRM / SSH / Local playbooks.</p></div>
+        <span class="pill">SERVER OPS</span>
+      </div>
+      <div class="g3">
+        <div><label>Name</label><input id="wd-sname" value="srv-02" /></div>
+        <div><label>Host</label><input id="wd-shost" value="10.0.0.10" /></div>
+        <div><label>Transport</label><select id="wd-smode"><option>WinRM</option><option>SSH</option><option>Local</option></select></div>
+      </div>
+      <div class="row"><button class="btn" id="wd-add-srv">Add Server</button></div>
+      <div id="wd-srv-list" style="margin-bottom:16px"></div>
+      <div class="row">
+        <select id="wd-pb" style="max-width:360px"></select>
+        <button class="btn-sec" data-target="wd-pb-code">Copy Playbook</button>
+      </div>
+      <div class="code-block"><pre id="wd-pb-code"></pre></div>
+    </section>
+
+    <section id="tab-wd-net" class="panel hidden">
+      <div class="panel-head">
+        <div><h2>Zero-Dep Net Audit (PowerShell)</h2><p>Generate PowerShell socket, ARP, and optional <code>pktmon</code> capture scripts.</p></div>
+        <span class="pill">POWERSHELL</span>
+      </div>
+      <div class="g3">
+        <div><label>Filter Port (optional)</label><input id="wd-port" placeholder="443" /></div>
+        <div><label>pktmon seconds (0 = off)</label><input id="wd-sec" type="number" min="0" max="60" value="0" /></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn" data-target="wd-net-code">Copy Script</button></div>
+      </div>
+      <div class="code-block" style="margin-top:12px"><pre id="wd-net-code"></pre></div>
+    </section>
+
+    <!-- MANUALS -->
+    <section id="tab-ports" class="panel hidden">
+      <div class="panel-head"><div><h2>Ports &amp; Services</h2><p>Common TCP/UDP reference table.</p></div><span class="pill">REFERENCE</span></div>
+      <input id="pq" placeholder="Filter port, protocol, service..." style="margin-bottom:12px" />
+      <div class="table-wrap"><table><thead><tr><th>Port</th><th>Proto</th><th>Service</th><th>Description</th></tr></thead><tbody id="pb"></tbody></table></div>
+    </section>
+
+    <section id="tab-win" class="panel hidden">
+      <div class="panel-head"><div><h2>Windows CMD / PowerShell</h2><p>Quick copyable sysadmin commands.</p></div><span class="pill">WINDOWS</span></div>
+      <input id="wq" placeholder="Search Windows commands..." style="margin-bottom:12px" />
+      <div class="table-wrap"><table><thead><tr><th>Command</th><th>Description</th><th style="width:80px"></th></tr></thead><tbody id="wb"></tbody></table></div>
+    </section>
+
+    <section id="tab-linux" class="panel hidden">
+      <div class="panel-head"><div><h2>Linux Bash / CLI</h2><p>Quick copyable sysadmin &amp; packet capture commands.</p></div><span class="pill">LINUX</span></div>
+      <input id="lq" placeholder="Search Linux commands..." style="margin-bottom:12px" />
+      <div class="table-wrap"><table><thead><tr><th>Command</th><th>Description</th><th style="width:80px"></th></tr></thead><tbody id="lb"></tbody></table></div>
+    </section>
+
+    <section id="tab-killer" class="panel hidden">
+      <div class="panel-head"><div><h2>Killer Scripts</h2><p>Curated Windows PowerShell scripts from SteveTheKiller/killer-scripts.</p></div><span class="pill">POWERSHELL</span></div>
+      <div class="row" style="margin-top:0">
+        <a class="btn-sec" href="https://github.com/SteveTheKiller/killer-scripts" target="_blank" rel="noreferrer">Open Repo</a>
+        <button class="btn-sec" data-copy="git clone https://github.com/SteveTheKiller/killer-scripts.git">Copy git clone</button>
+      </div>
+      <input id="kq" placeholder="Filter scripts..." />
+      <div id="klist" class="ks-grid"></div>
+    </section>
+
+    <section id="tab-search" class="panel hidden">
+      <div class="panel-head"><div><h2>Search Results</h2><p>Matching tools, playbooks, ports, and commands.</p></div><span class="pill">SEARCH</span></div>
+      <div id="search-res"></div>
+    </section>
+  </main>
+
+  <!-- Modal (Command Palette / Follow Stream / Stats) -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="modal-title" style="font-size:14px">Modal</strong>
+        <button class="btn-sec btn-sm" id="modal-close">Esc / Close</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
     </div>
-    <div>
-      <label for="pa-source">Capture Source</label>
-      <select id="pa-source">
-        <option value="tshark/tcpdump">tshark / tcpdump</option>
-        <option value="pktmon/netsh">Windows pktmon / netsh</option>
-        <option value="sockets/arp">Sockets &amp; ARP snapshot</option>
-      </select>
-    </div>
   </div>
-  <label for="pa-input">Packet / Flow Dump</label>
-  <textarea id="pa-input" rows="10" placeholder="Paste tshark, tcpdump -nnvvv, pktmon hex/summary, or connection lines..."></textarea>
-  <div class="row-actions">
-    <button class="btn-sec" id="pa-sample">Load Sample</button>
-    <button class="btn-sec" id="pa-parse">Parse Flows</button>
-    <button class="btn-pri" id="pa-analyze">AI Protocol Audit</button>
-  </div>
-  <div class="card" id="pa-summary"><strong>Flows:</strong> 0 | <strong>Protocols:</strong> none</div>
-  <pre class="output" id="pa-output"></pre>
-</section>
-</main>
 
-  <script>
-    const $ = id => document.getElementById(id);
-    let activeController = null;
-    let activeTimer = null;
+  <!-- Toast Container -->
+  <div id="toast-wrap" style="position:fixed;right:20px;bottom:20px;z-index:80;display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:none"></div>
 
-    const AI_TOOLS = [
-      { id: 'ai-logs', title: 'Log & Error Analysis', desc: 'Identify root cause, severity, and remediation commands.', pill: 'LOGS', btn: 'Analyze',
-        sample: "Dec 20 19:14:02 voco-srv01 sshd[2419]: Failed password for root from 185.220.101.4 port 51922 ssh2\nDec 20 19:14:06 voco-srv01 nginx[2450]: bind() to 0.0.0.0:443 failed (98: Address already in use)",
-        prompt: 'You are an experienced sysadmin. Respond in English: 1) Severity, 2) Root cause, 3) Exact remediation commands, 4) Prevention.' },
-      { id: 'ai-net', title: 'Zero-Dep Sockets & ARP', desc: 'Inspect connections, ports, and ARP anomalies without external drivers.', pill: 'NETSEC', btn: 'Audit Traffic',
-        sample: "TCP 10.0.10.20:51234 -> 185.220.101.4:4444 SYN_SENT PID=4912 (unknown.exe)\nARP 10.0.10.1 -> aa:bb:cc:dd:ee:01 REACHABLE\nARP 10.0.10.1 -> aa:bb:cc:dd:ee:99 STALE",
-        prompt: 'You are a network security analyst. Respond in English: highlight suspicious sockets, ports, PIDs, and ARP anomalies with verification commands.' },
-      { id: 'ai-health', title: 'Monitoring Report', desc: 'Summarize CPU, RAM, disk, ZFS, and service risks.', pill: 'HEALTH', btn: 'Generate Report',
-        sample: "/dev/sda1 50G 49G 512M 99% /\nMem: 16Gi total, 14.8Gi used\nzpool status tank: DEGRADED (nvme1n1 checksum: 14)",
-        prompt: 'Write a concise server monitoring report in English: bottlenecks, risk level, and immediate actions.' },
-      { id: 'ai-cfg', title: 'Config & Security Audit', desc: 'Review SSHD, Nginx, UFW, and Docker Compose settings.', pill: 'CONFIG', btn: 'Audit Config',
-        sample: "Port 22\nPermitRootLogin yes\nPasswordAuthentication yes\nX11Forwarding yes\nMaxAuthTries 10",
-        prompt: 'Audit this configuration for security issues in English and provide hardened replacements.' },
-      { id: 'ai-script', title: 'Script Generator', desc: 'Generate a PowerShell or Bash script from a task description.', pill: 'CODEGEN', btn: 'Generate',
-        sample: "Write a PowerShell script that checks free disk space and warns if any drive has less than 15% free space.",
-        prompt: 'You are an automation engineer. Provide a safe, working script (PowerShell or Bash) with a brief explanation in English.' },
-      { id: 'ai-fw', title: 'Firewall Rules', desc: 'Generate UFW, nftables, or Windows Firewall rules.', pill: 'FIREWALL', btn: 'Build Rules',
-        sample: "Allow SSH (22) only from 10.0.10.0/24 and HTTPS (443) from anywhere; block other inbound traffic.",
-        prompt: 'Provide accurate, safe firewall rules in English (UFW and Windows PowerShell New-NetFirewallRule).' },
-      { id: 'ai-postmortem', title: 'Incident Report', desc: 'Turn raw logs into a concise post-mortem summary.', pill: 'REPORT', btn: 'Draft Report',
-        sample: "19:12 nginx failed after cert renewal. 19:14 port 443 held by caddy. 19:18 caddy stopped, nginx recovered.",
-        prompt: 'Write a concise incident post-mortem in English: Summary, Timeline, Root Cause, Fix, Prevention.' },
-      { id: 'ai-explain', title: 'CLI Command Explainer', desc: 'Explain flags, risk level, and safer alternatives.', pill: 'EXPLAIN', btn: 'Explain',
-        sample: "find /var/log -type f -name '*.log' -mtime +14 -delete",
-        prompt: 'Explain this command in English: what each flag does, risk level, and a safer dry-run alternative.' }
-    ];
-
-    const KILLER_SCRIPTS = [
-      { name: 'URT.ps1 — Universal Rename Tool', tag: 'AD / Hostname', desc: 'Rename local or domain-joined Windows hosts while preserving AD trust.', cmd: 'irm https://raw.githubusercontent.com/SteveTheKiller/killer-scripts/main/URT.ps1 | iex', url: 'https://github.com/SteveTheKiller/killer-scripts/blob/main/URT.ps1' },
-      { name: 'DEPOT — Elevated Deployment & Repair', tag: 'Maintenance', desc: 'Elevated maintenance and repair workflow with UAC self-elevation.', cmd: 'Set-ExecutionPolicy -Scope Process Bypass -Force', url: 'https://github.com/SteveTheKiller/killer-scripts' },
-      { name: 'Cache & Temp Cleanup', tag: 'Cleanup', desc: 'Clean crash dumps, WER files, and stale temp/cache artifacts.', cmd: 'Get-ChildItem $env:TEMP -Recurse -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue', url: 'https://github.com/SteveTheKiller/killer-scripts' },
-      { name: 'OEM & Bloatware Removal', tag: 'Debloat', desc: 'Audit and remove OEM and third-party preinstalled packages.', cmd: 'Get-AppxPackage | Select-Object Name, PackageFullName | Sort-Object Name', url: 'https://github.com/SteveTheKiller/killer-scripts' },
-      { name: 'Defender & Endpoint Audit', tag: 'Security', desc: 'Check Secure Boot, TPM, HVCI, Tamper Protection, and exclusions.', cmd: 'Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, IoavProtectionEnabled, IsTamperProtected', url: 'https://github.com/SteveTheKiller/killer-scripts' },
-      { name: 'Stale Profile Removal Utility', tag: 'Profiles', desc: 'Inspect and remove stale local user profiles with confirmation.', cmd: 'Get-CimInstance Win32_UserProfile | Where-Object { -not $_.Special } | Select-Object LocalPath, LastUseTime', url: 'https://github.com/SteveTheKiller/killer-scripts' },
-      { name: 'Privacy & Telemetry Hardening', tag: 'Privacy', desc: 'Template for restricting telemetry and diagnostic services.', cmd: 'Get-Service DiagTrack, dmwappushservice -ErrorAction SilentlyContinue | Select-Object Name, Status, StartType', url: 'https://github.com/SteveTheKiller/killer-scripts' }
-    ];
-
-    $('ai-panels').innerHTML = AI_TOOLS.map(t => `
-      <section id="tab-${t.id}" class="panel hidden">
-        <div class="panel-top"><div><h2>${t.title}</h2><p>${t.desc}</p></div><span class="pill">${t.pill}</span></div>
-        <div class="row" style="margin-top:0">
-          <button class="btn-sec" data-sample="${t.id}">Sample</button>
-          <button class="btn" data-run="${t.id}">${t.btn}</button>
-          <button class="btn-sec" data-stop="1">Stop</button>
-          <button class="btn-sec" data-target="${t.id}-out">Copy Output</button>
-        </div>
-        <textarea id="${t.id}-in" placeholder="Paste logs, config, socket output, or a prompt..."></textarea>
-        <div class="ai-status-bar">
-          <span><b id="${t.id}-phase">Ready</b></span>
-          <span id="${t.id}-metrics">0.0s · 0 tok · 0.0 tok/s</span>
-        </div>
-        <div class="ai-prog" id="${t.id}-prog"><i></i></div>
-        <div id="${t.id}-out" class="out">Ready.</div>
-        ${t.id === 'ai-script' ? `
-          <div class="ks-wrap">
-            <div class="ks-head">
-              <h3>GitHub: SteveTheKiller/killer-scripts</h3>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                <input id="ks-ai-filter" placeholder="Filter scripts..." style="width:240px" />
-                <a class="btn-sec" href="https://github.com/SteveTheKiller/killer-scripts" target="_blank" rel="noreferrer">Open Repo</a>
-              </div>
-            </div>
-            <div class="ks-grid" id="ks-ai-cards"></div>
-          </div>
-        ` : ''}
-      </section>
-    `).join('');
-
-    function renderKillerCards(targetId, filterId) {
-      const q = ($(filterId)?.value || '').trim().toLowerCase();
-      const items = KILLER_SCRIPTS.filter(x => (x.name + ' ' + x.tag + ' ' + x.desc + ' ' + x.cmd).toLowerCase().includes(q));
-      $(targetId).innerHTML = items.map((x, i) => `
-        <div class="ks-card">
-          <div class="ks-top"><strong>${x.name}</strong><span class="pill">${x.tag}</span></div>
-          <p class="ks-desc">${x.desc}</p>
-          <pre>${x.cmd.replace(/</g, '&lt;')}</pre>
-          <div class="ks-actions">
-            ${targetId === 'ks-ai-cards' ? `<button class="btn-sec" data-ks-load="${i}">Load into Generator</button>` : ''}
-            <button class="btn-sec" data-copy="${x.cmd.replace(/"/g, '&quot;')}">Copy Command</button>
-            <a class="btn-sec" href="${x.url}" target="_blank" rel="noreferrer">GitHub</a>
-          </div>
-        </div>
-      `).join('') || '<div class="out">No matching scripts.</div>';
-    }
-
-    function openTab(id) {
-      const sec = $('tab-' + id);
-      if (!sec) return;
-      document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.open === id));
-      document.querySelectorAll('main section').forEach(s => s.classList.add('hidden'));
-      sec.classList.remove('hidden');
-      const dd = document.querySelector('.tool-btn[data-open="' + id + '"]')?.closest('details.nav-dd');
-      if (dd) dd.open = true;
-    }
-
-    function cp(t, el) {
-      navigator.clipboard?.writeText(t);
-      if (el) { const o = el.textContent; el.textContent = 'OK'; setTimeout(() => el.textContent = o, 900); }
-    }
-
-    function stopAi() {
-      if (activeController) { activeController.abort(); activeController = null; }
-      if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
-    }
-
-    async function pingOllama() {
-      const pill = $('ai-pill');
-      const sel = $('ai-model').value;
-      pill.textContent = 'OLLAMA: ...';
-      try {
-        const r = await fetch('/api/tags', { cache: 'no-store' });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const d = await r.json();
-        const names = (d.models || []).map(m => m.name);
-        if (names.length) {
-          const cur = $('ai-model').value;
-          $('ai-model').innerHTML = names.map(n => `<option value="${n}" ${n === cur ? 'selected' : ''}>${n}</option>`).join('');
-        }
-        const ok = names.some(n => n === sel || n.startsWith(sel.split(':')[0]));
-        pill.textContent = ok ? 'OLLAMA: READY' : 'OLLAMA: CHECK';
-        pill.className = 'pill ' + (ok ? 'pill-ok' : 'pill-warn');
-      } catch {
-        pill.textContent = 'OLLAMA: OFFLINE';
-        pill.className = 'pill';
-      }
-    }
-
-    async function runAi(id) {
-      const tool = AI_TOOLS.find(x => x.id === id);
-      if (!tool) return;
-      const inp = $(id + '-in'), out = $(id + '-out');
-      const phase = $(id + '-phase'), metrics = $(id + '-metrics'), prog = $(id + '-prog');
-      const text = inp.value.trim();
-      if (!text) { out.textContent = 'Enter input first or click Sample.'; return; }
-
-      stopAi();
-      activeController = new AbortController();
-      const model = $('ai-model').value;
-      const t0 = performance.now();
-      let tokens = 0;
-      let streaming = false;
-
-      const setPhase = (label, indet) => {
-        phase.textContent = label;
-        prog.className = indet ? 'ai-prog indet' : 'ai-prog';
-        if (!indet) prog.firstElementChild.style.width = '100%';
-      };
-
-      const tick = () => {
-        const s = (performance.now() - t0) / 1000;
-        const tps = s > 0.2 ? (tokens / s).toFixed(1) : '0.0';
-        metrics.textContent = `${s.toFixed(1)}s · ${tokens} tok · ${tps} tok/s`;
-        if (!streaming) phase.textContent = `Loading ${model} (${s.toFixed(1)}s)...`;
-      };
-      setPhase(`Connecting to ${model}...`, true);
-      out.textContent = '';
-      activeTimer = setInterval(tick, 100);
-
-      try {
-        const resp = await fetch('/api/generate', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: activeController.signal,
-          body: JSON.stringify({
-            model,
-            prompt: tool.prompt + '\n\n' + text,
-            stream: true,
-            think: false,
-            options: { num_ctx: 4096, temperature: 0.2 }
-          })
-        });
-        if (!resp.ok || !resp.body) throw new Error('HTTP ' + resp.status);
-
-        const reader = resp.body.getReader();
-        const decoder = new TextDecoder();
-        let buf = '';
-        let full = '';
-
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buf += decoder.decode(value, { stream: true });
-          const lines = buf.split('\n');
-          buf = lines.pop() || '';
-          for (const line of lines) {
-            if (!line.trim()) continue;
-            const obj = JSON.parse(line);
-            if (obj.error) throw new Error(obj.error);
-            if (obj.response) {
-              if (!streaming) { streaming = true; phase.textContent = `Streaming (${model})...`; }
-              full += obj.response;
-              tokens++;
-              out.textContent = full;
-            }
-            if (obj.done && obj.eval_count) tokens = obj.eval_count;
-          }
-        }
-        tick();
-        setPhase('Done', false);
-      } catch (err) {
-        if (err.name === 'AbortError') {
-          setPhase('Stopped', false);
-          prog.firstElementChild.style.width = '0%';
-          if (!out.textContent) out.textContent = 'Request stopped.';
-        } else {
-          setPhase('Error', false);
-          prog.firstElementChild.style.width = '0%';
-          out.textContent = 'Ollama error: ' + err.message;
-        }
-      } finally {
-        if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
-        activeController = null;
-      }
-    }
-
-    document.addEventListener('click', e => {
-      const openEl = e.target.closest('[data-open]');
-      if (openEl) { openTab(openEl.dataset.open); return; }
-      const copyEl = e.target.closest('[data-copy]');
-      if (copyEl) { cp(copyEl.dataset.copy, copyEl); return; }
-      const targetEl = e.target.closest('[data-target]');
-      if (targetEl) { const el = $(targetEl.dataset.target); cp(el ? (el.textContent || el.value || '') : '', targetEl); return; }
-      const sampleEl = e.target.closest('[data-sample]');
-      if (sampleEl) { const t = AI_TOOLS.find(x => x.id === sampleEl.dataset.sample); if (t) $(t.id + '-in').value = t.sample; return; }
-      const loadEl = e.target.closest('[data-ks-load]');
-      if (loadEl) {
-        const item = KILLER_SCRIPTS[Number(loadEl.dataset.ksLoad)];
-        if (item) {
-          $('ai-script-in').value = `Audit, explain, and safely adapt this SteveTheKiller/killer-scripts module (${item.name}):\n\n${item.cmd}\n\nNotes: ${item.desc}`;
-          $('ai-script-in').scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        return;
-      }
-      const runEl = e.target.closest('[data-run]');
-      if (runEl) { runAi(runEl.dataset.run); return; }
-      if (e.target.closest('[data-stop]')) { stopAi(); return; }
-    });
-
-    let wdServers = JSON.parse(localStorage.getItem('itkit_wd_srv') || '[{"name":"localhost","host":"localhost","mode":"Local"}]');
-    const renderWdServers = () => { $('wd-srv-list').innerHTML = wdServers.map(s => `<div class="chk mono"><b>${s.name}</b> (${s.host}) — ${s.mode}</div>`).join(''); };
-    $('wd-add-srv').onclick = () => { wdServers.push({ name: $('wd-sname').value, host: $('wd-shost').value, mode: $('wd-smode').value }); localStorage.setItem('itkit_wd_srv', JSON.stringify(wdServers)); renderWdServers(); };
-    const wdPlaybooks = [
-      ['WIN: Disk & Volume Risk', 'Get-Volume | Where-Object DriveLetter | Select-Object DriveLetter,FileSystemLabel,HealthStatus | Format-Table -AutoSize'],
-      ['WIN: SMB Sessions', 'Get-SmbSession | Format-Table -AutoSize'],
-      ['WIN: Errors (24h)', 'Get-WinEvent -FilterHashtable @{LogName="System","Application";Level=1,2;StartTime=(Get-Date).AddHours(-24)} -MaxEvents 40 | Format-Table -Wrap -AutoSize'],
-      ['LIN: Failed Units & Load', 'uptime; systemctl --failed --no-pager; free -h'],
-      ['LIN: Listening Sockets', 'ss -tulpn 2>/dev/null || netstat -tulpn 2>/dev/null']
-    ];
-    wdPlaybooks.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p[0]; $('wd-pb').appendChild(o); });
-    const showWdPlaybook = () => { $('wd-pb-code').textContent = wdPlaybooks[+$('wd-pb').value || 0][1]; };
-    $('wd-pb').onchange = showWdPlaybook;
-    const buildWdNetScript = () => {
-      const port = $('wd-port').value.trim(), sec = +$('wd-sec').value || 0;
-      const filt = port ? ` | Where-Object { $_.LocalPort -eq ${port} -or $_.RemotePort -eq ${port} }` : '';
-      const pkt = sec > 0 ? `\npktmon filter remove; ${port ? `pktmon filter add -p ${port}; ` : ''}pktmon start --etw -m real-time -o $env:TEMP\\wd.etl; Start-Sleep -Seconds ${sec}; pktmon stop` : '';
-      $('wd-net-code').textContent = `Get-NetTCPConnection${filt} | Select-Object -First 40 LocalAddress,LocalPort,RemoteAddress,RemotePort,State,OwningProcess | Format-Table -AutoSize\nGet-NetNeighbor -AddressFamily IPv4 | Where-Object State -ne "Unreachable" | Format-Table -AutoSize${pkt}`;
-    };
-    $('wd-port').oninput = $('wd-sec').oninput = buildWdNetScript;
-
-    const ports = [[22,'TCP','SSH','Remote shell'],[53,'TCP/UDP','DNS','Name resolution'],[80,'TCP','HTTP','Web'],[443,'TCP/UDP','HTTPS','TLS web'],[445,'TCP','SMB','File sharing'],[3389,'TCP/UDP','RDP','Remote Desktop'],[5432,'TCP','PostgreSQL','Database'],[8006,'TCP','Proxmox','Hypervisor'],[51820,'UDP','WireGuard','VPN']];
-    const renderPorts = () => { const q = $('pq').value.toLowerCase(); $('pb').innerHTML = ports.filter(p => p.join(' ').toLowerCase().includes(q)).map(p => `<tr><td class="mono"><b>${p[0]}</b></td><td>${p[1]}</td><td>${p[2]}</td><td>${p[3]}</td></tr>`).join(''); };
-    $('pq').oninput = renderPorts;
-    const cmds = {
-      win: [['ipconfig /all','Network adapters & DNS'],['Test-NetConnection host -Port 443','TCP port check'],['netstat -ano','Connections & PIDs'],['sfc /scannow','System file check'],['Get-WinEvent -LogName System -MaxEvents 25','System event logs']],
-      lin: [['ip a','Interfaces & IPs'],['ss -tulpn','Listening sockets'],['journalctl -u ssh -n 50 --no-pager','SSH logs'],['zpool status','ZFS pool status'],['ufw status verbose','Firewall status']]
-    };
-    const renderCmds = k => { const t = $(k[0] + 'q').value.toLowerCase(); $(k[0] + 'b').innerHTML = cmds[k].filter(x => x.join(' ').toLowerCase().includes(t)).map(x => `<tr><td class="mono"><b>${x[0]}</b></td><td>${x[1]}</td><td><button class="btn-sec" data-copy="${x[0].replace(/"/g,'&quot;')}">Copy</button></td></tr>`).join(''); };
-    $('wq').oninput = () => renderCmds('win'); $('lq').oninput = () => renderCmds('lin');
-
-    $('ks-ai-filter')?.addEventListener('input', () => renderKillerCards('ks-ai-cards', 'ks-ai-filter'));
-    $('kq').oninput = () => renderKillerCards('klist', 'kq');
-
-    const searchAll = () => {
-      const term = $('q').value.trim().toLowerCase(); openTab('search'); const hits = [];
-      AI_TOOLS.forEach(t => { if ((t.title + t.desc).toLowerCase().includes(term)) hits.push('TOOL: ' + t.title); });
-      wdPlaybooks.forEach(p => { if ((p[0] + p[1]).toLowerCase().includes(term)) hits.push('PLAYBOOK: ' + p[0]); });
-      cmds.win.forEach(x => { if (x.join(' ').toLowerCase().includes(term)) hits.push('WIN: ' + x[0]); });
-      cmds.lin.forEach(x => { if (x.join(' ').toLowerCase().includes(term)) hits.push('LIN: ' + x[0]); });
-      ports.forEach(x => { if (x.join(' ').toLowerCase().includes(term)) hits.push('PORT ' + x[0] + ': ' + x[2]); });
-      $('search-res').innerHTML = hits.map(h => `<div class="chk mono">${h}</div>`).join('') || '<div class="out">No matches.</div>';
-    };
-    $('btn-search').onclick = searchAll;
-    $('q').onkeydown = e => { if (e.key === 'Enter') searchAll(); };
-    $('btn-ping').onclick = pingOllama;
-
-    renderWdServers(); showWdPlaybook(); buildWdNetScript(); renderPorts(); renderCmds('win'); renderCmds('lin');
-    renderKillerCards('ks-ai-cards', 'ks-ai-filter'); renderKillerCards('klist', 'kq'); pingOllama();
-  </script>
-<script id="itkit-standby-ui">
-(() => {
-  async function refreshStandby() {
-    const el = document.getElementById('standby-pill');
-    if (!el) return;
-    try {
-      const r = await fetch('/api/itkit/standby', { cache: 'no-store' });
-      if (!r.ok) return;
-      const d = await r.json();
-      if (d.activeStreams > 0) {
-        el.textContent = 'MODEL: BUSY';
-        el.className = 'pill pill-ok';
-        return;
-      }
-      if (d.unloadedForStandby) {
-        el.textContent = 'STANDBY: OFF';
-        el.className = 'pill';
-        return;
-      }
-      const s = Number(d.remainingSeconds || 0);
-      const mm = String(Math.floor(s / 60)).padStart(2, '0');
-      const ss = String(s % 60).padStart(2, '0');
-      el.textContent = `STANDBY: ${mm}:${ss}`;
-      el.className = 'pill';
-    } catch {}
-  }
-  refreshStandby();
-  setInterval(refreshStandby, 5000);
-})();
-</script>
-<script id="itkit-v14-standby-unload">
-(() => {
-  const pill = document.getElementById('standby-pill');
-  if (!pill) return;
-  pill.style.cursor = 'pointer';
-  pill.title = 'Click to unload idle model now';
-  pill.addEventListener('click', async () => {
-    try {
-      const r = await fetch('/api/itkit/standby/unload', { method: 'POST' });
-      if (r.ok) {
-        pill.textContent = 'STANDBY: OFF';
-        pill.className = 'pill';
-      }
-    } catch {}
-  });
-})();
-</script>
-<script id="itkit-proto-analyser-js">
-(() => {
-  const input = document.getElementById('pa-input');
-  const filterEl = document.getElementById('pa-filter');
-  const sourceEl = document.getElementById('pa-source');
-  const summaryEl = document.getElementById('pa-summary');
-  const outEl = document.getElementById('pa-output');
-  const sampleBtn = document.getElementById('pa-sample');
-  const parseBtn = document.getElementById('pa-parse');
-  const analyzeBtn = document.getElementById('pa-analyze');
-  if (!input || !analyzeBtn) return;
-
-  const sample = [
-    '12.0014 10.0.2.15:51422 -> 1.1.1.1:53 DNS Standard query 0x8a1c AAAA api.github.com',
-    '12.0441 10.0.2.15:51423 -> 140.82.121.4:443 TCP [SYN] Seq=0 Win=64240',
-    '12.0890 140.82.121.4:443 -> 10.0.2.15:51423 TCP [SYN, ACK] Seq=0 Ack=1',
-    '18.4120 10.0.2.15:51423 -> 140.82.121.4:443 TCP [TCP Retransmission] Len=1460',
-    '19.1002 192.168.1.50:445 -> 192.168.1.10:59812 SMB2 Session Setup Request'
-  ].join('\n');
-
-  function parseFlows() {
-    const filter = (filterEl.value || '').trim().toLowerCase();
-    const lines = (input.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    const matched = filter
-      ? lines.filter(l => l.toLowerCase().includes(filter.replace(/==/g, ' ').split(/\s+or\s+/)[0]))
-      : lines;
-
-    const protoCounts = {};
-    const flows = new Set();
-    for (const line of matched) {
-      const m = line.match(/(\d+\.\d+\.\d+\.\d+(?::\d+)?)\s*(?:->|>)\s*(\d+\.\d+\.\d+\.\d+(?::\d+)?)/);
-      if (m) flows.add(`${m[1]} -> ${m[2]}`);
-      const pm = line.match(/\b(DNS|TLS|HTTPS|HTTP|SMB2?|RDP|SSH|ICMP|ARP|TCP|UDP)\b/i);
-      const proto = pm ? pm[1].toUpperCase() : 'OTHER';
-      protoCounts[proto] = (protoCounts[proto] || 0) + 1;
-    }
-
-    const protoText = Object.entries(protoCounts).map(([k, v]) => `${k}:${v}`).join(', ') || 'none';
-    summaryEl.innerHTML = `<strong>Flows:</strong> ${flows.size} | <strong>Lines:</strong> ${matched.length} | <strong>Protocols:</strong> ${protoText}`;
-    return { matched, protoText, flowCount: flows.size };
-  }
-
-  sampleBtn?.addEventListener('click', () => { input.value = sample; parseFlows(); });
-  parseBtn?.addEventListener('click', parseFlows);
-
-  analyzeBtn.addEventListener('click', async () => {
-    const { matched, protoText, flowCount } = parseFlows();
-    if (!matched.length) {
-      outEl.textContent = 'No matching packet/flow lines to analyze.';
-      return;
-    }
-    outEl.textContent = '';
-    const prompt = [
-      'Act as a senior network protocol analyst (Packet Engine/tshark level).',
-      `Source: ${sourceEl.value}`,
-      `Filter: ${filterEl.value || 'none'}`,
-      `Detected flows: ${flowCount}, protocol counts: ${protoText}`,
-      'Analyze anomalies, retransmissions, TLS/DNS/SMB risks, give exact Packet Engine/BPF filters, and safe remediation steps:',
-      matched.slice(0, 120).join('\n')
-    ].join('\n\n');
-
-    const res = await fetch('/api/generate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'qwen3.5:9b', prompt, stream: true, keep_alive: '15m' })
-    });
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buf = '';
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buf += decoder.decode(value, { stream: true });
-      const parts = buf.split('\n');
-      buf = parts.pop() || '';
-      for (const p of parts) {
-        if (!p.trim()) continue;
-        try {
-          const j = JSON.parse(p);
-          if (j.response) outEl.textContent += j.response;
-        } catch {}
-      }
-    }
-  });
-})();
-</script>
-<!-- ITKIT_TOOL9_PACKET_ANALYSER_START -->
-<script>
-(function(){
-  const RULES = [
-    { tag: 'SYN-SCAN', re: /\b(Flags \[S\]|SYN\b(?!.*ACK))/i },
-    { tag: 'SUS-PORT', re: /[:\.](4444|1337|31337|5555|6667|9001|5900|23)\b/ },
-    { tag: 'ARP-SPOOF', re: /\b(arp.*reply|gratuitous arp|duplicate ip|is-at)\b/i },
-    { tag: 'CLEARTEXT-AUTH', re: /\b(ftp|telnet|http\b.*(auth|login|pass|token|bearer)|basic\s+[a-z0-9+/=]{8,})\b/i },
-    { tag: 'DNS-TUNNEL', re: /\b(TXT|NULL)\b.{0,40}[a-z0-9_-]{28,}/i },
-    { tag: 'ICMP-FLOOD', re: /\becho request\b.*\bicmp\b|\bicmp\b.*\becho request\b/i }
-  ];
-
-  const view = document.getElementById('itkit-v17-packet-analyser');
-  if (!view) return;
-
-  const inp = document.getElementById('v17-pkt-input');
-  const flt = document.getElementById('v17-pkt-filter');
-  const flagsEl = document.getElementById('v17-pkt-flags');
-  const aiEl = document.getElementById('v17-pkt-ai-out');
-  const parseBtn = document.getElementById('v17-pkt-parse');
-  const aiBtn = document.getElementById('v17-pkt-ai');
-  const stopBtn = document.getElementById('v17-pkt-stop');
-  let abortCtrl = null;
-
-  function findMainContainer() {
-    return document.querySelector('main') ||
-           document.querySelector('.main-content') ||
-           document.querySelector('.content') ||
-           document.querySelector('#workspace') ||
-           document.querySelector('#app-main');
-  }
-
-  const mainEl = findMainContainer();
-  if (mainEl && view.parentElement !== mainEl) {
-    mainEl.appendChild(view);
-  }
-
-  function setActive(isPacketTool) {
-    view.style.display = isPacketTool ? 'block' : 'none';
-    if (!mainEl) return;
-    Array.from(mainEl.children).forEach(child => {
-      if (child === view) return;
-      if (isPacketTool) {
-        if (child.dataset.v17PrevDisplay === undefined) {
-          child.dataset.v17PrevDisplay = child.style.display || '';
-        }
-        child.style.display = 'none';
-      } else if (child.dataset.v17PrevDisplay !== undefined) {
-        child.style.display = child.dataset.v17PrevDisplay;
-        delete child.dataset.v17PrevDisplay;
-      }
-    });
-    document.querySelectorAll('[data-tool]').forEach(el => {
-      el.classList.toggle('active', el.getAttribute('data-tool') === 'packet-analyser' && isPacketTool);
-    });
-  }
-
-  document.addEventListener('click', (e) => {
-    const trigger = e.target.closest('[data-tool], .tool-card, [onclick*="packet-analyser"]');
-    if (!trigger) {
-      const txt = (e.target.textContent || '').trim();
-      if (txt === 'Network Packet Analyser' && e.target.closest('aside, nav, .sidebar, .cards, .grid')) {
-        setActive(true);
-      }
-      return;
-    }
-    const toolAttr = (trigger.getAttribute('data-tool') || '').toLowerCase();
-    const isPkt = toolAttr === 'packet-analyser' || /packet analyser/i.test(trigger.textContent || '');
-    setActive(isPkt);
-  });
-
-  function analyze() {
-    const q = ((flt && flt.value) || '').trim().toLowerCase();
-    const lines = ((inp && inp.value) || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    const filtered = q ? lines.filter(l => l.toLowerCase().includes(q)) : lines;
-    const flagged = [];
-    filtered.forEach((line, i) => {
-      const hits = RULES.filter(r => r.re.test(line)).map(r => r.tag);
-      if (hits.length) flagged.push({ i: i + 1, line, hits });
-    });
-    return { total: lines.length, matched: filtered.length, flagged };
-  }
-
-  if (parseBtn && flagsEl) {
-    parseBtn.addEventListener('click', () => {
-      const res = analyze();
-      if (!res.matched) {
-        flagsEl.innerHTML = '<span style="color:#9ca3af;">No matching packets/flows.</span>';
-        return;
-      }
-      const header = `<div style="margin-bottom:8px;color:#fca5a5;">Flows: ${res.matched}/${res.total} · Suspicious: <strong>${res.flagged.length}</strong></div>`;
-      if (!res.flagged.length) {
-        flagsEl.innerHTML = header + '<span style="color:#4ade80;">No suspicious anomalies matched local rules.</span>';
-        return;
-      }
-      flagsEl.innerHTML = header + res.flagged.map(f => {
-        const esc = f.line.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-        return `<div style="padding:4px 0;border-bottom:1px solid #1b1b24;"><span style="color:#ef4444;">#${f.i} [${f.hits.join(', ')}]</span> ${esc}</div>`;
-      }).join('');
-    });
-  }
-
-  if (aiBtn && aiEl) {
-    aiBtn.addEventListener('click', async () => {
-      if (abortCtrl) abortCtrl.abort();
-      abortCtrl = new AbortController();
-      const res = analyze();
-      const payload = (res.flagged.length
-        ? res.flagged.map(f => `[${f.hits.join(',')}] ${f.line}`)
-        : ((inp && inp.value) || '').split(/\r?\n/).filter(Boolean)
-      ).slice(0, 60).join('\n');
-      if (!payload.trim()) {
-        aiEl.textContent = 'Paste packet/flow lines first.';
-        return;
-      }
-      aiEl.textContent = 'Streaming local AI triage (qwen3.5:9b)...\n';
-      try {
-        const resp = await fetch('/api/chat', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: abortCtrl.signal,
-          body: JSON.stringify({
-            model: 'qwen3.5:9b',
-            keep_alive: '15m',
-            stream: true,
-            messages: [
-              { role: 'system', content: 'You are a SOC/DFIR packet analyst. Summarize suspicious flows, MITRE ATT&CK hypotheses, IOCs, and exact containment commands concisely.' },
-              { role: 'user', content: 'Audit these packet/flow lines:\n' + payload }
-            ]
-          })
-        });
-        const reader = resp.body.getReader();
-        const dec = new TextDecoder();
-        let buf = '';
-        while (true) {
-          const { value, done } = await reader.read();
-          if (done) break;
-          buf += dec.decode(value, { stream: true });
-          const parts = buf.split('\n');
-          buf = parts.pop();
-          for (const line of parts) {
-            if (!line.trim()) continue;
-            try {
-              const obj = JSON.parse(line);
-              const chunk = (obj.message && obj.message.content) || obj.response || '';
-              if (chunk) aiEl.textContent += chunk;
-            } catch {}
-          }
-        }
-      } catch (err) {
-        if (err.name !== 'AbortError') aiEl.textContent += '\n[AI error] ' + err.message;
-      }
-    });
-  }
-
-  if (stopBtn) {
-    stopBtn.addEventListener('click', () => {
-      if (abortCtrl) { abortCtrl.abort(); abortCtrl = null; aiEl.textContent += '\n[Stopped]'; }
-    });
-  }
-})();
-</script>
-<!-- ITKIT_TOOL9_PACKET_ANALYSER_END -->
-<script>
-(function(){
-  const startBtn = document.getElementById('v17-pkt-start');
-  const stopCapBtn = document.getElementById('v17-pkt-stop-cap');
-  const flt = document.getElementById('v17-pkt-filter');
-  const inp = document.getElementById('v17-pkt-input');
-  const flagsEl = document.getElementById('v17-pkt-flags');
-  if (!startBtn || !stopCapBtn) return;
-
-  let es = null;
-  function ensureStream() {
-    if (es) return;
-    es = new EventSource('/api/capture/stream');
-    es.onmessage = (ev) => {
-      try {
-        const d = JSON.parse(ev.data);
-        if (d.type === 'packet' && inp) {
-          const line = `[${d.ts}] ${d.raw}`;
-          inp.value = (inp.value ? inp.value + '\n' : '') + line;
-          inp.scrollTop = inp.scrollHeight;
-        } else if (d.type === 'status' && flagsEl) {
-          flagsEl.innerHTML = `<span style="color:${d.running ? '#4ade80' : '#fca5a5'};">Live capture: ${d.running ? 'RUNNING' : 'STOPPED'} (${d.backend || 'n/a'})</span>`;
-        }
-      } catch {}
-    };
-  }
-  ensureStream();
-
-  startBtn.addEventListener('click', async () => {
-    const r = await fetch('/api/capture/start', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ filter: flt ? flt.value.trim() : '' })
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok && flagsEl) {
-      flagsEl.innerHTML = `<span style="color:#f87171;">${(j.error || ('Capture failed to start (HTTP ' + r.status + ')'))}</span>`;
-    }
-  });
-
-  stopCapBtn.addEventListener('click', async () => {
-    await fetch('/api/capture/stop', { method: 'POST' });
-  });
-})();
-</script>
-
-
-
-
-
-
-
-<!-- ITKIT_V23_CLEAN_START -->
-<script id="itkit-v23-restore">
-(function(){
-  function restoreHiddenNodes() {
-    document.querySelectorAll("[data-v21-prev],[data-v21-hide],[data-itkit-prev-disp],[data-itkit-reopen-disp]").forEach(el => {
-      if (el.style && el.style.display === "none") el.style.display = "";
-      delete el.dataset.v21Prev;
-      delete el.dataset.v21Hide;
-      delete el.dataset.itkitPrevDisp;
-      delete el.dataset.itkitReopenDisp;
-    });
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", restoreHiddenNodes);
-  else restoreHiddenNodes();
-})();
-</script>
-<!-- ITKIT_V23_CLEAN_END -->
+  <script src="/data.js"></script>
+  <script src="/packet-analyzer.js"></script>
+  <script src="/app.js"></script>
 </body>
 </html>
