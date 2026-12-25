@@ -1,12 +1,14 @@
 'use strict';
 
 window.ITKIT_APP = (() => {
-  const { AI_TOOLS, KILLER_SCRIPTS, PLAYBOOKS, PORTS, WIN_CMDS, LIN_CMDS } = window.ITKIT_DATA;
+  const { AI_TOOLS, PLAYBOOKS, PORTS, WIN_CMDS, LIN_CMDS } = window.ITKIT_DATA;
   const $ = id => document.getElementById(id);
 
   let activeController = null;
   let activeTimer = null;
-  let cpuHistory = new Array(24).fill(0);
+  const cpuHistory = new Array(30).fill(0);
+  const ramHistory = new Array(30).fill(0);
+  const GAUGE_CIRC = 2 * Math.PI * 40;
 
   function esc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -22,6 +24,12 @@ window.ITKIT_APP = (() => {
     const h = Math.floor((sec % 86400) / 3600);
     const m = Math.floor((sec % 3600) / 60);
     return d > 0 ? `${d}d ${h}h ${m}m` : `${h}h ${m}m`;
+  }
+
+  function heatColor(pct, fallback) {
+    if (pct >= 85) return '#ff3b64';
+    if (pct >= 65) return '#fbbf24';
+    return fallback;
   }
 
   function showToast(msg, kind = 'info') {
@@ -46,14 +54,12 @@ window.ITKIT_APP = (() => {
     }).catch(() => {});
   }
 
-  // Safe lightweight Markdown renderer with copyable fenced code blocks
   function renderMarkdown(md) {
     const blocks = [];
     let safe = esc(md || '');
     safe = safe.replace(/```([a-zA-Z0-9_+-]*)\r?\n([\s\S]*?)```/g, (_, lang, code) => {
       const idx = blocks.length;
-      const raw = code.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"');
-      blocks.push(`<div class="code-block"><div class="code-block-head"><span>${lang || 'code'}</span><button class="btn-sec btn-sm" data-copy-code="${idx}">Copy</button></div><pre data-code-idx="${idx}">${code}</pre></div>`);
+      blocks.push(`<div class="code-block"><div class="code-block-head"><span>${lang || 'code'}</span><button class="btn-sec btn-sm" data-copy-code="${idx}">Copy</button></div><pre>${code}</pre></div>`);
       return `\u0000BLOCK_${idx}\u0000`;
     });
 
@@ -83,6 +89,7 @@ window.ITKIT_APP = (() => {
     if (dd) dd.open = true;
     if (id === 'packet') window.ITKIT_PA?.drawSparkline?.();
     if (id === 'sysmon') refreshSysMonitor();
+    if (id === 'home') drawTelemetryChart();
   }
 
   function openModal(title, htmlBody) {
@@ -170,7 +177,7 @@ window.ITKIT_APP = (() => {
         if (phaseEl) phaseEl.textContent = 'Stopped';
       } else {
         if (phaseEl) phaseEl.textContent = 'Offline / Error';
-        outEl.innerHTML = `<span style="color:var(--err)">Ollama error: ${esc(err.message)}</span><br/><span class="muted">Tip: Start Ollama and run <code>ollama pull qwen3.5:9b</code>, then click Ping.</span>`;
+        outEl.innerHTML = `<span style="color:var(--err)">Ollama error: ${esc(err.message)}</span>`;
       }
     } finally {
       if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
@@ -193,13 +200,13 @@ window.ITKIT_APP = (() => {
       }
       pill.textContent = names.length ? `OLLAMA: ${names.length} MODEL${names.length > 1 ? 'S' : ''}` : 'OLLAMA: NO MODELS';
       pill.className = `pill ${names.length ? 'pill-ok' : 'pill-warn'}`;
-      $('home-ai-val').textContent = names.length ? sel.value : 'Pull Model';
-      $('home-ai-sub').textContent = names.length ? `${names.length} local model(s) ready` : 'Run ollama pull qwen3.5:9b';
+      $('home-ai-badge').textContent = names.length ? sel.value.split(':')[0] : 'OFF';
+      $('home-ai-badge').className = `pill ${names.length ? 'pill-ok' : 'pill-warn'}`;
     } catch {
       pill.textContent = 'OLLAMA: OFFLINE';
       pill.className = 'pill pill-err';
-      $('home-ai-val').textContent = 'Offline';
-      $('home-ai-sub').textContent = 'Optional — AI tools need Ollama';
+      $('home-ai-badge').textContent = 'OFFLINE';
+      $('home-ai-badge').className = 'pill pill-err';
     }
   }
 
@@ -224,39 +231,127 @@ window.ITKIT_APP = (() => {
     } catch {}
   }
 
+  function setGauge(ringId, txtId, pct, baseColor) {
+    const ring = $(ringId);
+    const txt = $(txtId);
+    if (!ring || !txt) return;
+    const clamped = Math.max(0, Math.min(100, pct));
+    ring.style.strokeDashoffset = String(GAUGE_CIRC * (1 - clamped / 100));
+    ring.style.stroke = heatColor(clamped, baseColor);
+    txt.textContent = `${clamped.toFixed(0)}%`;
+  }
+
+  function drawTelemetryChart() {
+    const canvas = $('mon-spark');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width = canvas.clientWidth || 380;
+    const h = canvas.height = 96;
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle horizontal gridlines
+    ctx.strokeStyle = 'rgba(255, 200, 218, 0.06)';
+    ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75].forEach(f => {
+      const y = h * f;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    });
+
+    const drawSeries = (data, color, fillAlpha) => {
+      const step = w / (data.length - 1);
+      ctx.beginPath();
+      data.forEach((v, i) => {
+        const x = i * step;
+        const y = h - 6 - (Math.max(0, Math.min(100, v)) / 100) * (h - 14);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.lineTo(w, h);
+      ctx.lineTo(0, h);
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, color + fillAlpha);
+      grad.addColorStop(1, color + '00');
+      ctx.fillStyle = grad;
+      ctx.fill();
+    };
+
+    drawSeries(ramHistory, '#38bdf8', '28');
+    drawSeries(cpuHistory, '#ff2e55', '38');
+  }
+
+  function renderDiskBars(disks, targetId) {
+    const el = $(targetId);
+    if (!el) return;
+    if (!disks || !disks.length) {
+      el.innerHTML = '<span class="muted mono" style="font-size:11px">No drives detected</span>';
+      return;
+    }
+    el.innerHTML = disks.slice(0, 4).map(d => {
+      const col = heatColor(d.percent, '#34d399');
+      return `<div class="disk-item">
+        <div class="disk-row"><span><b>${esc(d.name)}</b></span><span class="muted">${fmtBytes(d.usedBytes)} / ${fmtBytes(d.totalBytes)} (${d.percent}%)</span></div>
+        <div class="disk-track"><div class="disk-fill" style="width:${Math.min(100, d.percent)}%;background:${col}"></div></div>
+      </div>`;
+    }).join('');
+  }
+
   async function refreshOverview() {
     try {
       const r = await fetch('/api/sys/overview', { cache: 'no-store' });
       if (!r.ok) return;
       const d = await r.json();
-      $('home-cpu-val').textContent = `${d.cpu.percent.toFixed(1)}%`;
-      $('home-cpu-sub').textContent = `${d.cpu.cores} cores · ${d.platform}`;
-      $('home-cpu-bar').style.width = `${Math.min(100, d.cpu.percent)}%`;
 
-      $('home-ram-val').textContent = `${d.memory.percent.toFixed(1)}%`;
+      setGauge('g-cpu-ring', 'g-cpu-txt', d.cpu.percent, '#ff2e55');
+      $('home-cpu-sub').textContent = `${d.cpu.cores} cores`;
+
+      setGauge('g-ram-ring', 'g-ram-txt', d.memory.percent, '#38bdf8');
       $('home-ram-sub').textContent = `${fmtBytes(d.memory.usedBytes)} / ${fmtBytes(d.memory.totalBytes)}`;
-      $('home-ram-bar').style.width = `${Math.min(100, d.memory.percent)}%`;
 
-      $('home-net-val').textContent = String(d.network.totalSockets);
-      $('home-net-sub').textContent = `${d.network.establishedSockets} est · ${d.network.listeningSockets} listen · ${d.network.arpEntries} ARP`;
+      cpuHistory.push(d.cpu.percent); cpuHistory.shift();
+      ramHistory.push(d.memory.percent); ramHistory.shift();
+      drawTelemetryChart();
+
+      const n = d.network;
+      const total = Math.max(1, n.totalSockets);
+      $('home-sock-bar').innerHTML = [
+        [n.establishedSockets, '#34d399', 'Established'],
+        [n.listeningSockets, '#38bdf8', 'Listening'],
+        [n.timeWaitSockets || 0, '#fbbf24', 'TimeWait'],
+        [n.udpSockets || 0, '#a78bfa', 'UDP']
+      ].map(([v, c, lbl]) => `<i title="${lbl}: ${v}" style="width:${(v / total * 100).toFixed(1)}%;background:${c}"></i>`).join('');
+      $('home-net-sub').innerHTML = `<span><b>${n.totalSockets}</b> sockets (${n.establishedSockets} est · ${n.listeningSockets} listen)</span><span>${n.arpEntries} ARP</span>`;
 
       $('rail-cpu').textContent = `${d.cpu.percent.toFixed(0)}%`;
       $('rail-ram').textContent = `${d.memory.percent.toFixed(0)}%`;
       $('rail-uptime').textContent = fmtUptime(d.uptimeSec);
+    } catch {}
+  }
 
-      cpuHistory.push(d.cpu.percent);
-      cpuHistory.shift();
+  async function refreshDisksHome() {
+    try {
+      const r = await fetch('/api/sys/disks', { cache: 'no-store' });
+      const d = await r.json();
+      renderDiskBars(d.disks || [], 'home-disks');
     } catch {}
   }
 
   async function refreshSysMonitor() {
     try {
-      const [ovR, sockR, arpR] = await Promise.all([
-        fetch('/api/sys/overview'), fetch('/api/sys/sockets'), fetch('/api/sys/arp')
+      const [ovR, sockR, arpR, diskR, procR] = await Promise.all([
+        fetch('/api/sys/overview'), fetch('/api/sys/sockets'), fetch('/api/sys/arp'),
+        fetch('/api/sys/disks'), fetch('/api/sys/processes')
       ]);
-      const ov = await ovR.json();
-      const sock = await sockR.json();
-      const arp = await arpR.json();
+      const [ov, sock, arp, disk, proc] = await Promise.all([ovR.json(), sockR.json(), arpR.json(), diskR.json(), procR.json()]);
+
+      renderDiskBars(disk.disks || [], 'sys-disk-list');
+
+      $('sys-proc-body').innerHTML = (proc.processes || []).map(p => `
+        <tr><td class="mono"><b>${esc(p.name)}</b></td><td class="mono muted">${p.pid}</td><td class="mono">${p.cpu}s</td><td class="mono">${p.memMb} MB</td></tr>
+      `).join('') || '<tr><td colspan="4" class="muted">No data</td></tr>';
 
       $('sys-ifaces').innerHTML = (ov.network.interfaces || []).map(i => `
         <div class="sub-card">
@@ -270,7 +365,7 @@ window.ITKIT_APP = (() => {
       const sockets = (sock.sockets || []).filter(s => `${s.proto} ${s.local} ${s.remote} ${s.state} ${s.pid}`.toLowerCase().includes(q));
       $('sys-sock-body').innerHTML = sockets.slice(0, 200).map(s => `
         <tr>
-          <td><span class="pill ${s.proto === 'TCP' ? 'pill-info' : 'pill-warn'}">${esc(s.proto)}</span></td>
+          <td><span class="pill ${s.proto === 'TCP' ? 'pill-info' : 'pill-violet'}">${esc(s.proto)}</span></td>
           <td class="mono">${esc(s.local)}</td>
           <td class="mono">${esc(s.remote)}</td>
           <td class="mono">${esc(s.state)}</td>
@@ -279,11 +374,7 @@ window.ITKIT_APP = (() => {
       `).join('') || '<tr><td colspan="5" class="muted">No matching sockets.</td></tr>';
 
       $('sys-arp-body').innerHTML = (arp.entries || []).map(a => `
-        <tr>
-          <td class="mono">${esc(a.ip)}</td>
-          <td class="mono">${esc(a.mac)}</td>
-          <td>${esc(a.type)}</td>
-        </tr>
+        <tr><td class="mono">${esc(a.ip)}</td><td class="mono">${esc(a.mac)}</td><td>${esc(a.type)}</td></tr>
       `).join('') || '<tr><td colspan="3" class="muted">No ARP entries found.</td></tr>';
     } catch {}
   }
@@ -293,7 +384,7 @@ window.ITKIT_APP = (() => {
       <section id="tab-${t.id}" class="panel hidden">
         <div class="panel-head">
           <div><h2>${esc(t.title)}</h2><p>${esc(t.desc)}</p></div>
-          <span class="pill">${esc(t.pill)}</span>
+          <span class="ai-badge" style="font-size:10px;padding:3px 9px">AI</span>
         </div>
         <div class="row" style="margin-top:0">
           <button class="btn-sec" data-sample="${t.id}">Load Sample</button>
@@ -308,26 +399,19 @@ window.ITKIT_APP = (() => {
           <span id="${t.id}-metrics">0.0s · 0 tok · 0.0 tok/s</span>
         </div>
         <div class="ai-prog" id="${t.id}-prog"><i></i></div>
-        <div id="${t.id}-out" class="md-out"><span class="muted">Output will stream here with formatted Markdown &amp; copyable code blocks.</span></div>
+        <div id="${t.id}-out" class="md-out"><span class="muted">Output streams here with formatted Markdown &amp; copyable code blocks.</span></div>
       </section>
     `).join('');
   }
 
-  // IPv4 CIDR / Subnet Calculator
   function calcSubnet() {
     const raw = ($('net-cidr').value || '').trim();
     const m = raw.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\/(\d{1,2})$/);
     const out = $('subnet-res');
-    if (!m) {
-      out.innerHTML = '<div class="sub-card"><small>Error</small><b style="color:var(--err)">Use format x.x.x.x/prefix (e.g. 10.0.10.20/24)</b></div>';
-      return;
-    }
+    if (!m) { out.innerHTML = '<div class="sub-card"><small>Error</small><b style="color:var(--err)">Format: x.x.x.x/prefix</b></div>'; return; }
     const octets = m.slice(1, 5).map(Number);
     const prefix = Number(m[5]);
-    if (octets.some(o => o > 255) || prefix > 32) {
-      out.innerHTML = '<div class="sub-card"><small>Error</small><b style="color:var(--err)">Invalid IPv4 or prefix length</b></div>';
-      return;
-    }
+    if (octets.some(o => o > 255) || prefix > 32) { out.innerHTML = '<div class="sub-card"><small>Error</small><b style="color:var(--err)">Invalid IPv4/CIDR</b></div>'; return; }
     const ipInt = (((octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3]) >>> 0);
     const maskInt = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
     const netInt = (ipInt & maskInt) >>> 0;
@@ -340,10 +424,10 @@ window.ITKIT_APP = (() => {
     const last = prefix >= 31 ? bcastInt : (bcastInt - 1) >>> 0;
 
     out.innerHTML = [
-      ['Network Address', `${intToIp(netInt)}/${prefix}`],
+      ['Network', `${intToIp(netInt)}/${prefix}`],
       ['Subnet Mask', intToIp(maskInt)],
-      ['Wildcard Mask', intToIp(wildInt)],
-      ['Broadcast Address', intToIp(bcastInt)],
+      ['Wildcard', intToIp(wildInt)],
+      ['Broadcast', intToIp(bcastInt)],
       ['Usable Range', `${intToIp(first)} – ${intToIp(last)}`],
       ['Usable Hosts', usable.toLocaleString()]
     ].map(([k, v]) => `<div class="sub-card"><small>${k}</small><b>${v}</b></div>`).join('');
@@ -361,34 +445,128 @@ window.ITKIT_APP = (() => {
     const lq = ($('lq')?.value || '').toLowerCase();
     $('lb').innerHTML = LIN_CMDS.filter(x => x.join(' ').toLowerCase().includes(lq))
       .map(x => `<tr><td class="mono"><b>${esc(x[0])}</b></td><td class="muted">${esc(x[1])}</td><td><button class="btn-sec btn-sm" data-copy="${esc(x[0])}">Copy</button></td></tr>`).join('');
+  }
 
-    const kq = ($('kq')?.value || '').toLowerCase();
-    $('klist').innerHTML = KILLER_SCRIPTS.filter(x => `${x.name} ${x.tag} ${x.desc} ${x.cmd}`.toLowerCase().includes(kq))
-      .map(x => `
-        <div class="ks-card">
-          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><strong>${esc(x.name)}</strong><span class="pill">${esc(x.tag)}</span></div>
-          <div class="muted" style="font-size:12px">${esc(x.desc)}</div>
-          <pre>${esc(x.cmd)}</pre>
-          <div class="row" style="margin:0;margin-top:auto">
-            <button class="btn-sec btn-sm" data-copy="${esc(x.cmd)}">Copy</button>
-            <a class="btn-sec btn-sm" href="${esc(x.url)}" target="_blank" rel="noreferrer">GitHub</a>
-          </div>
-        </div>
+  function initUtilityBox() {
+    document.querySelectorAll('.utab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.utab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['b64', 'jwt', 'hash', 'pass', 'json', 'time'].forEach(k => {
+          $('upane-' + k).classList.toggle('hidden', k !== btn.dataset.utab);
+        });
+      });
+    });
+
+    $('u-b64-enc').onclick = () => { try { $('u-b64-out').textContent = btoa(unescape(encodeURIComponent($('u-b64-in').value))); } catch (e) { $('u-b64-out').textContent = e.message; } };
+    $('u-b64-dec').onclick = () => { try { $('u-b64-out').textContent = decodeURIComponent(escape(atob($('u-b64-in').value.trim()))); } catch (e) { $('u-b64-out').textContent = e.message; } };
+    $('u-url-enc').onclick = () => { $('u-b64-out').textContent = encodeURIComponent($('u-b64-in').value); };
+    $('u-url-dec').onclick = () => { try { $('u-b64-out').textContent = decodeURIComponent($('u-b64-in').value); } catch (e) { $('u-b64-out').textContent = e.message; } };
+
+    $('u-jwt-dec').onclick = () => {
+      try {
+        const parts = $('u-jwt-in').value.trim().split('.');
+        if (parts.length < 2) throw new Error('Invalid JWT (expected 3 dot-separated parts)');
+        const dec = s => JSON.parse(atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '=')));
+        const header = dec(parts[0]);
+        const payload = dec(parts[1]);
+        const expNote = payload.exp ? `\nEXP: ${new Date(payload.exp * 1000).toISOString()} (${payload.exp * 1000 < Date.now() ? 'EXPIRED' : 'VALID'})` : '';
+        $('u-jwt-out').textContent = `HEADER:\n${JSON.stringify(header, null, 2)}\n\nPAYLOAD:\n${JSON.stringify(payload, null, 2)}${expNote}`;
+      } catch (e) { $('u-jwt-out').textContent = `Error: ${e.message}`; }
+    };
+
+    $('u-hash-run').onclick = async () => {
+      const data = new TextEncoder().encode($('u-hash-in').value);
+      const toHex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      const [s1, s256, s512] = await Promise.all([
+        crypto.subtle.digest('SHA-1', data),
+        crypto.subtle.digest('SHA-256', data),
+        crypto.subtle.digest('SHA-512', data)
+      ]);
+      $('u-hash-out').textContent = `SHA-1:   ${toHex(s1)}\nSHA-256: ${toHex(s256)}\nSHA-512: ${toHex(s512)}`;
+    };
+
+    $('u-pw-gen').onclick = () => {
+      const len = Math.max(8, Math.min(128, Number($('u-pw-len').value) || 24));
+      const cnt = Math.max(1, Math.min(20, Number($('u-pw-cnt').value) || 5));
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*()-_=+[]{}';
+      const out = [];
+      for (let i = 0; i < cnt; i++) {
+        const arr = new Uint32Array(len);
+        crypto.getRandomValues(arr);
+        out.push(Array.from(arr, x => chars[x % chars.length]).join(''));
+      }
+      const entropy = Math.round(len * Math.log2(chars.length));
+      $('u-pw-out').textContent = `Entropy: ~${entropy} bits\n\n` + out.join('\n');
+    };
+
+    $('u-json-fmt').onclick = () => { try { $('u-json-out').textContent = JSON.stringify(JSON.parse($('u-json-in').value), null, 2); } catch (e) { $('u-json-out').textContent = `Invalid JSON: ${e.message}`; } };
+    $('u-json-min').onclick = () => { try { $('u-json-out').textContent = JSON.stringify(JSON.parse($('u-json-in').value)); } catch (e) { $('u-json-out').textContent = `Invalid JSON: ${e.message}`; } };
+
+    $('u-ts-now').onclick = () => { $('u-ts-in').value = String(Math.floor(Date.now() / 1000)); $('u-ts-conv').click(); };
+    $('u-ts-conv').onclick = () => {
+      const raw = Number($('u-ts-in').value.trim());
+      if (Number.isNaN(raw)) { $('u-ts-out').textContent = 'Enter a numeric Unix timestamp.'; return; }
+      const ms = raw > 1e12 ? raw : raw * 1000;
+      const d = new Date(ms);
+      $('u-ts-out').textContent = `UTC:   ${d.toUTCString()}\nISO:   ${d.toISOString()}\nLocal: ${d.toString()}`;
+    };
+  }
+
+  function initTlsHttp() {
+    $('btn-tls-check').addEventListener('click', async () => {
+      let host = $('tls-host').value.trim().replace(/^https?:\/\//i, '').split('/')[0];
+      const port = Number($('tls-port').value) || 443;
+      $('tls-out').textContent = `Inspecting TLS certificate for ${host}:${port}...`;
+      $('http-checks').innerHTML = '';
+      const r = await fetch('/api/sys/tls', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ host, port }) });
+      const d = await r.json();
+      if (d.error) { $('tls-summary').innerHTML = ''; $('tls-out').textContent = `Error: ${d.error}`; return; }
+      const dayColor = d.daysLeft < 14 ? 'var(--err)' : d.daysLeft < 30 ? 'var(--warn)' : 'var(--ok)';
+      $('tls-summary').innerHTML = [
+        ['Status', d.authorized ? 'TRUSTED' : (d.authError || 'UNTRUSTED'), d.authorized ? 'var(--ok)' : 'var(--err)'],
+        ['Days Remaining', `${d.daysLeft}d`, dayColor],
+        ['Protocol', d.protocol, 'var(--violet)'],
+        ['Cipher', d.cipher, 'var(--info)'],
+        ['Issuer', d.issuer?.O || d.issuer?.CN || '—', 'var(--text)'],
+        ['Handshake', `${d.latencyMs} ms`, 'var(--text)']
+      ].map(([k, v, c]) => `<div class="sub-card"><small>${k}</small><b style="color:${c}">${esc(v)}</b></div>`).join('');
+      $('tls-out').textContent = JSON.stringify({ subject: d.subject, issuer: d.issuer, validFrom: d.validFrom, validTo: d.validTo, serialNumber: d.serialNumber, fingerprint256: d.fingerprint256, san: d.san }, null, 2);
+    });
+
+    $('btn-http-check').addEventListener('click', async () => {
+      const url = $('tls-host').value.trim();
+      $('tls-out').textContent = `Checking HTTP headers for ${url}...`;
+      const r = await fetch('/api/sys/http', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+      const d = await r.json();
+      if (d.error) { $('tls-summary').innerHTML = ''; $('http-checks').innerHTML = ''; $('tls-out').textContent = `Error: ${d.error}`; return; }
+      const scCol = d.securityScore >= 80 ? 'var(--ok)' : d.securityScore >= 50 ? 'var(--warn)' : 'var(--err)';
+      $('tls-summary').innerHTML = [
+        ['HTTP Status', `${d.statusCode} ${d.statusMessage}`, d.statusCode < 400 ? 'var(--ok)' : 'var(--err)'],
+        ['Latency', `${d.latencyMs} ms`, 'var(--info)'],
+        ['HTTP Version', `HTTP/${d.httpVersion}`, 'var(--text)'],
+        ['Security Score', `${d.securityScore}%`, scCol]
+      ].map(([k, v, c]) => `<div class="sub-card"><small>${k}</small><b style="color:${c}">${esc(v)}</b></div>`).join('');
+      $('http-checks').innerHTML = (d.securityChecks || []).map(c => `
+        <div class="chk-item"><span>${esc(c.label)}</span><b style="color:${c.ok ? 'var(--ok)' : 'var(--err)'}">${c.ok ? 'PRESENT' : 'MISSING'}</b></div>
       `).join('');
+      $('tls-out').textContent = JSON.stringify(d.headers, null, 2);
+    });
   }
 
   function openCmdPalette() {
     const items = [
+      { label: 'Dashboard', tag: 'HOME', open: 'home' },
       { label: 'Packet Analyzer', tag: 'LIVE', open: 'packet' },
-      { label: 'System & Sockets', tag: 'SYS', open: 'sysmon' },
+      { label: 'System & Health', tag: 'SYS', open: 'sysmon' },
       { label: 'Net Diag & Subnet Calculator', tag: 'NET', open: 'netdiag' },
+      { label: 'TLS & HTTP Inspector', tag: 'SSL', open: 'tlshttp' },
+      { label: 'IT Utility Box', tag: 'UTIL', open: 'utils' },
       ...AI_TOOLS.map(t => ({ label: t.title, tag: 'AI', open: t.id })),
       { label: 'Servers & Playbooks', tag: 'OPS', open: 'wd-servers' },
-      { label: 'Net Audit Script (PS)', tag: 'PS', open: 'wd-net' },
-      { label: 'Ports & Services Reference', tag: 'REF', open: 'ports' },
-      { label: 'Windows CMD / PS Manual', tag: 'WIN', open: 'win' },
-      { label: 'Linux Bash / CLI Manual', tag: 'LIN', open: 'linux' },
-      { label: 'Killer Scripts Library', tag: 'PS', open: 'killer' }
+      { label: 'Ports & Services', tag: 'REF', open: 'ports' },
+      { label: 'Windows CMD / PS', tag: 'WIN', open: 'win' },
+      { label: 'Linux Bash / CLI', tag: 'LIN', open: 'linux' }
     ];
     const render = q => items.filter(i => `${i.label} ${i.tag}`.toLowerCase().includes(q.toLowerCase()))
       .map(i => `<div class="cmd-item" data-cmd-open="${i.open}"><span>${esc(i.label)}</span><span class="pill">${esc(i.tag)}</span></div>`).join('');
@@ -404,8 +582,10 @@ window.ITKIT_APP = (() => {
     openTab('search');
     const hits = [];
     if ('packet analyzer pcap tshark'.includes(term)) hits.push({ label: 'Packet Analyzer', open: 'packet' });
-    if ('system monitor cpu ram sockets arp'.includes(term)) hits.push({ label: 'Live System & Socket Monitor', open: 'sysmon' });
-    if ('ping dns port subnet cidr calculator'.includes(term)) hits.push({ label: 'Network Diagnostics', open: 'netdiag' });
+    if ('system health cpu ram disk process socket arp'.includes(term)) hits.push({ label: 'System & Health', open: 'sysmon' });
+    if ('tls ssl certificate http header hsts csp'.includes(term)) hits.push({ label: 'TLS & HTTP Inspector', open: 'tlshttp' });
+    if ('base64 jwt hash sha password json epoch unix utility'.includes(term)) hits.push({ label: 'IT Utility Box', open: 'utils' });
+    if ('ping dns port subnet cidr calculator'.includes(term)) hits.push({ label: 'Net Diag & Subnet Calculator', open: 'netdiag' });
     AI_TOOLS.forEach(t => { if (`${t.title} ${t.desc}`.toLowerCase().includes(term)) hits.push({ label: `AI: ${t.title}`, open: t.id }); });
     PLAYBOOKS.forEach(p => { if (`${p[0]} ${p[1]}`.toLowerCase().includes(term)) hits.push({ label: `PLAYBOOK: ${p[0]}`, open: 'wd-servers' }); });
     WIN_CMDS.forEach(x => { if (x.join(' ').toLowerCase().includes(term)) hits.push({ label: `WIN: ${x[0]}`, copy: x[0] }); });
@@ -421,8 +601,9 @@ window.ITKIT_APP = (() => {
 
   function init() {
     renderAiPanels();
+    initUtilityBox();
+    initTlsHttp();
 
-    // Server Ops
     let wdServers = JSON.parse(localStorage.getItem('itkit_wd_srv') || '[{"name":"localhost","host":"127.0.0.1","mode":"Local"}]');
     const renderServers = () => {
       $('wd-srv-list').innerHTML = wdServers.map((s, i) => `
@@ -438,27 +619,11 @@ window.ITKIT_APP = (() => {
       localStorage.setItem('itkit_wd_srv', JSON.stringify(wdServers));
       renderServers();
     });
-    PLAYBOOKS.forEach((p, i) => {
-      const o = document.createElement('option');
-      o.value = i; o.textContent = p[0];
-      $('wd-pb').appendChild(o);
-    });
+    PLAYBOOKS.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.textContent = p[0]; $('wd-pb').appendChild(o); });
     const showPb = () => { $('wd-pb-code').textContent = PLAYBOOKS[Number($('wd-pb').value) || 0][1]; };
     $('wd-pb').addEventListener('change', showPb);
     showPb();
 
-    const buildNetPs = () => {
-      const port = $('wd-port').value.trim();
-      const sec = Number($('wd-sec').value) || 0;
-      const filt = port ? ` | Where-Object { $_.LocalPort -eq ${port} -or $_.RemotePort -eq ${port} }` : '';
-      const pkt = sec > 0 ? `\npktmon filter remove; ${port ? `pktmon filter add -p ${port}; ` : ''}pktmon start --etw -m real-time -o $env:TEMP\\itkit.etl; Start-Sleep -Seconds ${sec}; pktmon stop` : '';
-      $('wd-net-code').textContent = `Get-NetTCPConnection${filt} | Select-Object -First 40 LocalAddress,LocalPort,RemoteAddress,RemotePort,State,OwningProcess | Format-Table -AutoSize\nGet-NetNeighbor -AddressFamily IPv4 | Where-Object State -ne "Unreachable" | Format-Table -AutoSize${pkt}`;
-    };
-    $('wd-port').addEventListener('input', buildNetPs);
-    $('wd-sec').addEventListener('input', buildNetPs);
-    buildNetPs();
-
-    // Diagnostics actions
     $('btn-ping-host').addEventListener('click', async () => {
       const host = $('net-host').value.trim();
       $('net-diag-out').textContent = `Pinging ${host}...`;
@@ -467,15 +632,12 @@ window.ITKIT_APP = (() => {
       if (d.error) { $('net-diag-out').textContent = `Error: ${d.error}`; return; }
       $('net-diag-out').textContent = `Host: ${d.host} | Sent: ${d.sent} | Recv: ${d.received} | Loss: ${d.lossPct}% | Avg: ${d.avgMs ?? 'n/a'} ms (Min ${d.minMs ?? '-'} / Max ${d.maxMs ?? '-'})\n\n${d.raw}`;
     });
-
     $('btn-dns-host').addEventListener('click', async () => {
       const host = $('net-host').value.trim();
       $('net-diag-out').textContent = `Resolving DNS for ${host}...`;
       const r = await fetch('/api/sys/dns', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ host, type: 'ALL' }) });
-      const d = await r.json();
-      $('net-diag-out').textContent = JSON.stringify(d, null, 2);
+      $('net-diag-out').textContent = JSON.stringify(await r.json(), null, 2);
     });
-
     $('btn-port-check').addEventListener('click', async () => {
       const host = $('net-host').value.trim();
       const ports = $('net-ports').value.split(',').map(x => Number(x.trim())).filter(Boolean);
@@ -494,17 +656,14 @@ window.ITKIT_APP = (() => {
     $('sys-send-ai').addEventListener('click', async () => {
       const r = await fetch('/api/sys/sockets');
       const d = await r.json();
-      const lines = (d.sockets || []).slice(0, 60).map(s => `${s.proto} ${s.local} -> ${s.remote} ${s.state} PID=${s.pid}`).join('\n');
       openTab('ai-net');
-      $('ai-net-in').value = lines;
+      $('ai-net-in').value = (d.sockets || []).slice(0, 60).map(s => `${s.proto} ${s.local} -> ${s.remote} ${s.state} PID=${s.pid}`).join('\n');
       showToast('Loaded live sockets into AI Audit', 'ok');
     });
 
-    // Tables filters
-    ['pq', 'wq', 'lq', 'kq'].forEach(id => $(id)?.addEventListener('input', renderTables));
+    ['pq', 'wq', 'lq'].forEach(id => $(id)?.addEventListener('input', renderTables));
     renderTables();
 
-    // Global events
     $('btn-search').addEventListener('click', searchAll);
     $('q').addEventListener('keydown', e => { if (e.key === 'Enter') searchAll(); });
     $('btn-ping').addEventListener('click', pingOllama);
@@ -530,77 +689,48 @@ window.ITKIT_APP = (() => {
       const copyEl = e.target.closest('[data-copy]');
       if (copyEl) { cp(copyEl.dataset.copy, copyEl); return; }
       const copyCode = e.target.closest('[data-copy-code]');
-      if (copyCode) {
-        const pre = copyCode.closest('.code-block')?.querySelector('pre');
-        if (pre) cp(pre.textContent, copyCode);
-        return;
-      }
+      if (copyCode) { const pre = copyCode.closest('.code-block')?.querySelector('pre'); if (pre) cp(pre.textContent, copyCode); return; }
       const copyOut = e.target.closest('[data-copy-out]');
-      if (copyOut) {
-        const el = $(copyOut.dataset.copyOut);
-        cp(el?.dataset.raw || el?.textContent || '', copyOut);
-        return;
-      }
+      if (copyOut) { const el = $(copyOut.dataset.copyOut); cp(el?.dataset.raw || el?.textContent || '', copyOut); return; }
       const targetEl = e.target.closest('[data-target]');
-      if (targetEl) {
-        const el = $(targetEl.dataset.target);
-        cp(el?.textContent || el?.value || '', targetEl);
-        return;
-      }
+      if (targetEl) { const el = $(targetEl.dataset.target); cp(el?.textContent || el?.value || '', targetEl); return; }
       const exportMd = e.target.closest('[data-export-md]');
       if (exportMd) {
         const id = exportMd.dataset.exportMd;
         const raw = $(id + '-out')?.dataset.raw || '';
         if (!raw) { showToast('Nothing to export yet.', 'warn'); return; }
-        const blob = new Blob([raw], { type: 'text/markdown' });
         const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
+        a.href = URL.createObjectURL(new Blob([raw], { type: 'text/markdown' }));
         a.download = `itkit-${id}.md`;
         a.click();
         return;
       }
       const sampleEl = e.target.closest('[data-sample]');
-      if (sampleEl) {
-        const t = AI_TOOLS.find(x => x.id === sampleEl.dataset.sample);
-        if (t) $(t.id + '-in').value = t.sample;
-        return;
-      }
+      if (sampleEl) { const t = AI_TOOLS.find(x => x.id === sampleEl.dataset.sample); if (t) $(t.id + '-in').value = t.sample; return; }
       const runEl = e.target.closest('[data-run]');
       if (runEl) {
         const t = AI_TOOLS.find(x => x.id === runEl.dataset.run);
         if (!t) return;
         const text = $(t.id + '-in').value.trim();
         if (!text) { showToast('Enter input or click Load Sample first.', 'warn'); return; }
-        streamOllama({
-          prompt: `${t.prompt}\n\n${text}`,
-          outEl: $(t.id + '-out'),
-          phaseEl: $(t.id + '-phase'),
-          metricsEl: $(t.id + '-metrics'),
-          progEl: $(t.id + '-prog'),
-          renderMarkdown: true
-        });
+        streamOllama({ prompt: `${t.prompt}\n\n${text}`, outEl: $(t.id + '-out'), phaseEl: $(t.id + '-phase'), metricsEl: $(t.id + '-metrics'), progEl: $(t.id + '-prog'), renderMarkdown: true });
         return;
       }
       if (e.target.closest('[data-stop]')) { stopAi(); return; }
       const delSrv = e.target.closest('[data-del-srv]');
-      if (delSrv) {
-        wdServers.splice(Number(delSrv.dataset.delSrv), 1);
-        localStorage.setItem('itkit_wd_srv', JSON.stringify(wdServers));
-        renderServers();
-      }
+      if (delSrv) { wdServers.splice(Number(delSrv.dataset.delSrv), 1); localStorage.setItem('itkit_wd_srv', JSON.stringify(wdServers)); renderServers(); }
     });
 
-    // Boot polling
     pingOllama();
     refreshStandby();
     refreshOverview();
+    refreshDisksHome();
     setInterval(refreshStandby, 5000);
-    setInterval(refreshOverview, 3000);
+    setInterval(refreshOverview, 2000);
+    setInterval(refreshDisksHome, 15000);
 
-    // Initialize Packet Analyzer module
     window.ITKIT_PA?.init?.();
 
-    // Optional URL deep-link (?tab=packet, ?tab=netdiag, ?tab=sysmon, etc.)
     const initialTab = new URLSearchParams(window.location.search).get('tab');
     if (initialTab) openTab(initialTab);
   }

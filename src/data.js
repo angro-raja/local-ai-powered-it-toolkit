@@ -9,16 +9,10 @@ window.ITKIT_DATA = {
       prompt: 'You are a senior SRE / sysadmin. Analyze these logs in clear structured Markdown: 1) Severity & Summary, 2) Root Cause per error, 3) Exact remediation commands, 4) Prevention.'
     },
     {
-      id: 'ai-net', title: 'Socket & ARP Security Audit', pill: 'NETSEC', btn: 'Audit Traffic',
+      id: 'ai-net', title: 'Socket & ARP Audit', pill: 'NETSEC', btn: 'Audit Traffic',
       desc: 'Spot suspicious sockets, unusual ports, PIDs, and ARP anomalies.',
       sample: "TCP 10.0.10.20:51234 -> 203.0.113.42:4444 SYN_SENT PID=4912\nTCP 0.0.0.0:3389 -> 0.0.0.0:0 LISTENING PID=1120\nARP 10.0.10.1 -> aa:bb:cc:dd:ee:01 dynamic\nARP 10.0.10.20 -> ff:ff:ff:ff:ff:ff static",
       prompt: 'You are a network security engineer. Audit these sockets/ARP entries in Markdown: highlight risks, suspicious ports/PIDs, and give safe verification commands.'
-    },
-    {
-      id: 'ai-health', title: 'Monitoring Report', pill: 'HEALTH', btn: 'Generate Report',
-      desc: 'Summarize CPU, RAM, disk, ZFS, and service bottlenecks.',
-      sample: "/dev/sda1 50G 49G 512M 99% /\nMem: 16Gi total, 14.8Gi used, 310Mi free\nzpool status tank: DEGRADED (nvme1n1 checksum: 14)\nsystemctl --failed: certbot.service failed",
-      prompt: 'Write a concise server health report in Markdown: overall risk level, bottlenecks, immediate fixes, and follow-up monitoring recommendations.'
     },
     {
       id: 'ai-cfg', title: 'Config & Security Audit', pill: 'CONFIG', btn: 'Audit Config',
@@ -39,13 +33,7 @@ window.ITKIT_DATA = {
       prompt: 'Generate accurate, safe firewall rules in Markdown for both Linux (UFW + nftables) and Windows (New-NetFirewallRule PowerShell), including rollback notes.'
     },
     {
-      id: 'ai-postmortem', title: 'Incident Post-Mortem', pill: 'REPORT', btn: 'Draft Report',
-      desc: 'Turn rough incident notes and logs into an executive post-mortem.',
-      sample: "19:12 nginx failed after TLS cert renewal. 19:14 port 443 held by caddy. 19:18 caddy stopped, nginx reloaded, service healthy.",
-      prompt: 'Write a concise, blameless incident post-mortem in Markdown with: Executive Summary, Impact, Timeline, Root Cause, Resolution, and Action Items.'
-    },
-    {
-      id: 'ai-explain', title: 'CLI Command Explainer', pill: 'EXPLAIN', btn: 'Explain',
+      id: 'ai-explain', title: 'CLI Explainer', pill: 'EXPLAIN', btn: 'Explain',
       desc: 'Break down complex flags, risk level, and safer dry-run alternatives.',
       sample: "find /var/log -type f -name '*.log' -mtime +14 -delete",
       prompt: 'Explain this CLI command in Markdown: 1) Plain-English summary, 2) Every flag explained, 3) Risk level, 4) Safer dry-run alternative.'

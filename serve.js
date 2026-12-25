@@ -119,6 +119,20 @@ const server = http.createServer(async (req, res) => {
       const body = await readJson(req);
       return sendJson(res, 200, await sys.scanPorts(body.host, body.ports));
     }
+    if (req.method === 'GET' && pathname === '/api/sys/disks') {
+      return sendJson(res, 200, { disks: await sys.getDisks() });
+    }
+    if (req.method === 'GET' && pathname === '/api/sys/processes') {
+      return sendJson(res, 200, { processes: await sys.getTopProcesses() });
+    }
+    if (req.method === 'POST' && pathname === '/api/sys/tls') {
+      const body = await readJson(req);
+      return sendJson(res, 200, await sys.inspectTls(body.host, body.port));
+    }
+    if (req.method === 'POST' && pathname === '/api/sys/http') {
+      const body = await readJson(req);
+      return sendJson(res, 200, await sys.inspectHttp(body.url));
+    }
 
     // --- Wireshark-style Packet Analyzer API ---
     if (req.method === 'GET' && pathname === '/api/capture/status') {

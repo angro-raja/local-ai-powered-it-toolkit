@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ITKit v3.0 — AI IT Toolkit &amp; Packet Analyzer</title>
+  <title>ITKit v3.0 — IT Operations Powerhouse</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -19,7 +19,7 @@
           <div class="brand-mark">&gt;/</div>
           <div>
             <h1>ITKit</h1>
-            <div class="brand-sub">Local IT Toolkit</div>
+            <div class="brand-sub">IT Ops Powerhouse</div>
           </div>
         </div>
         <span class="ver-badge">v3.0</span>
@@ -32,12 +32,20 @@
     </button>
 
     <details class="nav-group" open>
-      <summary><span class="sum-left">Network</span><span class="chev">&rsaquo;</span></summary>
+      <summary><span class="sum-left">Monitor</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn active" data-open="home"><span class="lbl">Dashboard</span></button>
         <button class="nav-btn" data-open="packet"><span class="lbl"><i class="nav-dot" id="nav-pa-dot"></i>Packet Analyzer</span></button>
-        <button class="nav-btn" data-open="sysmon"><span class="lbl">System &amp; Sockets</span></button>
+        <button class="nav-btn" data-open="sysmon"><span class="lbl">System &amp; Health</span></button>
+      </div>
+    </details>
+
+    <details class="nav-group" open>
+      <summary><span class="sum-left">Network &amp; Tools</span><span class="chev">&rsaquo;</span></summary>
+      <div class="nav-body">
         <button class="nav-btn" data-open="netdiag"><span class="lbl">Net Diag &amp; Subnet</span></button>
+        <button class="nav-btn" data-open="tlshttp"><span class="lbl">TLS &amp; HTTP Inspector</span></button>
+        <button class="nav-btn" data-open="utils"><span class="lbl">IT Utility Box</span></button>
       </div>
     </details>
 
@@ -46,7 +54,6 @@
       <div class="nav-body">
         <button class="nav-btn" data-open="ai-logs"><span class="lbl">Log &amp; Error Analysis</span></button>
         <button class="nav-btn" data-open="ai-net"><span class="lbl">Socket &amp; ARP Audit</span></button>
-        <button class="nav-btn" data-open="ai-health"><span class="lbl">Monitoring Report</span></button>
         <button class="nav-btn" data-open="ai-cfg"><span class="lbl">Config &amp; Security Audit</span></button>
       </div>
     </details>
@@ -56,20 +63,17 @@
       <div class="nav-body">
         <button class="nav-btn" data-open="ai-script"><span class="lbl">Script Generator</span></button>
         <button class="nav-btn" data-open="ai-fw"><span class="lbl">Firewall Rules</span></button>
-        <button class="nav-btn" data-open="ai-postmortem"><span class="lbl">Incident Post-Mortem</span></button>
         <button class="nav-btn" data-open="ai-explain"><span class="lbl">CLI Explainer</span></button>
       </div>
     </details>
 
     <details class="nav-group">
-      <summary><span class="sum-left">Ops &amp; Reference</span><span class="chev">&rsaquo;</span></summary>
+      <summary><span class="sum-left">Reference</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn" data-open="wd-servers"><span class="lbl">Servers &amp; Playbooks</span></button>
-        <button class="nav-btn" data-open="wd-net"><span class="lbl">Net Audit Script (PS)</span></button>
         <button class="nav-btn" data-open="ports"><span class="lbl">Ports &amp; Services</span></button>
         <button class="nav-btn" data-open="win"><span class="lbl">Windows CMD / PS</span></button>
         <button class="nav-btn" data-open="linux"><span class="lbl">Linux Bash / CLI</span></button>
-        <button class="nav-btn" data-open="killer"><span class="lbl">Killer Scripts</span></button>
       </div>
     </details>
 
@@ -101,76 +105,92 @@
       <div class="panel-head">
         <div>
           <h2>Operations Console</h2>
-          <p>Local, zero-dependency IT toolkit with Packet Analyzer, live telemetry, network diagnostics, and Ollama AI.</p>
+          <p>Live host telemetry, packet analysis, TLS/HTTP inspection, IT utilities, and local Ollama AI.</p>
         </div>
         <span class="pill pill-ok">LOCAL &amp; PRIVATE</span>
       </div>
 
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">CPU Load</div>
-          <div class="kpi-val" id="home-cpu-val">—</div>
-          <div class="kpi-sub" id="home-cpu-sub">Sampling host...</div>
-          <div class="kpi-bar"><i id="home-cpu-bar" style="width:0%"></i></div>
+      <!-- Radial Gauges + Live Dual Sparkline + Disk Usage -->
+      <div class="mon-grid">
+        <div class="gauge-card">
+          <svg class="gauge-svg" viewBox="0 0 100 100">
+            <circle class="gauge-bg" cx="50" cy="50" r="40" />
+            <circle class="gauge-val" id="g-cpu-ring" cx="50" cy="50" r="40" stroke="#e11d48" stroke-dasharray="251.33" stroke-dashoffset="251.33" />
+            <text class="gauge-text" id="g-cpu-txt" x="50" y="55" text-anchor="middle">—</text>
+          </svg>
+          <div class="gauge-lbl">CPU Load</div>
+          <div class="gauge-sub" id="home-cpu-sub">Sampling...</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Memory Usage</div>
-          <div class="kpi-val" id="home-ram-val">—</div>
-          <div class="kpi-sub" id="home-ram-sub">Reading memory...</div>
-          <div class="kpi-bar"><i id="home-ram-bar" style="width:0%"></i></div>
+
+        <div class="gauge-card">
+          <svg class="gauge-svg" viewBox="0 0 100 100">
+            <circle class="gauge-bg" cx="50" cy="50" r="40" />
+            <circle class="gauge-val" id="g-ram-ring" cx="50" cy="50" r="40" stroke="#38bdf8" stroke-dasharray="251.33" stroke-dashoffset="251.33" />
+            <text class="gauge-text" id="g-ram-txt" x="50" y="55" text-anchor="middle">—</text>
+          </svg>
+          <div class="gauge-lbl">Memory</div>
+          <div class="gauge-sub" id="home-ram-sub">Reading...</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Active Sockets</div>
-          <div class="kpi-val" id="home-net-val">—</div>
-          <div class="kpi-sub" id="home-net-sub">Live TCP/UDP table</div>
+
+        <div class="chart-card">
+          <div class="chart-head">
+            <span>Live Telemetry (60s)</span>
+            <span class="chart-legend">
+              <span><i style="background:#ff2e55"></i>CPU</span>
+              <span><i style="background:#38bdf8"></i>RAM</span>
+            </span>
+          </div>
+          <canvas id="mon-spark"></canvas>
+          <div class="sock-bar" id="home-sock-bar"></div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:10.5px;color:var(--muted)" id="home-net-sub">Sockets: —</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Local AI Engine</div>
-          <div class="kpi-val" id="home-ai-val" style="font-size:17px">Checking...</div>
-          <div class="kpi-sub" id="home-ai-sub">Ollama 127.0.0.1:11434</div>
+
+        <div class="chart-card" style="justify-content:flex-start">
+          <div class="chart-head"><span>Storage Volumes</span><span id="home-ai-badge" class="pill pill-ok" style="padding:1px 7px;font-size:9px">AI</span></div>
+          <div class="disk-list" id="home-disks"><span class="muted mono" style="font-size:11px">Loading drives...</span></div>
         </div>
       </div>
 
       <div class="hub-sec">
-        <h3 class="hub-title">Network</h3>
+        <h3 class="hub-title">Powerhouse Tools</h3>
         <div class="hub-grid">
           <button class="hub-card featured" data-open="packet">
             <div class="hub-card-top"><strong>Packet Analyzer</strong><span class="pill">LIVE</span></div>
-            <span>Clean 3-pane packet inspection, dissection tree, hex/ASCII dump, display filters, stream view, .pcap import/export, and AI packet audit.</span>
+            <span>Clean 3-pane packet inspection, dissection tree, hex/ASCII dump, display filters, stream view, .pcap import/export, and AI audit.</span>
+          </button>
+          <button class="hub-card" data-open="tlshttp">
+            <div class="hub-card-top"><strong>TLS &amp; HTTP Inspector</strong><span class="pill pill-violet">SSL</span></div>
+            <span>Cert expiry, SANs, cipher, HTTP latency &amp; security headers score.</span>
+          </button>
+          <button class="hub-card" data-open="utils">
+            <div class="hub-card-top"><strong>IT Utility Box</strong><span class="pill pill-info">OFFLINE</span></div>
+            <span>Base64, JWT decoder, SHA-256/512 hash, Password gen, JSON &amp; Epoch.</span>
           </button>
           <button class="hub-card" data-open="sysmon">
-            <div class="hub-card-top"><strong>System &amp; Sockets</strong></div>
-            <span>Interfaces, active TCP/UDP sockets with PIDs, and ARP cache.</span>
+            <div class="hub-card-top"><strong>System &amp; Health</strong><span class="pill pill-ok">HOST</span></div>
+            <span>Disks, top RAM processes, interfaces, TCP/UDP sockets &amp; ARP cache.</span>
           </button>
           <button class="hub-card" data-open="netdiag">
-            <div class="hub-card-top"><strong>Net Diag &amp; Subnet</strong></div>
-            <span>Ping latency, DNS lookup, TCP port check, and IPv4 CIDR calculator.</span>
+            <div class="hub-card-top"><strong>Net Diag &amp; Subnet</strong><span class="pill pill-info">NET</span></div>
+            <span>Ping latency, DNS lookup, TCP port check &amp; IPv4 CIDR calculator.</span>
           </button>
         </div>
       </div>
 
       <div class="hub-sec">
-        <h3 class="hub-title">Diagnostics <span class="ai-badge">AI</span></h3>
+        <h3 class="hub-title">AI Workspace <span class="ai-badge">AI</span></h3>
         <div class="hub-grid">
           <button class="hub-card" data-open="ai-logs"><strong>Log &amp; Error Analysis</strong><span>Root cause, severity &amp; fix commands</span></button>
           <button class="hub-card" data-open="ai-net"><strong>Socket &amp; ARP Audit</strong><span>Connection &amp; neighbor anomaly triage</span></button>
-          <button class="hub-card" data-open="ai-health"><strong>Monitoring Report</strong><span>CPU, RAM, disk &amp; ZFS risk brief</span></button>
           <button class="hub-card" data-open="ai-cfg"><strong>Config &amp; Security Audit</strong><span>SSHD, Nginx, UFW &amp; Compose hardening</span></button>
-        </div>
-      </div>
-
-      <div class="hub-sec">
-        <h3 class="hub-title">Automation <span class="ai-badge">AI</span></h3>
-        <div class="hub-grid">
           <button class="hub-card" data-open="ai-script"><strong>Script Generator</strong><span>PowerShell &amp; Bash automation</span></button>
           <button class="hub-card" data-open="ai-fw"><strong>Firewall Rules</strong><span>UFW, nftables &amp; Windows Firewall</span></button>
-          <button class="hub-card" data-open="ai-postmortem"><strong>Incident Post-Mortem</strong><span>Structured timeline &amp; action items</span></button>
           <button class="hub-card" data-open="ai-explain"><strong>CLI Explainer</strong><span>Flag breakdown &amp; safe dry-runs</span></button>
         </div>
       </div>
     </section>
 
-    <!-- PACKET ANALYZER (CLEAN 3-PANE) -->
+    <!-- PACKET ANALYZER -->
     <section id="tab-packet" class="panel hidden">
       <div class="panel-head">
         <div>
@@ -234,7 +254,6 @@
       <div class="proto-bar" id="pa-proto-bar"></div>
       <div id="pa-proto-legend" class="pa-legend"></div>
 
-      <!-- Pane 1: Packet List -->
       <div class="pa-list-wrap" id="pa-list-wrap">
         <table class="pa-table">
           <thead>
@@ -252,7 +271,6 @@
         </table>
       </div>
 
-      <!-- Panes 2 & 3: Details Tree + Hex/ASCII -->
       <div class="pa-bottom">
         <div class="pa-pane">
           <div class="pa-pane-title">Packet Details</div>
@@ -264,7 +282,6 @@
         </div>
       </div>
 
-      <!-- Optional AI Audit Drawer -->
       <div id="pa-ai-wrap" class="hidden" style="margin-top:14px">
         <div class="ai-status-bar">
           <span><b id="pa-ai-phase">Ready</b></span>
@@ -274,16 +291,29 @@
       </div>
     </section>
 
-    <!-- SYSTEM & SOCKET MONITOR -->
+    <!-- SYSTEM & HEALTH -->
     <section id="tab-sysmon" class="panel hidden">
       <div class="panel-head">
         <div>
-          <h2>System &amp; Sockets</h2>
-          <p>Real-time local network interfaces, TCP/UDP sockets with PIDs, and ARP neighbor cache.</p>
+          <h2>System &amp; Health</h2>
+          <p>Live storage drives, top memory processes, network interfaces, active sockets, and ARP table.</p>
         </div>
         <div class="row" style="margin:0">
           <button class="btn-sec btn-sm" id="sys-refresh">Refresh</button>
-          <button class="btn btn-sm" id="sys-send-ai">Audit with AI</button>
+          <button class="btn btn-sm" id="sys-send-ai">Audit Sockets with AI</button>
+        </div>
+      </div>
+
+      <div class="g2" style="margin-bottom:18px">
+        <div>
+          <h3 class="hub-title">Storage Volumes</h3>
+          <div id="sys-disks" class="sub-card"><div class="disk-list" id="sys-disk-list">Loading...</div></div>
+        </div>
+        <div>
+          <h3 class="hub-title">Top Processes (RAM)</h3>
+          <div class="table-wrap" style="max-height:190px;overflow-y:auto">
+            <table><thead><tr><th>Name</th><th>PID</th><th>CPU</th><th>RAM</th></tr></thead><tbody id="sys-proc-body"></tbody></table>
+          </div>
         </div>
       </div>
 
@@ -294,7 +324,7 @@
         <h3 class="hub-title" style="margin:0">Active TCP / UDP Sockets</h3>
         <input id="sys-sock-filter" placeholder="Filter by port, IP, state, PID..." style="max-width:280px" />
       </div>
-      <div class="table-wrap" style="max-height:300px;overflow-y:auto;margin-bottom:18px">
+      <div class="table-wrap" style="max-height:280px;overflow-y:auto;margin-bottom:18px">
         <table>
           <thead><tr><th>Proto</th><th>Local Address</th><th>Remote Address</th><th>State</th><th>PID</th></tr></thead>
           <tbody id="sys-sock-body"></tbody>
@@ -302,7 +332,7 @@
       </div>
 
       <h3 class="hub-title">ARP Neighbor Table</h3>
-      <div class="table-wrap" style="max-height:220px;overflow-y:auto">
+      <div class="table-wrap" style="max-height:210px;overflow-y:auto">
         <table>
           <thead><tr><th>IP Address</th><th>MAC Address</th><th>Type</th></tr></thead>
           <tbody id="sys-arp-body"></tbody>
@@ -310,7 +340,7 @@
       </div>
     </section>
 
-    <!-- NETWORK DIAGNOSTICS & SUBNET CALCULATOR -->
+    <!-- NETWORK DIAGNOSTICS & SUBNET -->
     <section id="tab-netdiag" class="panel hidden">
       <div class="panel-head">
         <div>
@@ -344,10 +374,114 @@
       </div>
     </section>
 
-    <!-- AI TOOL PANELS (rendered dynamically) -->
+    <!-- TLS & HTTP INSPECTOR -->
+    <section id="tab-tlshttp" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>TLS &amp; HTTP Inspector</h2>
+          <p>Verify SSL/TLS certificates, expiration days, cipher suites, and HTTP security headers.</p>
+        </div>
+        <span class="pill pill-violet">SSL / HTTP</span>
+      </div>
+
+      <div class="g3">
+        <div>
+          <label>Hostname or URL</label>
+          <input id="tls-host" value="github.com" placeholder="e.g. github.com or https://example.com" />
+        </div>
+        <div>
+          <label>TLS Port</label>
+          <input id="tls-port" type="number" value="443" min="1" max="65535" />
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:8px">
+          <button class="btn" id="btn-tls-check">Inspect TLS</button>
+          <button class="btn-sec" id="btn-http-check">Check HTTP Headers</button>
+        </div>
+      </div>
+
+      <div id="tls-summary" class="subnet-res" style="margin-top:14px"></div>
+      <div id="http-checks" class="chk-grid"></div>
+      <div id="tls-out" class="out" style="margin-top:12px">Enter a domain and click Inspect TLS or Check HTTP Headers.</div>
+    </section>
+
+    <!-- IT UTILITY BOX (100% OFFLINE) -->
+    <section id="tab-utils" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>IT Utility Box</h2>
+          <p>Instant offline tools for sysadmins — Base64, URL, JWT decoder, SHA hashes, Password gen, JSON &amp; Unix time.</p>
+        </div>
+        <span class="pill pill-ok">100% OFFLINE</span>
+      </div>
+
+      <div class="utab-bar">
+        <button class="utab active" data-utab="b64">Base64 / URL</button>
+        <button class="utab" data-utab="jwt">JWT Decoder</button>
+        <button class="utab" data-utab="hash">Hash (SHA)</button>
+        <button class="utab" data-utab="pass">Password Gen</button>
+        <button class="utab" data-utab="json">JSON Format</button>
+        <button class="utab" data-utab="time">Unix Time</button>
+      </div>
+
+      <div id="upane-b64">
+        <textarea id="u-b64-in" placeholder="Enter text, Base64 string, or URL..."></textarea>
+        <div class="row">
+          <button class="btn btn-sm" id="u-b64-enc">Base64 Encode</button>
+          <button class="btn-sec btn-sm" id="u-b64-dec">Base64 Decode</button>
+          <button class="btn-sec btn-sm" id="u-url-enc">URL Encode</button>
+          <button class="btn-sec btn-sm" id="u-url-dec">URL Decode</button>
+          <button class="btn-sec btn-sm" data-target="u-b64-out">Copy</button>
+        </div>
+        <div id="u-b64-out" class="out"></div>
+      </div>
+
+      <div id="upane-jwt" class="hidden">
+        <textarea id="u-jwt-in" placeholder="Paste JWT token (eyJhbGciOi...)"></textarea>
+        <div class="row"><button class="btn btn-sm" id="u-jwt-dec">Decode JWT</button></div>
+        <div id="u-jwt-out" class="out"></div>
+      </div>
+
+      <div id="upane-hash" class="hidden">
+        <textarea id="u-hash-in" placeholder="Enter string to hash with Web Crypto..."></textarea>
+        <div class="row"><button class="btn btn-sm" id="u-hash-run">Compute SHA-1 / SHA-256 / SHA-512</button></div>
+        <div id="u-hash-out" class="out"></div>
+      </div>
+
+      <div id="upane-pass" class="hidden">
+        <div class="g3">
+          <div><label>Length</label><input id="u-pw-len" type="number" min="8" max="128" value="24" /></div>
+          <div><label>Count</label><input id="u-pw-cnt" type="number" min="1" max="20" value="5" /></div>
+          <div style="display:flex;align-items:flex-end"><button class="btn btn-sm" id="u-pw-gen">Generate Secure Passwords</button></div>
+        </div>
+        <div id="u-pw-out" class="out"></div>
+      </div>
+
+      <div id="upane-json" class="hidden">
+        <textarea id="u-json-in" placeholder='{"hello":"world","ports":[22,443]}'></textarea>
+        <div class="row">
+          <button class="btn btn-sm" id="u-json-fmt">Pretty Format</button>
+          <button class="btn-sec btn-sm" id="u-json-min">Minify</button>
+          <button class="btn-sec btn-sm" data-target="u-json-out">Copy</button>
+        </div>
+        <div id="u-json-out" class="out"></div>
+      </div>
+
+      <div id="upane-time" class="hidden">
+        <div class="g2">
+          <div><label>Unix Timestamp (seconds or ms)</label><input id="u-ts-in" placeholder="e.g. 1766680000" /></div>
+          <div style="display:flex;align-items:flex-end;gap:8px">
+            <button class="btn btn-sm" id="u-ts-conv">Convert</button>
+            <button class="btn-sec btn-sm" id="u-ts-now">Use Now</button>
+          </div>
+        </div>
+        <div id="u-ts-out" class="out"></div>
+      </div>
+    </section>
+
+    <!-- AI TOOL PANELS -->
     <div id="ai-panels"></div>
 
-    <!-- OPS & REFERENCE -->
+    <!-- REFERENCE -->
     <section id="tab-wd-servers" class="panel hidden">
       <div class="panel-head">
         <div><h2>Servers &amp; Playbooks</h2><p>Persistent inventory (localStorage) with copyable WinRM / SSH / Local playbooks.</p></div>
@@ -365,19 +499,6 @@
         <button class="btn-sec" data-target="wd-pb-code">Copy Playbook</button>
       </div>
       <div class="code-block"><pre id="wd-pb-code"></pre></div>
-    </section>
-
-    <section id="tab-wd-net" class="panel hidden">
-      <div class="panel-head">
-        <div><h2>Net Audit Script (PowerShell)</h2><p>Generate PowerShell socket, ARP, and optional <code>pktmon</code> capture scripts.</p></div>
-        <span class="pill">POWERSHELL</span>
-      </div>
-      <div class="g3">
-        <div><label>Filter Port (optional)</label><input id="wd-port" placeholder="443" /></div>
-        <div><label>pktmon seconds (0 = off)</label><input id="wd-sec" type="number" min="0" max="60" value="0" /></div>
-        <div style="display:flex;align-items:flex-end"><button class="btn" data-target="wd-net-code">Copy Script</button></div>
-      </div>
-      <div class="code-block" style="margin-top:12px"><pre id="wd-net-code"></pre></div>
     </section>
 
     <section id="tab-ports" class="panel hidden">
@@ -398,23 +519,12 @@
       <div class="table-wrap"><table><thead><tr><th>Command</th><th>Description</th><th style="width:80px"></th></tr></thead><tbody id="lb"></tbody></table></div>
     </section>
 
-    <section id="tab-killer" class="panel hidden">
-      <div class="panel-head"><div><h2>Killer Scripts</h2><p>Curated Windows PowerShell scripts from SteveTheKiller/killer-scripts.</p></div><span class="pill">POWERSHELL</span></div>
-      <div class="row" style="margin-top:0">
-        <a class="btn-sec" href="https://github.com/SteveTheKiller/killer-scripts" target="_blank" rel="noreferrer">Open Repo</a>
-        <button class="btn-sec" data-copy="git clone https://github.com/SteveTheKiller/killer-scripts.git">Copy git clone</button>
-      </div>
-      <input id="kq" placeholder="Filter scripts..." />
-      <div id="klist" class="ks-grid"></div>
-    </section>
-
     <section id="tab-search" class="panel hidden">
       <div class="panel-head"><div><h2>Search Results</h2><p>Matching tools, playbooks, ports, and commands.</p></div><span class="pill">SEARCH</span></div>
       <div id="search-res"></div>
     </section>
   </main>
 
-  <!-- Modal -->
   <div id="modal-backdrop" class="modal-backdrop hidden">
     <div class="modal">
       <div class="modal-head">

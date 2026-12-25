@@ -2,9 +2,9 @@
 
 window.ITKIT_PA = (() => {
   const PROTO_COLORS = {
-    HTTP: '#5ec49f', DNS: '#e79abb', TLS: '#c2487c', QUIC: '#a83668',
-    TCP: '#8e7380', UDP: '#d79cb6', ARP: '#e2b165', ICMP: '#931a4b',
-    ICMPv6: '#931a4b', SSH: '#61162a', SMB2: '#c99352', ALERT: '#f06d8a'
+    HTTP: '#34d399', DNS: '#38bdf8', TLS: '#a78bfa', QUIC: '#8b5cf6',
+    TCP: '#94a3b8', UDP: '#67e8f9', ARP: '#fbbf24', ICMP: '#e11d48',
+    ICMPv6: '#e11d48', SSH: '#818cf8', SMB2: '#fb923c', ALERT: '#ff3b64'
   };
 
   let allPackets = [];
