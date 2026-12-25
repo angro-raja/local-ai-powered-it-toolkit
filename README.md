@@ -17,18 +17,6 @@
 
 ---
 
-## Color-Coded Categories
-
-| Category | Accent | Tools |
-| :--- | :--- | :--- |
-| **Overview** | Crimson (`#ff476c`) | Dashboard, System & Health |
-| **Network** | Sky (`#38bdf8`) | Packet Analyzer, Net Diag & Subnet, TLS & HTTP Inspector, Socket & ARP Audit |
-| **Security & Logs** | Amber (`#fbbf24`) | Log & Error Analysis, Config & Security Audit, Firewall Rules |
-| **Ops & Utilities** | Violet (`#a78bfa`) | IT Utility Box, Script Generator, CLI Explainer, Servers & Playbooks |
-| **Reference** | Emerald (`#34d399`) | Ports & Services, Windows CMD (60+), Linux BASH (67+) |
-
----
-
 ## Screenshots
 
 ### Operations Console (Dashboard)

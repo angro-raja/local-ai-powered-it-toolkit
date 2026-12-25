@@ -33,7 +33,7 @@
   --orb-2: rgba(159, 18, 57, 0.22);
   --orb-3: rgba(76, 5, 25, 0.30);
 
-  /* Clean multi-color semantics & unified category palette */
+  /* Clean multi-color semantics (used sparingly for data readability) */
   --ok: #34d399;
   --ok-bg: rgba(52, 211, 153, 0.12);
   --ok-line: rgba(52, 211, 153, 0.38);
@@ -47,13 +47,6 @@
   --info-bg: rgba(56, 189, 248, 0.11);
   --info-line: rgba(56, 189, 248, 0.34);
   --violet: #a78bfa;
-
-  /* Category accents */
-  --c-overview: #ff476c;
-  --c-net: #38bdf8;
-  --c-sec: #fbbf24;
-  --c-ops: #a78bfa;
-  --c-ref: #34d399;
 
   /* Typography & Radii */
   --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -234,47 +227,6 @@ details.nav-group {
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   overflow: hidden;
-  --cat: var(--accent);
-}
-details.nav-group.cat-overview { --cat: var(--c-overview); }
-details.nav-group.cat-net      { --cat: var(--c-net); }
-details.nav-group.cat-sec      { --cat: var(--c-sec); }
-details.nav-group.cat-ops      { --cat: var(--c-ops); }
-details.nav-group.cat-ref      { --cat: var(--c-ref); }
-details.nav-group[open] > summary {
-  color: var(--cat);
-  border-bottom: 1px solid var(--line);
-}
-details.nav-group > summary .sum-left::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--cat);
-  box-shadow: 0 0 8px var(--cat);
-  flex-shrink: 0;
-}
-details.nav-group .nav-btn.active {
-  background: color-mix(in srgb, var(--cat) 18%, transparent);
-  border-color: color-mix(in srgb, var(--cat) 52%, transparent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-/* Dashboard Category Colors */
-.hub-sec.cat-net { --cat: var(--c-net); }
-.hub-sec.cat-sec { --cat: var(--c-sec); }
-.hub-sec.cat-ops { --cat: var(--c-ops); }
-.hub-sec.cat-ref { --cat: var(--c-ref); }
-.hub-sec[class*="cat-"] .hub-title { color: var(--cat); }
-.hub-card[class*="cat-"] { border-left: 3px solid var(--cat); }
-.hub-card.cat-net { --cat: var(--c-net); }
-.hub-card.cat-sec { --cat: var(--c-sec); }
-.hub-card.cat-ops { --cat: var(--c-ops); }
-.hub-card.cat-overview { --cat: var(--c-overview); }
-.hub-card[class*="cat-"]:hover {
-  border-color: color-mix(in srgb, var(--cat) 60%, transparent);
-  background: linear-gradient(155deg, color-mix(in srgb, var(--cat) 16%, transparent), rgba(20, 11, 16, 0.64));
-  box-shadow: 0 12px 26px color-mix(in srgb, var(--cat) 16%, transparent), inset 0 1px 0 rgba(255,255,255,0.12);
 }
 details.nav-group > summary {
   list-style: none;
