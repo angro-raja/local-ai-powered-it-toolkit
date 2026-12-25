@@ -5,6 +5,7 @@
         Title="ITKit v3.0 — IT Ops Powerhouse"
         Width="1440" Height="900"
         MinWidth="980" MinHeight="640"
+        WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
         Background="#0C070A">
     <Grid Background="#0C070A">
