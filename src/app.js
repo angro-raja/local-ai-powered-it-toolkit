@@ -384,7 +384,7 @@ window.ITKIT_APP = (() => {
       <section id="tab-${t.id}" class="panel hidden">
         <div class="panel-head">
           <div><h2>${esc(t.title)}</h2><p>${esc(t.desc)}</p></div>
-          <span class="ai-badge" style="font-size:10px;padding:3px 9px">AI</span>
+          <span class="pill">${esc(t.pill)}</span>
         </div>
         <div class="row" style="margin-top:0">
           <button class="btn-sec" data-sample="${t.id}">Load Sample</button>
@@ -433,18 +433,48 @@ window.ITKIT_APP = (() => {
     ].map(([k, v]) => `<div class="sub-card"><small>${k}</small><b>${v}</b></div>`).join('');
   }
 
+  let winCat = 'All';
+  let linCat = 'All';
+
+  function renderCategoryChips(targetId, items, activeCat, onPick) {
+    const el = $(targetId);
+    if (!el) return;
+    const cats = ['All', ...new Set(items.map(x => x[2]).filter(Boolean))];
+    el.innerHTML = cats.map(c => `<span class="chip ${c === activeCat ? 'active' : ''}" data-cat="${esc(c)}">${esc(c)}</span>`).join('');
+    el.querySelectorAll('[data-cat]').forEach(ch => ch.onclick = () => onPick(ch.dataset.cat));
+  }
+
   function renderTables() {
     const pq = ($('pq')?.value || '').toLowerCase();
     $('pb').innerHTML = PORTS.filter(p => p.join(' ').toLowerCase().includes(pq))
       .map(p => `<tr><td class="mono"><b>${p[0]}</b></td><td><span class="pill pill-info">${p[1]}</span></td><td><b>${p[2]}</b></td><td class="muted">${p[3]}</td></tr>`).join('');
 
+    renderCategoryChips('win-cats', WIN_CMDS, winCat, c => { winCat = c; renderTables(); });
     const wq = ($('wq')?.value || '').toLowerCase();
-    $('wb').innerHTML = WIN_CMDS.filter(x => x.join(' ').toLowerCase().includes(wq))
-      .map(x => `<tr><td class="mono"><b>${esc(x[0])}</b></td><td class="muted">${esc(x[1])}</td><td><button class="btn-sec btn-sm" data-copy="${esc(x[0])}">Copy</button></td></tr>`).join('');
+    const wList = WIN_CMDS.filter(x => (winCat === 'All' || x[2] === winCat) && x.join(' ').toLowerCase().includes(wq));
+    if ($('win-count')) $('win-count').textContent = `${wList.length} / ${WIN_CMDS.length} commands`;
+    $('wb').innerHTML = wList.map(x => `
+      <tr>
+        <td><span class="shell-tag ${x[3] === 'PS' ? 'shell-ps' : 'shell-cmd'}">${esc(x[3] || 'CMD')}</span></td>
+        <td class="cmd-cell"><b>${esc(x[0])}</b></td>
+        <td class="muted">${esc(x[1])}</td>
+        <td><span class="cat-tag">${esc(x[2] || '')}</span></td>
+        <td><button class="btn-sec btn-sm" data-copy="${esc(x[0])}">Copy</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="5" class="muted" style="text-align:center;padding:18px">No matching commands.</td></tr>';
 
+    renderCategoryChips('lin-cats', LIN_CMDS, linCat, c => { linCat = c; renderTables(); });
     const lq = ($('lq')?.value || '').toLowerCase();
-    $('lb').innerHTML = LIN_CMDS.filter(x => x.join(' ').toLowerCase().includes(lq))
-      .map(x => `<tr><td class="mono"><b>${esc(x[0])}</b></td><td class="muted">${esc(x[1])}</td><td><button class="btn-sec btn-sm" data-copy="${esc(x[0])}">Copy</button></td></tr>`).join('');
+    const lList = LIN_CMDS.filter(x => (linCat === 'All' || x[2] === linCat) && x.join(' ').toLowerCase().includes(lq));
+    if ($('lin-count')) $('lin-count').textContent = `${lList.length} / ${LIN_CMDS.length} commands`;
+    $('lb').innerHTML = lList.map(x => `
+      <tr>
+        <td class="cmd-cell"><b>${esc(x[0])}</b></td>
+        <td class="muted">${esc(x[1])}</td>
+        <td><span class="cat-tag">${esc(x[2] || '')}</span></td>
+        <td><button class="btn-sec btn-sm" data-copy="${esc(x[0])}">Copy</button></td>
+      </tr>
+    `).join('') || '<tr><td colspan="4" class="muted" style="text-align:center;padding:18px">No matching commands.</td></tr>';
   }
 
   function initUtilityBox() {
@@ -565,8 +595,8 @@ window.ITKIT_APP = (() => {
       ...AI_TOOLS.map(t => ({ label: t.title, tag: 'AI', open: t.id })),
       { label: 'Servers & Playbooks', tag: 'OPS', open: 'wd-servers' },
       { label: 'Ports & Services', tag: 'REF', open: 'ports' },
-      { label: 'Windows CMD / PS', tag: 'WIN', open: 'win' },
-      { label: 'Linux Bash / CLI', tag: 'LIN', open: 'linux' }
+      { label: 'Windows CMD', tag: 'WIN', open: 'win' },
+      { label: 'Linux BASH', tag: 'LIN', open: 'linux' }
     ];
     const render = q => items.filter(i => `${i.label} ${i.tag}`.toLowerCase().includes(q.toLowerCase()))
       .map(i => `<div class="cmd-item" data-cmd-open="${i.open}"><span>${esc(i.label)}</span><span class="pill">${esc(i.tag)}</span></div>`).join('');

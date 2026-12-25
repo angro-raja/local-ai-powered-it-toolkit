@@ -50,19 +50,19 @@
     <details class="nav-group" open>
       <summary><span class="sum-left">Network</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
-        <button class="nav-btn" data-open="packet"><span class="lbl">Packet Analyzer</span><span class="ai-badge">AI</span></button>
+        <button class="nav-btn" data-open="packet"><span class="lbl">Packet Analyzer</span></button>
         <button class="nav-btn" data-open="netdiag"><span class="lbl">Net Diag &amp; Subnet</span></button>
         <button class="nav-btn" data-open="tlshttp"><span class="lbl">TLS &amp; HTTP Inspector</span></button>
-        <button class="nav-btn" data-open="ai-net"><span class="lbl">Socket &amp; ARP Audit</span><span class="ai-badge">AI</span></button>
+        <button class="nav-btn" data-open="ai-net"><span class="lbl">Socket &amp; ARP Audit</span></button>
       </div>
     </details>
 
     <details class="nav-group" open>
       <summary><span class="sum-left">Security &amp; Logs</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
-        <button class="nav-btn" data-open="ai-logs"><span class="lbl">Log &amp; Error Analysis</span><span class="ai-badge">AI</span></button>
-        <button class="nav-btn" data-open="ai-cfg"><span class="lbl">Config &amp; Security Audit</span><span class="ai-badge">AI</span></button>
-        <button class="nav-btn" data-open="ai-fw"><span class="lbl">Firewall Rules</span><span class="ai-badge">AI</span></button>
+        <button class="nav-btn" data-open="ai-logs"><span class="lbl">Log &amp; Error Analysis</span></button>
+        <button class="nav-btn" data-open="ai-cfg"><span class="lbl">Config &amp; Security Audit</span></button>
+        <button class="nav-btn" data-open="ai-fw"><span class="lbl">Firewall Rules</span></button>
       </div>
     </details>
 
@@ -70,18 +70,18 @@
       <summary><span class="sum-left">Ops &amp; Utilities</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn" data-open="utils"><span class="lbl">IT Utility Box</span></button>
-        <button class="nav-btn" data-open="ai-script"><span class="lbl">Script Generator</span><span class="ai-badge">AI</span></button>
-        <button class="nav-btn" data-open="ai-explain"><span class="lbl">CLI Explainer</span><span class="ai-badge">AI</span></button>
+        <button class="nav-btn" data-open="ai-script"><span class="lbl">Script Generator</span></button>
+        <button class="nav-btn" data-open="ai-explain"><span class="lbl">CLI Explainer</span></button>
         <button class="nav-btn" data-open="wd-servers"><span class="lbl">Servers &amp; Playbooks</span></button>
       </div>
     </details>
 
-    <details class="nav-group">
+    <details class="nav-group" open>
       <summary><span class="sum-left">Reference</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
         <button class="nav-btn" data-open="ports"><span class="lbl">Ports &amp; Services</span></button>
-        <button class="nav-btn" data-open="win"><span class="lbl">Windows CMD / PS</span></button>
-        <button class="nav-btn" data-open="linux"><span class="lbl">Linux Bash / CLI</span></button>
+        <button class="nav-btn" data-open="win"><span class="lbl">Windows CMD</span></button>
+        <button class="nav-btn" data-open="linux"><span class="lbl">Linux BASH</span></button>
       </div>
     </details>
 
@@ -163,7 +163,7 @@
         <h3 class="hub-title">Network</h3>
         <div class="hub-grid">
           <button class="hub-card featured" data-open="packet">
-            <div class="hub-card-top"><strong>Packet Analyzer</strong><span class="ai-badge">AI</span></div>
+            <div class="hub-card-top"><strong>Packet Analyzer</strong></div>
             <span>Clean 3-pane packet inspection, dissection tree, hex/ASCII dump, display filters, stream view, .pcap import/export, and AI audit.</span>
           </button>
           <button class="hub-card" data-open="tlshttp">
@@ -175,7 +175,7 @@
             <span>Ping latency, DNS lookup, TCP port check &amp; IPv4 CIDR calculator.</span>
           </button>
           <button class="hub-card" data-open="ai-net">
-            <div class="hub-card-top"><strong>Socket &amp; ARP Audit</strong><span class="ai-badge">AI</span></div>
+            <div class="hub-card-top"><strong>Socket &amp; ARP Audit</strong></div>
             <span>Connection &amp; neighbor anomaly triage</span>
           </button>
         </div>
@@ -186,11 +186,11 @@
         <div class="hub-grid">
           <button class="hub-card" data-open="sysmon"><div class="hub-card-top"><strong>System &amp; Health</strong><span class="pill pill-ok">HOST</span></div><span>Disks, top RAM processes, sockets &amp; ARP</span></button>
           <button class="hub-card" data-open="utils"><div class="hub-card-top"><strong>IT Utility Box</strong><span class="pill pill-info">OFFLINE</span></div><span>Base64, JWT, SHA hash, Pass gen, JSON &amp; Epoch</span></button>
-          <button class="hub-card" data-open="ai-logs"><div class="hub-card-top"><strong>Log &amp; Error Analysis</strong><span class="ai-badge">AI</span></div><span>Root cause, severity &amp; fix commands</span></button>
-          <button class="hub-card" data-open="ai-cfg"><div class="hub-card-top"><strong>Config &amp; Security Audit</strong><span class="ai-badge">AI</span></div><span>SSHD, Nginx, UFW &amp; Compose hardening</span></button>
-          <button class="hub-card" data-open="ai-script"><div class="hub-card-top"><strong>Script Generator</strong><span class="ai-badge">AI</span></div><span>PowerShell &amp; Bash automation</span></button>
-          <button class="hub-card" data-open="ai-fw"><div class="hub-card-top"><strong>Firewall Rules</strong><span class="ai-badge">AI</span></div><span>UFW, nftables &amp; Windows Firewall</span></button>
-          <button class="hub-card" data-open="ai-explain"><div class="hub-card-top"><strong>CLI Explainer</strong><span class="ai-badge">AI</span></div><span>Flag breakdown &amp; safe dry-runs</span></button>
+          <button class="hub-card" data-open="ai-logs"><div class="hub-card-top"><strong>Log &amp; Error Analysis</strong></div><span>Root cause, severity &amp; fix commands</span></button>
+          <button class="hub-card" data-open="ai-cfg"><div class="hub-card-top"><strong>Config &amp; Security Audit</strong></div><span>SSHD, Nginx, UFW &amp; Compose hardening</span></button>
+          <button class="hub-card" data-open="ai-script"><div class="hub-card-top"><strong>Script Generator</strong></div><span>PowerShell &amp; Bash automation</span></button>
+          <button class="hub-card" data-open="ai-fw"><div class="hub-card-top"><strong>Firewall Rules</strong></div><span>UFW, nftables &amp; Windows Firewall</span></button>
+          <button class="hub-card" data-open="ai-explain"><div class="hub-card-top"><strong>CLI Explainer</strong></div><span>Flag breakdown &amp; safe dry-runs</span></button>
         </div>
       </div>
     </section>
@@ -513,15 +513,17 @@
     </section>
 
     <section id="tab-win" class="panel hidden">
-      <div class="panel-head"><div><h2>Windows CMD / PowerShell</h2><p>Quick copyable sysadmin commands.</p></div><span class="pill">WINDOWS</span></div>
-      <input id="wq" placeholder="Search Windows commands..." style="margin-bottom:12px" />
-      <div class="table-wrap"><table><thead><tr><th>Command</th><th>Description</th><th style="width:80px"></th></tr></thead><tbody id="wb"></tbody></table></div>
+      <div class="panel-head"><div><h2>Windows CMD &amp; PowerShell</h2><p>60+ battle-tested commands for networking, repair, storage, processes, AD/security, firewall &amp; packages.</p></div><span class="pill pill-info">WINDOWS</span></div>
+      <input id="wq" placeholder="Search command, description, category, or shell (CMD / PS)..." style="margin-bottom:10px" />
+      <div class="ref-meta"><div class="pa-chips" id="win-cats"></div><span class="ref-count" id="win-count"></span></div>
+      <div class="table-wrap" style="max-height:60vh;overflow-y:auto"><table><thead><tr><th style="width:68px">Shell</th><th>Command</th><th>Description</th><th style="width:104px">Category</th><th style="width:76px"></th></tr></thead><tbody id="wb"></tbody></table></div>
     </section>
 
     <section id="tab-linux" class="panel hidden">
-      <div class="panel-head"><div><h2>Linux Bash / CLI</h2><p>Quick copyable sysadmin &amp; packet capture commands.</p></div><span class="pill">LINUX</span></div>
-      <input id="lq" placeholder="Search Linux commands..." style="margin-bottom:12px" />
-      <div class="table-wrap"><table><thead><tr><th>Command</th><th>Description</th><th style="width:80px"></th></tr></thead><tbody id="lb"></tbody></table></div>
+      <div class="panel-head"><div><h2>Linux BASH &amp; CLI</h2><p>65+ essential commands for networking, systemd, logs, disks/ZFS, processes, security, Docker &amp; pipes.</p></div><span class="pill pill-ok">LINUX</span></div>
+      <input id="lq" placeholder="Search command, description, or category..." style="margin-bottom:10px" />
+      <div class="ref-meta"><div class="pa-chips" id="lin-cats"></div><span class="ref-count" id="lin-count"></span></div>
+      <div class="table-wrap" style="max-height:60vh;overflow-y:auto"><table><thead><tr><th>Command</th><th>Description</th><th style="width:104px">Category</th><th style="width:76px"></th></tr></thead><tbody id="lb"></tbody></table></div>
     </section>
 
     <section id="tab-search" class="panel hidden">

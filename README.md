@@ -1,80 +1,137 @@
 <p align="center">
-  <img src="docs/logo.svg" width="84" height="84" alt="ITKit Net Radar Logo" />
+  <img src="docs/logo.svg" width="88" height="88" alt="ITKit Net Radar Logo" />
 </p>
 
-<h1 align="center">ITKit v3.0 — Native Windows IT Ops Powerhouse</h1>
+<h1 align="center">ITKit v3.0 — Native Windows IT Operations Powerhouse</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.0.0-e11d48?style=flat-square" />
-  <img src="https://img.shields.io/badge/app-ITKIT.exe%20(.NET%208)-ff2e55?style=flat-square" />
+  <img src="https://img.shields.io/badge/version-3.1.0-e11d48?style=flat-square" />
+  <img src="https://img.shields.io/badge/desktop-ITKIT.exe%20(.NET%208)-ff2e55?style=flat-square" />
   <img src="https://img.shields.io/badge/UI-WebView2%20Crimson%20Glass-9f1239?style=flat-square" />
-  <img src="https://img.shields.io/badge/AI-Ollama%20Local%20LLM-a78bfa?style=flat-square" />
+  <img src="https://img.shields.io/badge/size-1.5%20MB%20single--file-a78bfa?style=flat-square" />
   <img src="https://img.shields.io/badge/privacy-100%25%20local-34d399?style=flat-square" />
   <img src="https://img.shields.io/badge/license-MIT-4c0519?style=flat-square" />
 </p>
 
-**ITKit v3.0** is now a **standalone native Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2** — featuring the **Net Radar** app icon, a deep **Crimson Liquid Glass UI**, all frontend & backend assets embedded inside a single **1.5 MB executable**, and optional **100% local Ollama AI**.
-
-No Node.js required for the desktop app! Just launch **`ITKIT.exe`**.
+**ITKit** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. Every UI asset and backend service is compiled into a single **1.5 MB executable** with the **Net Radar** icon — no Node.js required.
 
 ---
 
 ## Screenshots
 
-### Operations Console (Radial Gauges, Live Telemetry & Storage Volumes)
-![ITKit v3.0 Dashboard](docs/screenshots/dashboard.png)
+### Operations Console (Dashboard)
+![ITKit Dashboard](docs/screenshots/dashboard.png)
 
-### Packet Analyzer (3-Pane Inspector & Real `.pcap` Support)
-![ITKit v3.0 Packet Analyzer](docs/screenshots/packet-analyzer.png)
+### Packet Analyzer (3-Pane Inspector & `.pcap` Support)
+![ITKit Packet Analyzer](docs/screenshots/packet-analyzer.png)
+
+### Windows CMD & PowerShell Reference (60+ Commands)
+![ITKit Windows CMD Reference](docs/screenshots/win-cmd.png)
+
+### Linux BASH & CLI Reference (67+ Commands)
+![ITKit Linux BASH Reference](docs/screenshots/linux-bash.png)
 
 ### System & Health
-![ITKit v3.0 System & Health](docs/screenshots/sysmon.png)
+![ITKit System & Health](docs/screenshots/sysmon.png)
 
 ### Network Diagnostics & IPv4 Subnet Calculator
-![ITKit v3.0 Network Diagnostics](docs/screenshots/netdiag.png)
+![ITKit Network Diagnostics](docs/screenshots/netdiag.png)
 
 ---
 
-## Install Desktop App (`ITKIT.exe`) — 1-Line PowerShell
+## Install Desktop App (`ITKIT.exe`)
 
-Downloads `ITKIT.exe` from GitHub, creates a **Desktop shortcut** with the **Net Radar** icon, and registers the `itkit` command:
+Run this single line in **PowerShell** — it downloads `ITKIT.exe`, creates a **Desktop shortcut** (`ITKit.lnk`) with the **Net Radar** icon, and registers the `itkit` CLI command:
 
 ```powershell
 iex ((curl.exe -sSL 'https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/install.ps1') -join "`n")
 ```
 
-Or download [`release/ITKIT.exe`](release/ITKIT.exe) directly and double-click it.
+Or download [`release/ITKIT.exe`](release/ITKIT.exe) directly and double-click it. It always opens **maximized** (filling the screen while keeping the taskbar visible).
 
 ### Requirements
-- Windows 10 / 11 (x64)
-- [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) *(usually already installed on modern Windows dev machines)*
-- Microsoft Edge WebView2 Runtime *(built into Windows 11)*
-- **Ollama** (optional — only needed for tools with the **`AI`** badge)
+- **Windows 10 / 11** (x64)
+- **[.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)**
+- **Microsoft Edge WebView2 Runtime** *(built into Windows 11)*
+- **Ollama** *(optional — used for local AI analysis features)*
 
 ---
 
-## Features & Tool Categories
+## Tool Overview
 
-| Category | Tools |
-| :--- | :--- |
-| **Overview** | **Dashboard** (SVG CPU/RAM radial gauges, 60s dual sparkline, socket breakdown, disk usage bars) · **System & Health** (drives, top RAM processes, interfaces, sockets, ARP) |
-| **Network** | **Packet Analyzer** `AI` (3-pane inspector, display filters, hex/ASCII dump, stream view, `.pcap` import/export, live sockets & simulated lab) · **Net Diag & Subnet** (Ping, DNS, TCP port check, IPv4 CIDR) · **TLS & HTTP Inspector** (SSL cert expiry, cipher, security headers score) · **Socket & ARP Audit** `AI` |
-| **Security & Logs** | **Log & Error Analysis** `AI` · **Config & Security Audit** `AI` · **Firewall Rules** `AI` |
-| **Ops & Utilities** | **IT Utility Box** (offline Base64/URL, JWT decoder, SHA-1/256/512, Password generator, JSON formatter, Unix timestamp) · **Script Generator** `AI` · **CLI Explainer** `AI` · **Servers & Playbooks** |
-| **Reference** | **Ports & Services** · **Windows CMD / PS** · **Linux Bash / CLI** |
+| Category | Tool | What It Does |
+| :--- | :--- | :--- |
+| **Overview** | **Dashboard** | SVG radial gauges for CPU & RAM, 60s dual telemetry sparkline, active socket breakdown bar, and live storage volume meters. |
+| | **System & Health** | Storage drives, top RAM processes, network interfaces, filterable active TCP/UDP sockets with PIDs, and ARP neighbor cache. |
+| **Network** | **Packet Analyzer** | Clean 3-pane packet inspector (Packet List, Dissection Tree, Hex/ASCII Dump), display filter engine, live throughput sparkline, Follow Stream, Top Talkers stats, real `.pcap` import/export, Live Sockets mode, Simulated Lab mode, and optional Ollama packet audit. |
+| | **Net Diag & Subnet** | Native Ping (4x), DNS lookup, TCP port connectivity checker, and instant IPv4 CIDR / Subnet calculator. |
+| | **TLS & HTTP Inspector** | SSL/TLS certificate inspection (expiry days, trust status, issuer, protocol, cipher, SHA-256 fingerprint) and HTTP security header scoring (`HSTS`, `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`). |
+| | **Socket & ARP Audit** | Analyze suspicious sockets, ports, PIDs, and ARP cache anomalies using local Ollama. |
+| **Security & Logs** | **Log & Error Analysis** | Root cause, severity, and exact remediation commands from pasted logs. |
+| | **Config & Security Audit** | Review SSHD, Nginx, UFW, Docker Compose, or firewall configurations with hardened replacements. |
+| | **Firewall Rules** | Generate safe UFW, nftables, and Windows Firewall (`New-NetFirewallRule`) rules. |
+| **Ops & Utilities** | **IT Utility Box** | 100% offline Base64/URL encode & decode, JWT decoder (with expiry check), SHA-1/256/512 hash generator, secure password generator with entropy calculation, JSON formatter/minifier, and Unix timestamp converter. |
+| | **Script Generator** | Generate clean PowerShell or Bash automation scripts. |
+| | **CLI Explainer** | Flag-by-flag breakdown, risk level, and safe dry-run alternatives. |
+| | **Servers & Playbooks** | Persistent server inventory (`localStorage`) with copyable WinRM / SSH / Local playbooks. |
+| **Reference** | **Ports & Services** | Searchable TCP/UDP port reference table. |
+| | **Windows CMD** | **60+ categorized commands** with `CMD` / `PS` badges, category filter chips (*Network, System, Storage, Processes, Security, Firewall, Packages*), instant search, and one-click Copy. |
+| | **Linux BASH** | **67+ categorized commands** with category filter chips (*Network, Systemd, Storage, Processes, Security, Docker, Files*), instant search, and one-click Copy. |
 
 ---
 
-## Build `ITKIT.exe` from Source
+## Architecture
+
+```text
+local-ai-powered-it-toolkit/
+├── release/
+│   └── ITKIT.exe              # Ready-to-run single-file desktop app (win-x64)
+├── desktop/
+│   ├── ITKIT.csproj           # .NET 8 WPF + WebView2 project (embeds src/ & icon)
+│   ├── ITKIT.ico              # Multi-resolution Net Radar icon (16–256px)
+│   ├── MainWindow.xaml(.cs)   # Maximized dark crimson desktop shell
+│   ├── LocalServer.cs         # Native C# HTTP/SSE backend (Win32 CPU/RAM, TLS, HTTP, Ollama proxy)
+│   └── PcapCodec.cs           # Native C# Ethernet/IP/TCP/UDP/ICMP/DNS/HTTP/TLS & PCAP codec
+├── src/
+│   ├── index.html             # Workspace layout
+│   ├── styles.css             # Deep Crimson Glass design system
+│   ├── data.js                # 60+ Windows CMD, 67+ Linux BASH, ports, playbooks & prompts
+│   ├── packet-analyzer.js     # 3-pane packet inspector, display filter engine & sparkline
+│   └── app.js                 # Telemetry gauges, diagnostics, TLS/HTTP, utility box & Markdown
+├── docs/
+│   ├── logo.svg               # Net Radar vector logo
+│   └── screenshots/           # Application screenshots
+├── scripts/
+│   ├── install.ps1            # 1-line Windows desktop installer
+│   └── uninstall.ps1          # Clean uninstaller
+└── serve.js + lib/            # Optional cross-platform Node.js server fallback
+```
+
+---
+
+## Build from Source
 
 ```powershell
 cd desktop
 dotnet publish ITKIT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 ```
 
-The Node.js fallback server (`npm start` → `node serve.js`) is also still included in the repository for cross-platform development.
+### Optional: Install Local AI (Ollama)
+
+```powershell
+winget install Ollama.Ollama
+ollama pull qwen3.5:9b
+```
+
+ITKit automatically discovers all models installed in your local Ollama instance and includes a **15-minute idle standby** (click the `STANDBY` pill to unload immediately).
 
 ---
+
+## Keyboard Shortcuts
+
+- **`Ctrl + K`** — Quick Jump Command Palette
+- **`Esc`** — Close open modal / palette
+- **`Enter`** — Search globally across tools, commands, ports & playbooks
 
 ## Uninstall
 

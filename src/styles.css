@@ -143,15 +143,19 @@ aside.rail {
   backdrop-filter: blur(30px) saturate(150%);
   -webkit-backdrop-filter: blur(30px) saturate(150%);
   border-right: 1px solid var(--line);
-  padding: 18px 13px 14px;
+  padding: 16px 12px 14px;
   display: flex;
   flex-direction: column;
-  gap: 9px;
+  gap: 8px;
   overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  height: 100vh;
 }
 
 .brand {
-  padding: 4px 6px 14px;
+  flex-shrink: 0;
+  padding: 4px 6px 13px;
   border-bottom: 1px solid var(--line);
   cursor: pointer;
   user-select: none;
@@ -187,6 +191,7 @@ aside.rail {
 }
 
 .cmd-trigger {
+  flex-shrink: 0;
   width: 100%;
   display: flex;
   align-items: center;
@@ -217,6 +222,7 @@ aside.rail {
 }
 
 details.nav-group {
+  flex-shrink: 0;
   background: rgba(33, 21, 29, 0.42);
   border: 1px solid var(--line);
   border-radius: var(--r-md);
@@ -314,6 +320,7 @@ details.nav-group[open] > summary .chev { transform: rotate(90deg); }
 @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
 
 .rail-foot {
+  flex-shrink: 0;
   margin-top: auto;
   padding-top: 10px;
   border-top: 1px solid var(--line);
@@ -836,6 +843,21 @@ details.layer[open] > summary { border-bottom: 1px solid rgba(232, 160, 190, 0.0
   font-family: var(--font-mono);
   font-size: 11px;
   overflow-x: auto;
+}
+
+/* Reference Command Cards */
+.ref-meta { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.ref-count { font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-left: auto; }
+.cmd-cell { font-family: var(--font-mono); font-size: 12px; color: #f6e7ee; word-break: break-word; }
+.shell-tag {
+  display: inline-block; font-family: var(--font-mono); font-size: 9.5px; font-weight: 700;
+  padding: 2px 6px; border-radius: 5px; letter-spacing: 0.04em;
+}
+.shell-cmd { color: #fbbf24; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.32); }
+.shell-ps { color: #38bdf8; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.32); }
+.cat-tag {
+  display: inline-block; font-family: var(--font-mono); font-size: 9.5px; color: var(--muted);
+  padding: 2px 7px; border-radius: 999px; background: rgba(255,225,238,0.06); border: 1px solid var(--line);
 }
 
 /* Modal / Command Palette */
