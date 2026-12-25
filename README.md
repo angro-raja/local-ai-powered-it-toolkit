@@ -84,7 +84,7 @@ local-ai-powered-it-toolkit/
 No Git required, works on **all** Node/npm versions (including npm 12+, avoids `EALLOWGIT` / `EALLOWREMOTE`):
 
 ```powershell
-irm https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/install.ps1 | iex
+iex ((curl.exe -sSL 'https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/install.ps1') -join "`n")
 ```
 
 Then simply run in any **cmd** or **PowerShell** window:
@@ -136,7 +136,7 @@ ITKit v3.0 automatically discovers **all** models installed in your local Ollama
 ## Clean Uninstall
 
 ```powershell
-irm https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/uninstall.ps1 | iex
+iex ((curl.exe -sSL 'https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/uninstall.ps1') -join "`n")
 ```
 
 ---
