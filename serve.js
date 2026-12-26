@@ -10,7 +10,7 @@ const { PacketCaptureManager } = require('./lib/capture');
 const { OllamaProxy } = require('./lib/ollama');
 const sys = require('./lib/system');
 
-const VERSION = '3.2.0';
+const VERSION = '3.3.0';
 const SRC_DIR = path.join(__dirname, 'src');
 const LISTEN_HOST = process.env.ITKIT_HOST || '127.0.0.1';
 const LISTEN_PORT = Number(process.env.ITKIT_PORT || 8765);

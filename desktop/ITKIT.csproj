@@ -6,8 +6,8 @@
     <AssemblyName>ITKIT</AssemblyName>
     <RootNamespace>ITKIT</RootNamespace>
     <ApplicationIcon>ITKIT.ico</ApplicationIcon>
-    <Version>3.2.0</Version>
-    <Product>ITKit v3.2</Product>
+    <Version>3.3.0</Version>
+    <Product>ITKit - v3.3</Product>
     <Authors>angro-raja</Authors>
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

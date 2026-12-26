@@ -2,10 +2,10 @@
   <img src="docs/logo.svg" width="88" height="88" alt="ITKit Net Radar Logo" />
 </p>
 
-<h1 align="center">ITKit v3.2</h1>
+<h1 align="center">ITKit - v3.3</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.2.0-e11d48?style=flat-square" />
+  <img src="https://img.shields.io/badge/version-3.3.0-e11d48?style=flat-square" />
   <img src="https://img.shields.io/badge/desktop-ITKIT.exe%20(.NET%208)-ff2e55?style=flat-square" />
   <img src="https://img.shields.io/badge/UI-WebView2%20Crimson%20Glass-9f1239?style=flat-square" />
   <img src="https://img.shields.io/badge/size-1.5%20MB%20single--file-a78bfa?style=flat-square" />
@@ -13,7 +13,7 @@
   <img src="https://img.shields.io/badge/license-MIT-4c0519?style=flat-square" />
 </p>
 
-**ITKit v3.2** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. Every UI asset and backend service is compiled into a single **1.5 MB executable** with the **Net Radar** icon — no Node.js or external capture drivers required.
+**ITKit - v3.3** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. Every UI asset and backend service is compiled into a single **1.5 MB executable** with the **Net Radar** icon — no Node.js or external capture drivers required.
 
 ---
 
