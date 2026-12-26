@@ -87,7 +87,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Ambient Botanical Burgundy Background */
+/* Ambient Botanical Crimson + Soft Slate-Rose Depth */
 .bg-mesh {
   position: fixed;
   inset: 0;
@@ -95,10 +95,11 @@ body {
   pointer-events: none;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 68% 58% at 12% 8%, var(--orb-1), transparent 62%),
-    radial-gradient(ellipse 62% 56% at 88% 88%, var(--orb-2), transparent 64%),
-    radial-gradient(ellipse 56% 48% at 52% 28%, var(--orb-3), transparent 66%),
-    linear-gradient(160deg, #1b0f17 0%, #120b10 55%, #0e080c 100%);
+    radial-gradient(ellipse 68% 58% at 10% 6%, rgba(225, 29, 72, 0.25), transparent 62%),
+    radial-gradient(ellipse 58% 52% at 92% 90%, rgba(136, 19, 55, 0.24), transparent 64%),
+    radial-gradient(ellipse 46% 42% at 78% 12%, rgba(167, 139, 250, 0.08), transparent 64%),
+    radial-gradient(ellipse 50% 42% at 48% 50%, rgba(56, 189, 248, 0.045), transparent 68%),
+    linear-gradient(160deg, #170d14 0%, #0d080c 55%, #090609 100%);
 }
 .bg-orb {
   position: absolute;
@@ -177,16 +178,18 @@ aside.rail {
   filter: drop-shadow(0 4px 12px rgba(225, 29, 72, 0.35));
 }
 .brand-mark svg { width: 36px; height: 36px; display: block; }
-.brand h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
-.brand-sub { margin-top: 2px; font-size: 11px; color: var(--muted); }
-.ver-badge {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--accent-glass);
-  border: 1px solid var(--accent-line);
+.brand-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  color: var(--text);
+  white-space: nowrap;
+}
+.brand-ver {
+  font-weight: 600;
+  font-size: 14.5px;
   color: var(--accent-soft);
 }
 
@@ -474,16 +477,32 @@ label {
 
 /* Glass Panels */
 .panel {
+  position: relative;
   max-width: 1380px;
   width: 100%;
-  background: linear-gradient(165deg, rgba(28, 15, 22, 0.68) 0%, rgba(16, 9, 13, 0.64) 100%);
-  backdrop-filter: blur(30px) saturate(150%);
-  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  background: linear-gradient(165deg, rgba(30, 15, 23, 0.70) 0%, rgba(15, 9, 13, 0.68) 100%);
+  backdrop-filter: blur(30px) saturate(152%);
+  -webkit-backdrop-filter: blur(30px) saturate(152%);
   border: 1px solid var(--line);
   border-radius: var(--r-xl);
   padding: 24px 26px;
-  box-shadow: 0 24px 64px rgba(6, 2, 4, 0.62), inset 0 1px 0 rgba(255, 225, 238, 0.13);
+  box-shadow: 0 24px 64px rgba(6, 2, 4, 0.62), inset 0 1px 0 rgba(255, 225, 238, 0.14);
   animation: viewIn 0.22s ease-out;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 28px; right: 28px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255, 92, 124, 0.45) 35%, rgba(167, 139, 250, 0.28) 70%, transparent);
+  pointer-events: none;
+}
+.panel-head h2 {
+  margin: 0; font-size: 19.5px; font-weight: 750; letter-spacing: -0.02em;
+  background: linear-gradient(90deg, #fff5f8 0%, #ffd2e0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .panel-head {
   display: flex;
@@ -565,8 +584,9 @@ label {
 .hub-card span { font-size: 11.8px; color: var(--muted); line-height: 1.4; }
 .hub-card.featured {
   grid-column: span 2;
-  background: linear-gradient(135deg, rgba(147, 26, 75, 0.28), rgba(58, 25, 37, 0.56));
-  border-color: var(--accent-line);
+  background: linear-gradient(135deg, rgba(190, 24, 70, 0.30) 0%, rgba(56, 24, 52, 0.42) 60%, rgba(28, 14, 24, 0.58) 100%);
+  border-color: rgba(255, 71, 108, 0.52);
+  box-shadow: 0 10px 28px rgba(159, 18, 57, 0.18), inset 0 1px 0 rgba(255, 225, 238, 0.16);
 }
 
 /* AI Output + Markdown */
@@ -593,6 +613,7 @@ label {
 .out, .md-out {
   background: var(--glass-field);
   border: 1px solid var(--line);
+  border-left: 2.5px solid rgba(255, 71, 108, 0.42);
   border-radius: var(--r-lg);
   padding: 15px 17px;
   font-size: 13px;
@@ -923,7 +944,12 @@ details.layer[open] > summary { border-bottom: 1px solid rgba(232, 160, 190, 0.0
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 .gauge-card:hover { border-color: var(--line-bright); transform: translateY(-1px); }
-.gauge-svg { width: 104px; height: 104px; display: block; filter: drop-shadow(0 0 10px rgba(225, 29, 72, 0.22)); }
+.mon-grid .gauge-card:nth-child(2) {
+  background: linear-gradient(160deg, rgba(22, 34, 48, 0.48), rgba(16, 10, 16, 0.66));
+  border-color: rgba(56, 189, 248, 0.18);
+}
+.mon-grid .gauge-card:nth-child(2) .gauge-svg { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.24)); }
+.gauge-svg { width: 104px; height: 104px; display: block; filter: drop-shadow(0 0 10px rgba(225, 29, 72, 0.24)); }
 .gauge-bg { fill: none; stroke: rgba(255, 200, 218, 0.09); stroke-width: 8; }
 .gauge-val { fill: none; stroke-width: 8; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.5s ease, stroke 0.35s ease; }
 .gauge-text { font-family: var(--font-mono); font-size: 18px; font-weight: 700; fill: var(--text); }

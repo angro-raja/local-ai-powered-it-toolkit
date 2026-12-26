@@ -1,6 +1,6 @@
 {
   "name": "local-ai-powered-it-toolkit",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Zero-dependency local AI-powered IT & Network Ops toolkit with a Liquid Glass UI, Wireshark-style Packet Analyzer (live sockets, PCAP import/export, tshark, Simulated Lab), live telemetry, diagnostics, and Ollama AI.",
   "main": "serve.js",
   "files": [
