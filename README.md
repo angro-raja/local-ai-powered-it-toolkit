@@ -39,12 +39,18 @@
 
 ---
 
-## Install Desktop App (`ITKIT.exe`)
+## Install & Uninstall (One-Line PowerShell)
 
-Run this single line in **PowerShell** — it downloads `ITKIT.exe`, creates a **Desktop shortcut** (`ITKit.lnk`) with the **Net Radar** icon, and registers the `itkit` CLI command:
+**Install** — downloads `ITKIT.exe`, creates a **Desktop shortcut** (`ITKit.lnk`) with the **Net Radar** icon, and registers the `itkit` CLI command:
 
 ```powershell
-iex ((curl.exe -sSL 'https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/install.ps1') -join "`n")
+irm https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/install.ps1 | iex
+```
+
+**Uninstall** — cleanly removes the app, shortcut, and CLI wrapper:
+
+```powershell
+irm https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/uninstall.ps1 | iex
 ```
 
 Or download [`release/ITKIT.exe`](release/ITKIT.exe) directly and double-click it. It always opens **maximized** (filling the screen while keeping the taskbar visible).
@@ -132,12 +138,6 @@ ITKit automatically discovers all models installed in your local Ollama instance
 - **`Ctrl + K`** — Quick Jump Command Palette
 - **`Esc`** — Close open modal / palette
 - **`Enter`** — Search globally across tools, commands, ports & playbooks
-
-## Uninstall
-
-```powershell
-iex ((curl.exe -sSL 'https://raw.githubusercontent.com/angro-raja/local-ai-powered-it-toolkit/main/scripts/uninstall.ps1') -join "`n")
-```
 
 ## License
 
