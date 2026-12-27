@@ -192,6 +192,13 @@ aside.rail {
   font-size: 14.5px;
   color: var(--accent-soft);
 }
+.brand-sub {
+  margin-top: 3px;
+  font-size: 10.8px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
 
 .cmd-trigger {
   flex-shrink: 0;
