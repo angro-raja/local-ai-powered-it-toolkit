@@ -369,7 +369,7 @@ main.workspace {
   border: 1px solid var(--line);
   box-shadow: var(--shadow-glass);
 }
-.topbar-search { flex: 1; min-width: 210px; position: relative; }
+.topbar-search { flex: 1; min-width: 150px; position: relative; }
 .topbar-search input { padding-left: 34px; }
 .topbar-search .ico {
   position: absolute;

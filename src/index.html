@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ITKit - v3.3</title>
+  <title>ITKit - v3.4</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/layout-modes.css" />
 </head>
 <body>
   <div class="bg-mesh"><div class="bg-orb o1"></div><div class="bg-orb o2"></div><div class="bg-orb o3"></div></div>
@@ -24,7 +25,7 @@
             <circle cx="43" cy="23" r="2.6" fill="#34d399"/>
           </svg>
         </div>
-        <h1 class="brand-title">ITKit <span class="brand-ver">- v3.3</span></h1>
+        <h1 class="brand-title">ITKit <span class="brand-ver">- v3.4</span></h1>
       </div>
     </div>
 
@@ -33,49 +34,49 @@
       <span class="kbd">Ctrl+K</span>
     </button>
 
-    <details class="nav-group cat-overview" open>
+    <details class="nav-group" open>
       <summary><span class="sum-left">Overview</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
-        <button class="nav-btn active" data-open="home"><span class="lbl">Dashboard</span></button>
-        <button class="nav-btn" data-open="sysmon"><span class="lbl">System &amp; Health</span></button>
+        <button class="nav-btn active" data-open="home" data-ico="DB" title="Dashboard"><span class="lbl">Dashboard</span></button>
+        <button class="nav-btn" data-open="sysmon" data-ico="SY" title="System & Health"><span class="lbl">System &amp; Health</span></button>
       </div>
     </details>
 
-    <details class="nav-group cat-net" open>
+    <details class="nav-group" open>
       <summary><span class="sum-left">Network</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
-        <button class="nav-btn" data-open="packet"><span class="lbl">Packet Analyzer</span></button>
-        <button class="nav-btn" data-open="netdiag"><span class="lbl">Net Diag &amp; Subnet</span></button>
-        <button class="nav-btn" data-open="tlshttp"><span class="lbl">TLS &amp; HTTP Inspector</span></button>
-        <button class="nav-btn" data-open="ai-net"><span class="lbl">Socket &amp; ARP Audit</span></button>
+        <button class="nav-btn" data-open="packet" data-ico="PA" title="Packet Analyzer"><span class="lbl">Packet Analyzer</span></button>
+        <button class="nav-btn" data-open="netdiag" data-ico="ND" title="Net Diag & Subnet"><span class="lbl">Net Diag &amp; Subnet</span></button>
+        <button class="nav-btn" data-open="tlshttp" data-ico="TL" title="TLS & HTTP Inspector"><span class="lbl">TLS &amp; HTTP Inspector</span></button>
+        <button class="nav-btn" data-open="ai-net" data-ico="SA" title="Socket & ARP Audit"><span class="lbl">Socket &amp; ARP Audit</span></button>
       </div>
     </details>
 
-    <details class="nav-group cat-sec" open>
+    <details class="nav-group" open>
       <summary><span class="sum-left">Security &amp; Logs</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
-        <button class="nav-btn" data-open="ai-logs"><span class="lbl">Log &amp; Error Analysis</span></button>
-        <button class="nav-btn" data-open="ai-cfg"><span class="lbl">Config &amp; Security Audit</span></button>
-        <button class="nav-btn" data-open="ai-fw"><span class="lbl">Firewall Rules</span></button>
+        <button class="nav-btn" data-open="ai-logs" data-ico="LG" title="Log & Error Analysis"><span class="lbl">Log &amp; Error Analysis</span></button>
+        <button class="nav-btn" data-open="ai-cfg" data-ico="CF" title="Config & Security Audit"><span class="lbl">Config &amp; Security Audit</span></button>
+        <button class="nav-btn" data-open="ai-fw" data-ico="FW" title="Firewall Rules"><span class="lbl">Firewall Rules</span></button>
       </div>
     </details>
 
-    <details class="nav-group cat-ops" open>
+    <details class="nav-group" open>
       <summary><span class="sum-left">Ops &amp; Utilities</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
-        <button class="nav-btn" data-open="utils"><span class="lbl">IT Utility Box</span></button>
-        <button class="nav-btn" data-open="ai-script"><span class="lbl">Script Generator</span></button>
-        <button class="nav-btn" data-open="ai-explain"><span class="lbl">CLI Explainer</span></button>
-        <button class="nav-btn" data-open="wd-servers"><span class="lbl">Servers &amp; Playbooks</span></button>
+        <button class="nav-btn" data-open="utils" data-ico="UT" title="IT Utility Box"><span class="lbl">IT Utility Box</span></button>
+        <button class="nav-btn" data-open="ai-script" data-ico="SC" title="Script Generator"><span class="lbl">Script Generator</span></button>
+        <button class="nav-btn" data-open="ai-explain" data-ico="CL" title="CLI Explainer"><span class="lbl">CLI Explainer</span></button>
+        <button class="nav-btn" data-open="wd-servers" data-ico="SV" title="Servers & Playbooks"><span class="lbl">Servers &amp; Playbooks</span></button>
       </div>
     </details>
 
-    <details class="nav-group cat-ref" open>
+    <details class="nav-group" open>
       <summary><span class="sum-left">Reference</span><span class="chev">&rsaquo;</span></summary>
       <div class="nav-body">
-        <button class="nav-btn" data-open="ports"><span class="lbl">Ports &amp; Services</span></button>
-        <button class="nav-btn" data-open="win"><span class="lbl">Windows CMD</span></button>
-        <button class="nav-btn" data-open="linux"><span class="lbl">Linux BASH</span></button>
+        <button class="nav-btn" data-open="ports" data-ico="PT" title="Ports & Services"><span class="lbl">Ports &amp; Services</span></button>
+        <button class="nav-btn" data-open="win" data-ico="WN" title="Windows CMD"><span class="lbl">Windows CMD</span></button>
+        <button class="nav-btn" data-open="linux" data-ico="LX" title="Linux BASH"><span class="lbl">Linux BASH</span></button>
       </div>
     </details>
 
@@ -91,7 +92,29 @@
         <span class="ico">&#8981;</span>
         <input id="q" placeholder="Search tools, ports, commands, playbooks..." />
       </div>
-      <select id="ai-model" style="max-width:190px">
+      <div class="layout-bar" id="layout-switcher" title="Switch UI Architecture">
+        <button class="layout-btn active" data-layout="classic" title="1. Classic Single Focus">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="3.5" height="12" rx="1"/><rect x="7" y="2" width="7" height="12" rx="1"/></svg>
+          <span class="l-txt">Classic</span>
+        </button>
+        <button class="layout-btn" data-layout="split" title="2. Split Deck — Dual Pane Side-by-Side">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2" width="5.8" height="12" rx="1"/><rect x="8.7" y="2" width="5.8" height="12" rx="1"/></svg>
+          <span class="l-txt">Split</span>
+        </button>
+        <button class="layout-btn" data-layout="cockpit" title="3. Cockpit — Mission Control (3 Live Tiles)">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2" width="6.5" height="12" rx="1"/><rect x="9.5" y="2" width="5" height="5.2" rx="1"/><rect x="9.5" y="8.8" width="5" height="5.2" rx="1"/></svg>
+          <span class="l-txt">Cockpit</span>
+        </button>
+        <button class="layout-btn" data-layout="tabs" title="4. Tab Workbench — Multi-Tab Persistent Session">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5V3.2A1.2 1.2 0 0 1 3.2 2H6l1.3 2H13a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5Z"/></svg>
+          <span class="l-txt">Tabs</span>
+        </button>
+        <button class="layout-btn" data-layout="zen" title="5. Zen Focus — Icon Rail + Slide-Up Utility Drawer">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1.5" y="2" width="13" height="8" rx="1"/><rect x="1.5" y="11.5" width="13" height="2.5" rx="0.8"/></svg>
+          <span class="l-txt">Zen</span>
+        </button>
+      </div>
+      <select id="ai-model" style="max-width:165px">
         <option value="qwen3.5:9b">qwen3.5:9b</option>
         <option value="qwen2.5-coder:14b">qwen2.5-coder:14b</option>
         <option value="llama3:8b">llama3:8b</option>
@@ -101,6 +124,92 @@
       <button class="btn-sec btn-sm" id="btn-ping">Ping</button>
       <span class="pill pill-click" id="standby-pill" title="Click to unload idle model now">STANDBY: 15:00</span>
     </div>
+
+    <!-- Cockpit Top Telemetry Strip (shown in Cockpit mode) -->
+    <div class="cockpit-strip" id="cockpit-strip">
+      <div class="ck-brand">
+        <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="#180a10" stroke="#e11d48" stroke-width="3.2"/><circle cx="32" cy="32" r="16" fill="none" stroke="#ff5c7c" stroke-width="2" stroke-dasharray="4 3"/><circle cx="32" cy="32" r="5" fill="#ff2e55"/><line x1="32" y1="32" x2="49" y2="17" stroke="#f6eff2" stroke-width="2.8" stroke-linecap="round"/><circle cx="43" cy="23" r="2.6" fill="#34d399"/></svg>
+        <span>ITKit <span class="brand-ver">- v3.4</span></span>
+      </div>
+      <div class="ck-meters">
+        <span class="ck-meter">CPU <b id="ck-cpu">—</b> <span class="ck-mini-bar"><i id="ck-cpu-bar" style="width:0%"></i></span></span>
+        <span class="ck-meter">RAM <b id="ck-ram">—</b> <span class="ck-mini-bar"><i id="ck-ram-bar" style="width:0%;background:#38bdf8"></i></span></span>
+        <span class="ck-meter">SOCKETS <b id="ck-sock">—</b></span>
+        <span class="ck-meter">UP <b id="ck-up">—</b></span>
+      </div>
+    </div>
+
+    <!-- Split Deck Preset Toolbar (shown in Split mode) -->
+    <div class="split-bar" id="split-bar">
+      <div class="split-presets">
+        <span class="mono" style="font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--accent-soft)">Presets:</span>
+        <button class="chip" data-split-preset="packet,ai-logs">Packets + Log AI</button>
+        <button class="chip" data-split-preset="packet,win">Packets + Win CMD</button>
+        <button class="chip" data-split-preset="sysmon,tlshttp">System + TLS</button>
+        <button class="chip" data-split-preset="utils,ai-cfg">Utility + Config AI</button>
+      </div>
+      <button class="btn-sec btn-sm" id="btn-split-swap">&#8644; Swap Panes</button>
+    </div>
+
+    <!-- Tab Workbench Bar (shown in Tabs mode) -->
+    <div class="wb-tabbar" id="wb-tabbar"></div>
+
+    <!-- Unified Multi-Tool Workspace Stage -->
+    <div class="stage-grid" id="stage-grid">
+      <div class="stage-slot primary" id="slot-1">
+        <div class="pane-chrome">
+          <div style="display:flex;align-items:center;gap:8px"><span class="pane-chrome-tag">Pane 1</span><select id="pane-sel-1"></select></div>
+          <div class="pane-chrome-actions"><button class="btn-sec btn-sm" data-tile-max="slot-1" title="Maximize / Restore">&#10530;</button></div>
+        </div>
+        <div class="pane-body" id="pane-body-1"></div>
+      </div>
+
+      <div class="stage-resizer" id="stage-resizer" title="Drag to resize panes"></div>
+
+      <div class="stage-slot secondary" id="slot-2">
+        <div class="pane-chrome">
+          <div style="display:flex;align-items:center;gap:8px"><span class="pane-chrome-tag">Pane 2</span><select id="pane-sel-2"></select></div>
+          <div class="pane-chrome-actions"><button class="btn-sec btn-sm" data-tile-max="slot-2" title="Maximize / Restore">&#10530;</button></div>
+        </div>
+        <div class="pane-body" id="pane-body-2"></div>
+      </div>
+
+      <div class="stage-slot tertiary" id="slot-3">
+        <div class="pane-chrome">
+          <div style="display:flex;align-items:center;gap:8px"><span class="pane-chrome-tag">Pane 3</span><select id="pane-sel-3"></select></div>
+          <div class="pane-chrome-actions"><button class="btn-sec btn-sm" data-tile-max="slot-3" title="Maximize / Restore">&#10530;</button></div>
+        </div>
+        <div class="pane-body" id="pane-body-3"></div>
+      </div>
+    </div>
+
+    <!-- Zen Focus Slide-Up Multi-Utility Drawer -->
+    <div class="zen-drawer" id="zen-drawer">
+      <div class="zen-drawer-head" id="zen-drawer-head">
+        <strong>Quick Utility Drawer &nbsp;·&nbsp; Scratchpad / Base64 / Instant Ping</strong>
+        <span class="mono muted" style="font-size:10.5px">Click to collapse / expand</span>
+      </div>
+      <div class="zen-drawer-body">
+        <div class="zen-mini-card">
+          <label>Ops Scratchpad</label>
+          <textarea placeholder="Notes, IPs, PIDs, commands while working above..."></textarea>
+        </div>
+        <div class="zen-mini-card">
+          <label>Quick Base64</label>
+          <input id="zen-b64-in" placeholder="Text or Base64..." />
+          <div style="display:flex;gap:6px"><button class="btn btn-sm" id="zen-b64-enc">Encode</button><button class="btn-sec btn-sm" id="zen-b64-dec">Decode</button></div>
+          <div class="out" id="zen-b64-out"></div>
+        </div>
+        <div class="zen-mini-card">
+          <label>Instant Ping</label>
+          <div style="display:flex;gap:6px"><input id="zen-ping-in" value="1.1.1.1" /><button class="btn btn-sm" id="zen-ping-btn">Ping</button></div>
+          <div class="out" id="zen-ping-out">Ready.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hidden pool holding inactive live tool panels (keeps streams & inputs alive!) -->
+    <div id="panel-pool" class="hidden">
 
     <!-- HOME DASHBOARD -->
     <section id="tab-home" class="panel">
@@ -529,6 +638,7 @@
       <div class="panel-head"><div><h2>Search Results</h2><p>Matching tools, playbooks, ports, and commands.</p></div><span class="pill">SEARCH</span></div>
       <div id="search-res"></div>
     </section>
+    </div><!-- /panel-pool -->
   </main>
 
   <div id="modal-backdrop" class="modal-backdrop hidden">
@@ -545,6 +655,7 @@
 
   <script src="/data.js"></script>
   <script src="/packet-analyzer.js"></script>
+  <script src="/layout-engine.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>

@@ -80,16 +80,15 @@ window.ITKIT_APP = (() => {
   }
 
   function openTab(id) {
+    if (window.ITKIT_LAYOUT) {
+      window.ITKIT_LAYOUT.openTool(id);
+      return;
+    }
     const sec = $('tab-' + id);
     if (!sec) return;
     document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.open === id));
-    document.querySelectorAll('main > section.panel, #ai-panels > section.panel').forEach(s => s.classList.add('hidden'));
+    document.querySelectorAll('section.panel').forEach(s => s.classList.add('hidden'));
     sec.classList.remove('hidden');
-    const dd = document.querySelector(`.nav-btn[data-open="${id}"]`)?.closest('details.nav-group');
-    if (dd) dd.open = true;
-    if (id === 'packet') window.ITKIT_PA?.drawSparkline?.();
-    if (id === 'sysmon') refreshSysMonitor();
-    if (id === 'home') drawTelemetryChart();
   }
 
   function openModal(title, htmlBody) {
@@ -328,6 +327,16 @@ window.ITKIT_APP = (() => {
       $('rail-cpu').textContent = `${d.cpu.percent.toFixed(0)}%`;
       $('rail-ram').textContent = `${d.memory.percent.toFixed(0)}%`;
       $('rail-uptime').textContent = fmtUptime(d.uptimeSec);
+
+      // Update Cockpit top telemetry strip if present
+      if ($('ck-cpu')) {
+        $('ck-cpu').textContent = `${d.cpu.percent.toFixed(0)}%`;
+        $('ck-cpu-bar').style.width = `${Math.min(100, d.cpu.percent)}%`;
+        $('ck-ram').textContent = `${d.memory.percent.toFixed(0)}%`;
+        $('ck-ram-bar').style.width = `${Math.min(100, d.memory.percent)}%`;
+        $('ck-sock').textContent = `${n.totalSockets}`;
+        $('ck-up').textContent = fmtUptime(d.uptimeSec);
+      }
     } catch {}
   }
 
@@ -760,12 +769,10 @@ window.ITKIT_APP = (() => {
     setInterval(refreshDisksHome, 15000);
 
     window.ITKIT_PA?.init?.();
-
-    const initialTab = new URLSearchParams(window.location.search).get('tab');
-    if (initialTab) openTab(initialTab);
+    window.ITKIT_LAYOUT?.init?.();
   }
 
   document.addEventListener('DOMContentLoaded', init);
 
-  return { openTab, openModal, closeModal, showToast, streamOllama, renderMarkdown };
+  return { openTab, openModal, closeModal, showToast, streamOllama, renderMarkdown, refreshSysMonitor, drawTelemetryChart };
 })();

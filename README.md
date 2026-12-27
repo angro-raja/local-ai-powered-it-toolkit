@@ -2,10 +2,10 @@
   <img src="docs/logo.svg" width="88" height="88" alt="ITKit Net Radar Logo" />
 </p>
 
-<h1 align="center">ITKit - v3.3</h1>
+<h1 align="center">ITKit - v3.4</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.3.0-e11d48?style=flat-square" />
+  <img src="https://img.shields.io/badge/version-3.4.0-e11d48?style=flat-square" />
   <img src="https://img.shields.io/badge/desktop-ITKIT.exe%20(.NET%208)-ff2e55?style=flat-square" />
   <img src="https://img.shields.io/badge/UI-WebView2%20Crimson%20Glass-9f1239?style=flat-square" />
   <img src="https://img.shields.io/badge/size-1.5%20MB%20single--file-a78bfa?style=flat-square" />
@@ -13,7 +13,31 @@
   <img src="https://img.shields.io/badge/license-MIT-4c0519?style=flat-square" />
 </p>
 
-**ITKit - v3.3** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. Every UI asset and backend service is compiled into a single **1.5 MB executable** with the **Net Radar** icon — no Node.js or external capture drivers required.
+**ITKit - v3.4** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. It now ships with **5 switchable major UI architectures** (switch live with one click from the top bar — all packet captures, AI streams, and inputs stay alive!).
+
+---
+
+## 5 Switchable UI Modes (Multi-Tool Multitasking)
+
+| Mode | Description |
+| :--- | :--- |
+| **Classic** | Signature single-focus sidebar + full-width glass panel. |
+| **Split** | Dual-pane side-by-side workstation with draggable divider, `Swap Panes`, maximize (`⤢`), and 1-click workflow presets (*Packets + Log AI*, *Packets + Win CMD*, *System + TLS*, *Utility + Config AI*). |
+| **Cockpit** | No-sidebar Mission Control with a live top telemetry strip (CPU, RAM, sockets, uptime) and **3 independent live tool tiles**. |
+| **Tabs** | Persistent IDE/terminal-style multi-tabs — keep unlimited tools open simultaneously without losing captures or streams. |
+| **Zen** | Compact 62px icon rail for maximum screen space + slide-up **Quick Utility Drawer** (*Ops Scratchpad*, *Quick Base64*, *Instant Ping*). |
+
+### Split Deck (Dual-Pane)
+![ITKit Split Mode](docs/screenshots/mode-split.png)
+
+### Cockpit (Mission Control — 3 Live Tiles)
+![ITKit Cockpit Mode](docs/screenshots/mode-cockpit.png)
+
+### Tab Workbench
+![ITKit Tabs Mode](docs/screenshots/mode-tabs.png)
+
+### Zen Focus (Icon Rail + Slide-Up Utility Drawer)
+![ITKit Zen Mode](docs/screenshots/mode-zen.png)
 
 ---
 

@@ -21,7 +21,7 @@ namespace ITKIT;
 
 public sealed class LocalServer : IDisposable
 {
-    private const string Version = "3.3.0";
+    private const string Version = "3.4.0";
     private const int StandbyMinutes = 15;
 
     private HttpListener _listener;
@@ -236,8 +236,10 @@ public sealed class LocalServer : IDisposable
             // Embedded UI Assets
             var asset = path == "/" || path == "/index.html" ? ("assets.index.html", "text/html; charset=utf-8")
                 : path == "/styles.css" ? ("assets.styles.css", "text/css; charset=utf-8")
+                : path == "/layout-modes.css" ? ("assets.layout-modes.css", "text/css; charset=utf-8")
                 : path == "/data.js" ? ("assets.data.js", "application/javascript; charset=utf-8")
                 : path == "/packet-analyzer.js" ? ("assets.packet-analyzer.js", "application/javascript; charset=utf-8")
+                : path == "/layout-engine.js" ? ("assets.layout-engine.js", "application/javascript; charset=utf-8")
                 : path == "/app.js" ? ("assets.app.js", "application/javascript; charset=utf-8")
                 : (null, null);
 
