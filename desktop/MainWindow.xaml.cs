@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Interop;
 using Microsoft.Web.WebView2.Core;
@@ -10,6 +11,17 @@ namespace ITKIT;
 public partial class MainWindow : Window
 {
     private readonly LocalServer _server = new();
+    private static readonly string StateFile = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ITKit", "window-state.json");
+
+    private sealed class WindowBoundsState
+    {
+        public double Left { get; set; }
+        public double Top { get; set; }
+        public double Width { get; set; }
+        public double Height { get; set; }
+        public bool Maximized { get; set; } = true;
+    }
 
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
@@ -17,6 +29,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        RestoreWindowState();
         try
         {
             using var s = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("assets.icon");
@@ -25,7 +38,71 @@ public partial class MainWindow : Window
         catch { }
         SourceInitialized += ApplyDarkTitleBar;
         Loaded += MainWindow_Loaded;
-        Closing += (_, _) => _server.Dispose();
+        Closing += (_, _) =>
+        {
+            SaveWindowState();
+            _server.Dispose();
+        };
+    }
+
+    private void RestoreWindowState()
+    {
+        try
+        {
+            if (!File.Exists(StateFile))
+            {
+                WindowState = WindowState.Maximized;
+                return;
+            }
+            var st = JsonSerializer.Deserialize<WindowBoundsState>(File.ReadAllText(StateFile));
+            if (st == null)
+            {
+                WindowState = WindowState.Maximized;
+                return;
+            }
+
+            double vLeft = SystemParameters.VirtualScreenLeft;
+            double vTop = SystemParameters.VirtualScreenTop;
+            double vWidth = SystemParameters.VirtualScreenWidth;
+            double vHeight = SystemParameters.VirtualScreenHeight;
+
+            if (st.Width >= MinWidth && st.Height >= MinHeight)
+            {
+                Width = Math.Min(st.Width, vWidth);
+                Height = Math.Min(st.Height, vHeight);
+            }
+            if (st.Left >= vLeft - 40 && st.Left < vLeft + vWidth - 80 &&
+                st.Top >= vTop - 40 && st.Top < vTop + vHeight - 80)
+            {
+                WindowStartupLocation = WindowStartupLocation.Manual;
+                Left = st.Left;
+                Top = st.Top;
+            }
+            WindowState = st.Maximized ? WindowState.Maximized : WindowState.Normal;
+        }
+        catch
+        {
+            WindowState = WindowState.Maximized;
+        }
+    }
+
+    private void SaveWindowState()
+    {
+        try
+        {
+            var bounds = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+            var st = new WindowBoundsState
+            {
+                Left = bounds.Left,
+                Top = bounds.Top,
+                Width = bounds.Width,
+                Height = bounds.Height,
+                Maximized = WindowState == WindowState.Maximized
+            };
+            Directory.CreateDirectory(Path.GetDirectoryName(StateFile)!);
+            File.WriteAllText(StateFile, JsonSerializer.Serialize(st));
+        }
+        catch { }
     }
 
     private void ApplyDarkTitleBar(object sender, EventArgs e)
@@ -59,7 +136,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show($"ITKit failed to initialize WebView2:\n{ex.Message}", "ITKit v3.0", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show($"ITKit failed to initialize WebView2:\n{ex.Message}", "ITKit v3.6", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 }

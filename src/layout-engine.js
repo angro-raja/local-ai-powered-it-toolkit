@@ -23,22 +23,51 @@ window.ITKIT_LAYOUT = (() => {
   const DESIGNS = ['crimson', 'carbon', 'slate', 'emerald', 'velvet'];
   const $ = id => document.getElementById(id);
 
+  const DEFAULT_TABS = ['home', 'sysmon', 'packet'];
+
   let state = {
     design: 'carbon',
-    primary: 'home',
-    secondary: 'win',
+    primary: localStorage.getItem('itkit_primary') || 'home',
+    secondary: localStorage.getItem('itkit_secondary') || 'packet',
     splitOn: localStorage.getItem('itkit_split_on') === '1',
     splitPct: Number(localStorage.getItem('itkit_split_pct') || 52),
-    tabs: JSON.parse(localStorage.getItem('itkit_wb_tabs') || '["home","packet","sysmon","win"]')
+    tabs: (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('itkit_wb_tabs_v2') || 'null');
+        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_TABS];
+      } catch {
+        return [...DEFAULT_TABS];
+      }
+    })()
   };
 
   const getPanel = id => $('tab-' + id);
 
   function save() {
     localStorage.setItem('itkit_design', state.design);
+    localStorage.setItem('itkit_primary', state.primary);
+    localStorage.setItem('itkit_secondary', state.secondary);
     localStorage.setItem('itkit_split_on', state.splitOn ? '1' : '0');
     localStorage.setItem('itkit_split_pct', String(state.splitPct));
-    localStorage.setItem('itkit_wb_tabs', JSON.stringify(state.tabs));
+    localStorage.setItem('itkit_wb_tabs_v2', JSON.stringify(state.tabs));
+  }
+
+  function restoreAndTrackSidebarGroups() {
+    const groups = Array.from(document.querySelectorAll('aside.rail details.nav-group'));
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('itkit_nav_open') || 'null'); } catch {}
+    groups.forEach((g, idx) => {
+      const key = g.querySelector('summary .sum-left')?.textContent?.trim() || String(idx);
+      if (saved && typeof saved[key] === 'boolean') g.open = saved[key];
+      g.addEventListener('toggle', () => {
+        const cur = {};
+        groups.forEach((el, i) => {
+          const k = el.querySelector('summary .sum-left')?.textContent?.trim() || String(i);
+          cur[k] = el.open;
+        });
+        localStorage.setItem('itkit_nav_open', JSON.stringify(cur));
+      });
+    });
   }
 
   function parkAllPanels() {
@@ -191,6 +220,7 @@ window.ITKIT_LAYOUT = (() => {
     });
 
     initResizer();
+    restoreAndTrackSidebarGroups();
 
     const qs = new URLSearchParams(window.location.search);
     state.design = qs.get('design') || 'carbon';
