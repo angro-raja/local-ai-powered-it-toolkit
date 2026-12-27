@@ -21,7 +21,7 @@ namespace ITKIT;
 
 public sealed class LocalServer : IDisposable
 {
-    private const string Version = "3.5.0";
+    private const string Version = "3.6.0";
     private const int StandbyMinutes = 15;
 
     private HttpListener _listener;

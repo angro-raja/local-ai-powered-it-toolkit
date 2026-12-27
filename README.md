@@ -2,10 +2,10 @@
   <img src="docs/logo.svg" width="88" height="88" alt="ITKit Net Radar Logo" />
 </p>
 
-<h1 align="center">ITKit - v3.5</h1>
+<h1 align="center">ITKit - v3.6</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.5.0-e11d48?style=flat-square" />
+  <img src="https://img.shields.io/badge/version-3.6.0-f43f5e?style=flat-square" />
   <img src="https://img.shields.io/badge/desktop-ITKIT.exe%20(.NET%208)-ff2e55?style=flat-square" />
   <img src="https://img.shields.io/badge/UI-WebView2%20Crimson%20Glass-9f1239?style=flat-square" />
   <img src="https://img.shields.io/badge/size-1.5%20MB%20single--file-a78bfa?style=flat-square" />
@@ -13,36 +13,7 @@
   <img src="https://img.shields.io/badge/license-MIT-4c0519?style=flat-square" />
 </p>
 
-**ITKit - v3.5** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. It uses the persistent **Tabs Workbench** (with optional live **`Split`** side-by-side panes), **live `CPU | RAM | UP` telemetry pinned in the top bar**, and **5 fresh switchable visual design themes**.
-
----
-
-## 5 Fresh Switchable Design Themes
-
-Switch instantaneously from the top bar — persisted across restarts:
-
-| Theme | Aesthetic |
-| :--- | :--- |
-| **Crimson** | Deep obsidian-ruby frosted glass with subtle rose-violet sheen |
-| **Carbon** | Ultra-sharp matte graphite (Linear / Raycast style) with crisp hairlines |
-| **Slate** | Cool deep-ocean NOC/SOC glass with electric ice-cyan accents |
-| **Emerald** | Smoked forest charcoal with crisp mint-teal ops highlights |
-| **Velvet** | Midnight plum-indigo with liquid amethyst-violet glass |
-
-### Crimson Glass (Default)
-![ITKit Crimson](docs/screenshots/design-crimson.png)
-
-### Obsidian Carbon
-![ITKit Carbon](docs/screenshots/design-carbon.png)
-
-### Midnight Slate (Tabs + Split: ON)
-![ITKit Slate](docs/screenshots/design-slate.png)
-
-### Nordic Emerald
-![ITKit Emerald](docs/screenshots/design-emerald.png)
-
-### Amethyst Velvet
-![ITKit Velvet](docs/screenshots/design-velvet.png)
+**ITKit - v3.6** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. Featuring the sharp **Obsidian Carbon** design, **live `CPU | RAM | UP` telemetry right under the Net Radar logo**, and a persistent **Tabs Workbench** with optional live **`Split`** side-by-side panes.
 
 ---
 

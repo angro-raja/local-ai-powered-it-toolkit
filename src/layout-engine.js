@@ -24,7 +24,7 @@ window.ITKIT_LAYOUT = (() => {
   const $ = id => document.getElementById(id);
 
   let state = {
-    design: localStorage.getItem('itkit_design') || 'crimson',
+    design: 'carbon',
     primary: 'home',
     secondary: 'win',
     splitOn: localStorage.getItem('itkit_split_on') === '1',
@@ -193,7 +193,7 @@ window.ITKIT_LAYOUT = (() => {
     initResizer();
 
     const qs = new URLSearchParams(window.location.search);
-    if (qs.get('design')) state.design = qs.get('design');
+    state.design = qs.get('design') || 'carbon';
     if (qs.get('tab') && getPanel(qs.get('tab'))) state.primary = qs.get('tab');
     if (qs.get('split') === '1') state.splitOn = true;
 

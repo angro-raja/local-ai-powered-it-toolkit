@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-design="carbon">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ITKit - v3.5</title>
+  <title>ITKit - v3.6</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/themes.css" />
@@ -25,8 +25,16 @@
             <circle cx="43" cy="23" r="2.6" fill="#34d399"/>
           </svg>
         </div>
-        <h1 class="brand-title">ITKit <span class="brand-ver">- v3.5</span></h1>
+        <h1 class="brand-title">ITKit <span class="brand-ver">- v3.6</span></h1>
       </div>
+    </div>
+
+    <div class="rail-telemetry" title="Live host telemetry">
+      <span>CPU <b id="rail-cpu">—</b></span>
+      <span class="t-sep"></span>
+      <span>RAM <b id="rail-ram">—</b></span>
+      <span class="t-sep"></span>
+      <span>UP <b id="rail-uptime">—</b></span>
     </div>
 
     <button class="cmd-trigger" id="btn-cmd">
@@ -85,28 +93,15 @@
   <!-- Main Workspace -->
   <main class="workspace">
     <div class="topbar">
-      <div class="top-telemetry" title="Live host telemetry">
-        <span>CPU <b id="rail-cpu">—</b></span>
-        <span class="t-sep"></span>
-        <span>RAM <b id="rail-ram">—</b></span>
-        <span class="t-sep"></span>
-        <span>UP <b id="rail-uptime">—</b></span>
-      </div>
       <div class="topbar-search">
         <span class="ico">&#8981;</span>
-        <input id="q" placeholder="Search tools, ports, commands..." />
+        <input id="q" placeholder="Search tools, ports, commands, playbooks..." />
       </div>
-      <div class="design-bar" id="design-switcher" title="Switch Visual Design Theme">
-        <button class="design-btn active" data-design="crimson" title="1. Crimson Glass"><span class="design-dot" style="background:#e11d48;color:#e11d48"></span><span class="d-txt">Crimson</span></button>
-        <button class="design-btn" data-design="carbon" title="2. Obsidian Carbon"><span class="design-dot" style="background:#e4e4e7;color:#e4e4e7"></span><span class="d-txt">Carbon</span></button>
-        <button class="design-btn" data-design="slate" title="3. Midnight Slate"><span class="design-dot" style="background:#38bdf8;color:#38bdf8"></span><span class="d-txt">Slate</span></button>
-        <button class="design-btn" data-design="emerald" title="4. Nordic Emerald"><span class="design-dot" style="background:#34d399;color:#34d399"></span><span class="d-txt">Emerald</span></button>
-        <button class="design-btn" data-design="velvet" title="5. Amethyst Velvet"><span class="design-dot" style="background:#a855f7;color:#a855f7"></span><span class="d-txt">Velvet</span></button>
-      </div>
-      <select id="ai-model" style="max-width:150px">
+      <select id="ai-model" style="max-width:170px">
         <option value="qwen3.5:9b">qwen3.5:9b</option>
+        <option value="qwen2.5-coder:7b">qwen2.5-coder:7b</option>
         <option value="qwen2.5-coder:14b">qwen2.5-coder:14b</option>
-        <option value="llama3:8b">llama3:8b</option>
+        <option value="dolphin-llama3:8b">dolphin-llama3:8b</option>
       </select>
       <button class="btn" id="btn-search">Search</button>
       <span class="pill" id="ai-pill">OLLAMA: ...</span>

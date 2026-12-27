@@ -35,7 +35,7 @@ public partial class MainWindow : Window
             var hwnd = new WindowInteropHelper(this).Handle;
             int dark = 1;
             DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int)); // DWMWA_USE_IMMERSIVE_DARK_MODE
-            int captionColor = 0x000E0A12; // BGR for #120A0E deep crimson-obsidian
+            int captionColor = 0x00100E0E; // BGR for matte carbon dark titlebar
             DwmSetWindowAttribute(hwnd, 35, ref captionColor, sizeof(int)); // DWMWA_CAPTION_COLOR
             int textColor = 0x00F2EFF6;
             DwmSetWindowAttribute(hwnd, 36, ref textColor, sizeof(int)); // DWMWA_TEXT_COLOR

@@ -2,13 +2,13 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
-        Title="ITKit - v3.5"
+        Title="ITKit - v3.6"
         Width="1440" Height="900"
         MinWidth="980" MinHeight="640"
         WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
-        Background="#0C070A">
-    <Grid Background="#0C070A">
-        <wv2:WebView2 x:Name="Browser" DefaultBackgroundColor="#FF0C070A" />
+        Background="#09090B">
+    <Grid Background="#09090B">
+        <wv2:WebView2 x:Name="Browser" DefaultBackgroundColor="#FF09090B" />
     </Grid>
 </Window>
