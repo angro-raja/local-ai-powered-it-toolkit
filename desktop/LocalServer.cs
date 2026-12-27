@@ -198,7 +198,7 @@ public sealed class LocalServer : IDisposable
             if (path == "/api/capture/start" && req.HttpMethod == "POST")
             {
                 var body = await ReadJsonAsync(req);
-                var mode = body.TryGetProperty("mode", out var m) ? m.GetString() : "sim";
+                var mode = body.TryGetProperty("mode", out var m) ? m.GetString() : "sockets";
                 var iface = body.TryGetProperty("iface", out var i) ? i.GetString() : "1";
                 StartCapture(mode, iface);
                 await WriteJsonAsync(res, GetCaptureStatus());
