@@ -122,14 +122,35 @@ cd desktop
 dotnet publish ITKIT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 ```
 
-### Optional: Install Local AI (Ollama)
+### Required Local AI Models (Optional)
+
+ITKit uses **only two dedicated local Ollama models** and automatically selects the right one per tool:
+
+| Model | Size | VRAM (Q4) | Used By | Why This Model |
+| :--- | :--- | :--- | :--- | :--- |
+| **`qwen3.5:9b`** | ~6.6 GB | ~6–7 GB | Log & Error Analysis, Socket & ARP Audit, Config & Security Audit, CLI Explainer, Packet Analyzer Audit | Best accuracy/size balance for diagnostics, reasoning & security triage within 8 GB VRAM. |
+| **`qwen2.5-coder:7b`** | ~4.7 GB | ~5 GB | Script Generator, Firewall Rules Builder | Fast, specialized PowerShell / Bash / UFW / nftables code generation fitting comfortably in 8 GB VRAM. |
 
 ```powershell
 winget install Ollama.Ollama
 ollama pull qwen3.5:9b
+ollama pull qwen2.5-coder:7b
 ```
 
-ITKit automatically discovers all models installed in your local Ollama instance and includes a **15-minute idle standby** (click the `STANDBY` pill to unload immediately).
+ITKit checks strictly for these two models (`OLLAMA: 2/2 READY`) and includes a **15-minute idle standby** (click the `STANDBY` pill to unload immediately).
+
+### System Spec Requirements
+
+| Tier | Without Local AI | With Local AI (Recommended) |
+| :--- | :--- | :--- |
+| **OS** | Windows 10 / 11 (x64) | Windows 10 / 11 (x64) |
+| **CPU** | Any modern dual-core+ | 6–8 cores (e.g. Ryzen 7 / Core i7) |
+| **RAM** | 4 GB | **16 GB minimum · 32 GB recommended** |
+| **GPU / VRAM** | Not required | **8 GB VRAM** (AMD or NVIDIA) for full GPU speed |
+| **Disk** | ~50 MB | **~12 GB free** (for both models) |
+| **Runtime** | .NET 8 Desktop Runtime + WebView2 *(built into Win 11)* | + Ollama |
+
+*(Verified on: AMD Ryzen 7 5800H · 31.3 GB RAM · AMD Radeon RX 6600M 8 GB.)*
 
 ---
 

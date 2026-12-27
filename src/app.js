@@ -106,10 +106,17 @@ window.ITKIT_APP = (() => {
     if (activeTimer) { clearInterval(activeTimer); activeTimer = null; }
   }
 
-  async function streamOllama({ prompt, outEl, phaseEl, metricsEl, progEl, renderMarkdown: useMd = true }) {
+  const REQUIRED_MODELS = ['qwen3.5:9b', 'qwen2.5-coder:7b'];
+  let installedModels = [];
+
+  async function streamOllama({ prompt, outEl, phaseEl, metricsEl, progEl, model: preferredModel, renderMarkdown: useMd = true }) {
     stopAi();
     activeController = new AbortController();
-    const model = $('ai-model').value || 'qwen3.5:9b';
+    const selVal = $('ai-model').value || 'qwen3.5:9b';
+    const model = (preferredModel && (!installedModels.length || installedModels.includes(preferredModel)))
+      ? preferredModel
+      : selVal;
+    if ($('ai-model') && $('ai-model').value !== model && REQUIRED_MODELS.includes(model)) $('ai-model').value = model;
     const t0 = performance.now();
     let tokens = 0;
     let streaming = false;
@@ -193,19 +200,26 @@ window.ITKIT_APP = (() => {
       const r = await fetch('/api/tags', { cache: 'no-store' });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json();
-      const names = (d.models || []).map(m => m.name);
-      if (names.length) {
-        sel.innerHTML = names.map(n => `<option value="${esc(n)}" ${n === prevVal ? 'selected' : ''}>${esc(n)}</option>`).join('');
+      installedModels = (d.models || []).map(m => m.name);
+      const ready = REQUIRED_MODELS.filter(rm => installedModels.includes(rm));
+      sel.innerHTML = REQUIRED_MODELS.map(n => {
+        const ok = installedModels.includes(n);
+        return `<option value="${esc(n)}" ${n === prevVal ? 'selected' : ''}>${esc(n)}${ok ? '' : ' (missing)'}</option>`;
+      }).join('');
+      pill.textContent = `OLLAMA: ${ready.length}/${REQUIRED_MODELS.length} READY`;
+      pill.className = `pill ${ready.length === REQUIRED_MODELS.length ? 'pill-ok' : ready.length > 0 ? 'pill-warn' : 'pill-err'}`;
+      if ($('home-ai-badge')) {
+        $('home-ai-badge').textContent = ready.length ? `${ready.length}/2 READY` : 'PULL';
+        $('home-ai-badge').className = `pill ${ready.length === REQUIRED_MODELS.length ? 'pill-ok' : 'pill-warn'}`;
       }
-      pill.textContent = names.length ? `OLLAMA: ${names.length} MODEL${names.length > 1 ? 'S' : ''}` : 'OLLAMA: NO MODELS';
-      pill.className = `pill ${names.length ? 'pill-ok' : 'pill-warn'}`;
-      $('home-ai-badge').textContent = names.length ? sel.value.split(':')[0] : 'OFF';
-      $('home-ai-badge').className = `pill ${names.length ? 'pill-ok' : 'pill-warn'}`;
     } catch {
+      installedModels = [];
       pill.textContent = 'OLLAMA: OFFLINE';
       pill.className = 'pill pill-err';
-      $('home-ai-badge').textContent = 'OFFLINE';
-      $('home-ai-badge').className = 'pill pill-err';
+      if ($('home-ai-badge')) {
+        $('home-ai-badge').textContent = 'OFFLINE';
+        $('home-ai-badge').className = 'pill pill-err';
+      }
     }
   }
 
@@ -752,7 +766,7 @@ window.ITKIT_APP = (() => {
         if (!t) return;
         const text = $(t.id + '-in').value.trim();
         if (!text) { showToast('Enter input or click Load Sample first.', 'warn'); return; }
-        streamOllama({ prompt: `${t.prompt}\n\n${text}`, outEl: $(t.id + '-out'), phaseEl: $(t.id + '-phase'), metricsEl: $(t.id + '-metrics'), progEl: $(t.id + '-prog'), renderMarkdown: true });
+        streamOllama({ prompt: `${t.prompt}\n\n${text}`, outEl: $(t.id + '-out'), phaseEl: $(t.id + '-phase'), metricsEl: $(t.id + '-metrics'), progEl: $(t.id + '-prog'), model: t.model, renderMarkdown: true });
         return;
       }
       if (e.target.closest('[data-stop]')) { stopAi(); return; }

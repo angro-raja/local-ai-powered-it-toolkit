@@ -3,37 +3,37 @@
 window.ITKIT_DATA = {
   AI_TOOLS: [
     {
-      id: 'ai-logs', title: 'Log & Error Analysis', pill: 'LOGS', btn: 'Analyze Logs',
+      id: 'ai-logs', title: 'Log & Error Analysis', pill: 'LOGS', btn: 'Analyze Logs', model: 'qwen3.5:9b',
       desc: 'Pinpoint root cause, severity, IOCs, and exact remediation commands.',
       sample: "Dec 25 14:14:02 srv01 sshd[2419]: Failed password for root from 198.51.100.4 port 51922 ssh2\nDec 25 14:14:06 srv01 nginx[2450]: bind() to 0.0.0.0:443 failed (98: Address already in use)\nDec 25 14:14:11 srv01 kernel: [81240.21] Out of memory: Killed process 3912 (node) total-vm:8123400kB",
       prompt: 'You are a senior SRE / sysadmin. Analyze these logs in clear structured Markdown: 1) Severity & Summary, 2) Root Cause per error, 3) Exact remediation commands, 4) Prevention.'
     },
     {
-      id: 'ai-net', title: 'Socket & ARP Audit', pill: 'NETSEC', btn: 'Audit Traffic',
+      id: 'ai-net', title: 'Socket & ARP Audit', pill: 'NETSEC', btn: 'Audit Traffic', model: 'qwen3.5:9b',
       desc: 'Spot suspicious sockets, unusual ports, PIDs, and ARP anomalies.',
       sample: "TCP 10.0.10.20:51234 -> 203.0.113.42:4444 SYN_SENT PID=4912\nTCP 0.0.0.0:3389 -> 0.0.0.0:0 LISTENING PID=1120\nARP 10.0.10.1 -> aa:bb:cc:dd:ee:01 dynamic\nARP 10.0.10.20 -> ff:ff:ff:ff:ff:ff static",
       prompt: 'You are a network security engineer. Audit these sockets/ARP entries in Markdown: highlight risks, suspicious ports/PIDs, and give safe verification commands.'
     },
     {
-      id: 'ai-cfg', title: 'Config & Security Audit', pill: 'CONFIG', btn: 'Audit Config',
+      id: 'ai-cfg', title: 'Config & Security Audit', pill: 'CONFIG', btn: 'Audit Config', model: 'qwen3.5:9b',
       desc: 'Review SSHD, Nginx, UFW, Docker Compose, or firewall configs.',
       sample: "Port 22\nPermitRootLogin yes\nPasswordAuthentication yes\nX11Forwarding yes\nMaxAuthTries 10\nAllowTcpForwarding yes",
       prompt: 'Audit this config for security misconfigurations in Markdown. Provide exact hardened replacement config and explain each change briefly.'
     },
     {
-      id: 'ai-script', title: 'Script Generator', pill: 'CODEGEN', btn: 'Generate Script',
+      id: 'ai-script', title: 'Script Generator', pill: 'CODEGEN', btn: 'Generate Script', model: 'qwen2.5-coder:7b',
       desc: 'Generate clean PowerShell or Bash automation scripts with safety checks.',
       sample: "Write a PowerShell script that checks free disk space on all fixed drives, warns under 15%, and exports a CSV summary to $env:TEMP.",
       prompt: 'You are an automation engineer. Write a clean, safe, production-ready script (PowerShell or Bash) with error handling and a brief usage note in Markdown.'
     },
     {
-      id: 'ai-fw', title: 'Firewall Rules Builder', pill: 'FIREWALL', btn: 'Build Rules',
+      id: 'ai-fw', title: 'Firewall Rules Builder', pill: 'FIREWALL', btn: 'Build Rules', model: 'qwen2.5-coder:7b',
       desc: 'Generate UFW, nftables, and Windows Firewall rules accurately.',
       sample: "Allow SSH (22) only from 10.0.10.0/24 and HTTPS (443) from anywhere; deny all other inbound traffic.",
       prompt: 'Generate accurate, safe firewall rules in Markdown for both Linux (UFW + nftables) and Windows (New-NetFirewallRule PowerShell), including rollback notes.'
     },
     {
-      id: 'ai-explain', title: 'CLI Explainer', pill: 'EXPLAIN', btn: 'Explain',
+      id: 'ai-explain', title: 'CLI Explainer', pill: 'EXPLAIN', btn: 'Explain', model: 'qwen3.5:9b',
       desc: 'Break down complex flags, risk level, and safer dry-run alternatives.',
       sample: "find /var/log -type f -name '*.log' -mtime +14 -delete",
       prompt: 'Explain this CLI command in Markdown: 1) Plain-English summary, 2) Every flag explained, 3) Risk level, 4) Safer dry-run alternative.'

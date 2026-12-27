@@ -397,6 +397,7 @@ window.ITKIT_PA = (() => {
       prompt: `You are a senior network / DFIR analyst. Analyze this packet capture summary in concise Markdown:\n1) Traffic Summary & Top Protocols\n2) Security Anomalies / Suspicious Flows / Alerts\n3) Recommended Display Filters\n4) Safe Investigation & Remediation Steps\n\nPackets:\n${lines}`,
       outEl,
       phaseEl,
+      model: 'qwen3.5:9b',
       renderMarkdown: true
     });
   }
