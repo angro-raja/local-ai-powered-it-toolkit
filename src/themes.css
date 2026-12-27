@@ -456,3 +456,73 @@ body.split-on .stage-resizer.dragging::after {
 @media (max-width: 1200px) {
   .design-btn .d-txt { display: none; }
 }
+
+/* =========================================================
+   HOMELAB MONITOR (v4.0)
+   ========================================================= */
+.hl-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.hl-add-drawer {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line-bright);
+  border-radius: var(--r-lg);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+.hl-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 12px;
+}
+.hl-card {
+  background: var(--card-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  transition: border-color 0.16s, transform 0.16s;
+}
+.hl-card:hover { border-color: var(--line-bright); transform: translateY(-1px); }
+.hl-card.is-offline { border-color: rgba(244, 63, 94, 0.42); }
+.hl-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.hl-card-title { display: flex; align-items: center; gap: 10px; }
+.hl-ico {
+  width: 34px; height: 34px; border-radius: 9px;
+  display: grid; place-items: center;
+  font-family: var(--font-mono); font-size: 9.5px; font-weight: 800;
+  color: var(--accent-soft);
+  background: rgba(244, 63, 94, 0.12);
+  border: 1px solid rgba(244, 63, 94, 0.30);
+}
+.hl-demo-tag {
+  font-family: var(--font-mono); font-size: 8.5px; font-weight: 700;
+  padding: 1px 5px; border-radius: 4px; margin-left: 4px;
+  color: #fbbf24; background: rgba(251, 191, 36, 0.12); border: 1px solid rgba(251, 191, 36, 0.30);
+}
+.hl-lat-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 7px 10px; border-radius: var(--r-sm);
+  background: rgba(0, 0, 0, 0.34); border: 1px solid var(--line);
+  font-size: 11.5px;
+}
+.hl-spark { width: 105px; height: 22px; flex-shrink: 0; }
+.hl-meters { display: flex; flex-direction: column; gap: 6px; }
+.hl-meter-row { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); margin-bottom: 2px; }
+.hl-meter-row b { color: var(--text); }
+.hl-ports { display: flex; gap: 5px; flex-wrap: wrap; }
+.hl-port {
+  font-family: var(--font-mono); font-size: 10px; padding: 2px 7px; border-radius: 6px;
+  color: var(--dim); background: rgba(255, 255, 255, 0.03); border: 1px solid var(--line);
+}
+.hl-port.open { color: #34d399; background: rgba(52, 211, 153, 0.10); border-color: rgba(52, 211, 153, 0.34); }
+.hl-meta { font-size: 10.8px; color: var(--muted); }
+.hl-actions { display: flex; gap: 6px; margin-top: auto; }
+.hl-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 46px 24px;
+  border: 1px dashed var(--line-bright);
+  border-radius: var(--r-lg);
+  background: rgba(255, 255, 255, 0.015);
+}

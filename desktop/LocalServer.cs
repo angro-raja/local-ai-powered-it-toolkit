@@ -21,7 +21,7 @@ namespace ITKIT;
 
 public sealed class LocalServer : IDisposable
 {
-    private const string Version = "3.6.0";
+    private const string Version = "4.0.0";
     private const int StandbyMinutes = 15;
 
     private HttpListener _listener;
@@ -184,6 +184,30 @@ public sealed class LocalServer : IDisposable
                 await WriteJsonAsync(res, await InspectHttpAsync(body.GetProperty("url").GetString()));
                 return;
             }
+            if (path == "/api/homelab/probe" && req.HttpMethod == "POST")
+            {
+                var body = await ReadJsonAsync(req);
+                var host = body.GetProperty("host").GetString();
+                var ports = body.TryGetProperty("ports", out var pa) ? pa.EnumerateArray().Select(x => x.GetInt32()).ToList() : new() { 22, 80, 443 };
+                var httpUrl = body.TryGetProperty("httpUrl", out var hu) ? hu.GetString() : "";
+                await WriteJsonAsync(res, await ProbeHomelabHostAsync(host, ports, httpUrl));
+                return;
+            }
+            if (path == "/api/homelab/proxmox" && req.HttpMethod == "POST")
+            {
+                var body = await ReadJsonAsync(req);
+                var url = body.GetProperty("url").GetString();
+                var token = body.TryGetProperty("token", out var tk) ? tk.GetString() : "";
+                await WriteJsonAsync(res, await QueryProxmoxAsync(url, token));
+                return;
+            }
+            if (path == "/api/homelab/glances" && req.HttpMethod == "POST")
+            {
+                var body = await ReadJsonAsync(req);
+                var url = body.GetProperty("url").GetString();
+                await WriteJsonAsync(res, await QueryGlancesAsync(url));
+                return;
+            }
 
             // Packet Analyzer APIs
             if (path == "/api/capture/status") { await WriteJsonAsync(res, GetCaptureStatus()); return; }
@@ -239,6 +263,7 @@ public sealed class LocalServer : IDisposable
                 : path == "/themes.css" ? ("assets.themes.css", "text/css; charset=utf-8")
                 : path == "/data.js" ? ("assets.data.js", "application/javascript; charset=utf-8")
                 : path == "/packet-analyzer.js" ? ("assets.packet-analyzer.js", "application/javascript; charset=utf-8")
+                : path == "/homelab.js" ? ("assets.homelab.js", "application/javascript; charset=utf-8")
                 : path == "/layout-engine.js" ? ("assets.layout-engine.js", "application/javascript; charset=utf-8")
                 : path == "/app.js" ? ("assets.app.js", "application/javascript; charset=utf-8")
                 : (null, null);
@@ -535,6 +560,70 @@ public sealed class LocalServer : IDisposable
         };
         int score = (int)Math.Round(checks.Count(c => c.ok) * 100.0 / checks.Length);
         return new { url, statusCode = (int)resp.StatusCode, statusMessage = resp.ReasonPhrase ?? "", latencyMs = sw.ElapsedMilliseconds, httpVersion = resp.Version.ToString(), headers, securityScore = score, securityChecks = checks };
+    }
+
+    private async Task<object> ProbeHomelabHostAsync(string host, List<int> ports, string httpUrl)
+    {
+        if (string.IsNullOrWhiteSpace(host)) throw new ArgumentException("Invalid host");
+        var pingRes = await PingHostAsync(host, 2);
+        var portRes = await ScanPortsAsync(host, ports);
+        object httpRes = null;
+        if (!string.IsNullOrWhiteSpace(httpUrl))
+        {
+            try { httpRes = await InspectHttpAsync(httpUrl); }
+            catch (Exception ex) { httpRes = new { error = ex.Message }; }
+        }
+        return new { host, ping = pingRes, ports = portRes, http = httpRes, ts = DateTime.UtcNow.ToString("o") };
+    }
+
+    private async Task<object> QueryProxmoxAsync(string baseUrl, string apiToken)
+    {
+        if (string.IsNullOrWhiteSpace(baseUrl) || string.IsNullOrWhiteSpace(apiToken))
+            throw new ArgumentException("Proxmox URL and PVEAPIToken required");
+        var clean = baseUrl.TrimEnd('/');
+        if (!clean.StartsWith("http", StringComparison.OrdinalIgnoreCase)) clean = "https://" + clean;
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"{clean}/api2/json/cluster/resources");
+        req.Headers.TryAddWithoutValidation("Authorization", apiToken.StartsWith("PVEAPIToken=", StringComparison.OrdinalIgnoreCase) ? apiToken : $"PVEAPIToken={apiToken}");
+        using var resp = await _http.SendAsync(req);
+        var body = await resp.Content.ReadAsStringAsync();
+        if (!resp.IsSuccessStatusCode) throw new InvalidOperationException($"Proxmox HTTP {(int)resp.StatusCode}");
+        using var doc = JsonDocument.Parse(body);
+        var items = doc.RootElement.GetProperty("data").EnumerateArray().ToList();
+        var nodes = items.Where(x => x.TryGetProperty("type", out var t) && t.GetString() == "node").Select(n => new
+        {
+            name = n.TryGetProperty("node", out var nm) ? nm.GetString() : "node",
+            status = n.TryGetProperty("status", out var st) ? st.GetString() : "unknown",
+            cpuPct = n.TryGetProperty("cpu", out var cp) ? Math.Round(cp.GetDouble() * 100, 1) : 0,
+            memUsed = n.TryGetProperty("mem", out var mu) ? mu.GetInt64() : 0,
+            memMax = n.TryGetProperty("maxmem", out var mm) ? mm.GetInt64() : 1,
+            diskUsed = n.TryGetProperty("disk", out var du) ? du.GetInt64() : 0,
+            diskMax = n.TryGetProperty("maxdisk", out var dm) ? dm.GetInt64() : 1,
+            uptimeSec = n.TryGetProperty("uptime", out var up) ? up.GetInt64() : 0
+        }).ToList();
+        var guests = items.Where(x => x.TryGetProperty("type", out var t) && (t.GetString() == "qemu" || t.GetString() == "lxc")).Select(g => new
+        {
+            vmid = g.TryGetProperty("vmid", out var id) ? id.GetInt32() : 0,
+            name = g.TryGetProperty("name", out var nm) ? nm.GetString() : "vm",
+            type = g.TryGetProperty("type", out var ty) ? ty.GetString() : "qemu",
+            status = g.TryGetProperty("status", out var st) ? st.GetString() : "stopped",
+            cpuPct = g.TryGetProperty("cpu", out var cp) ? Math.Round(cp.GetDouble() * 100, 1) : 0
+        }).ToList();
+        return new { ok = true, nodes, guests, ts = DateTime.UtcNow.ToString("o") };
+    }
+
+    private async Task<object> QueryGlancesAsync(string url)
+    {
+        if (string.IsNullOrWhiteSpace(url)) throw new ArgumentException("Glances URL required");
+        var clean = url.TrimEnd('/');
+        if (!clean.StartsWith("http", StringComparison.OrdinalIgnoreCase)) clean = "http://" + clean;
+        var endpoint = clean.Contains("/api/") ? clean : $"{clean}/api/4/quicklook";
+        var body = await _http.GetStringAsync(endpoint);
+        using var doc = JsonDocument.Parse(body);
+        var root = doc.RootElement;
+        double cpu = root.TryGetProperty("cpu", out var cp) && cp.ValueKind == JsonValueKind.Number ? cp.GetDouble() : 0;
+        double mem = root.TryGetProperty("mem", out var mm) && mm.ValueKind == JsonValueKind.Number ? mm.GetDouble() : 0;
+        double swap = root.TryGetProperty("swap", out var sw) && sw.ValueKind == JsonValueKind.Number ? sw.GetDouble() : 0;
+        return new { ok = true, cpuPct = Math.Round(cpu, 1), memPct = Math.Round(mem, 1), swapPct = Math.Round(swap, 1), endpoint, ts = DateTime.UtcNow.ToString("o") };
     }
 
     // --- Packet Analyzer Engine ---

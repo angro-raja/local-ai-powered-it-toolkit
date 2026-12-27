@@ -783,6 +783,7 @@ window.ITKIT_APP = (() => {
     setInterval(refreshDisksHome, 15000);
 
     window.ITKIT_PA?.init?.();
+    window.ITKIT_HOMELAB?.init?.();
     window.ITKIT_LAYOUT?.init?.();
   }
 

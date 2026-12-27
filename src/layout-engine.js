@@ -5,6 +5,7 @@ window.ITKIT_LAYOUT = (() => {
     ['home', 'Dashboard'],
     ['packet', 'Packet Analyzer'],
     ['sysmon', 'System & Health'],
+    ['homelab', 'Homelab Monitor'],
     ['netdiag', 'Net Diag & Subnet'],
     ['tlshttp', 'TLS & HTTP Inspector'],
     ['utils', 'IT Utility Box'],
@@ -226,6 +227,7 @@ window.ITKIT_LAYOUT = (() => {
     state.design = qs.get('design') || 'carbon';
     if (qs.get('tab') && getPanel(qs.get('tab'))) state.primary = qs.get('tab');
     if (qs.get('split') === '1') state.splitOn = true;
+    if (qs.get('sampleLab') === '1') window.ITKIT_HOMELAB?.loadSample?.();
 
     applyDesign(state.design);
     render();

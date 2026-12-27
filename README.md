@@ -2,10 +2,10 @@
   <img src="docs/logo.svg" width="88" height="88" alt="ITKit Net Radar Logo" />
 </p>
 
-<h1 align="center">ITKit - v3.6</h1>
+<h1 align="center">ITKit - v4.0</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.6.0-f43f5e?style=flat-square" />
+  <img src="https://img.shields.io/badge/version-4.0.0-f43f5e?style=flat-square" />
   <img src="https://img.shields.io/badge/desktop-ITKIT.exe%20(.NET%208)-ff2e55?style=flat-square" />
   <img src="https://img.shields.io/badge/UI-WebView2%20Crimson%20Glass-9f1239?style=flat-square" />
   <img src="https://img.shields.io/badge/size-1.5%20MB%20single--file-a78bfa?style=flat-square" />
@@ -13,11 +13,19 @@
   <img src="https://img.shields.io/badge/license-MIT-4c0519?style=flat-square" />
 </p>
 
-**ITKit - v3.6** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. Featuring the sharp **Obsidian Carbon** design, **live `CPU | RAM | UP` telemetry right under the Net Radar logo**, and a persistent **Tabs Workbench** with optional live **`Split`** side-by-side panes.
+**ITKit - v4.0 — Systems & Net Workbench** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. Featuring the sharp **Obsidian Carbon** design, **live `CPU | RAM | UP` telemetry right under the Net Radar logo**, persistent **Tabs Workbench** (with optional live **`Split`** view), and the new **Homelab Monitor** (Agentless Ping/Ports, Proxmox VE API, & Glances Docker).
 
 ---
 
 ## Screenshots
+
+### Homelab Monitor (Sample Preview)
+> *Preview generated using the built-in `Load Sample Lab` button — ready for real Proxmox VE, Linux/Docker, NAS, Raspberry Pi, or Windows Server hosts.*
+
+![ITKit Homelab Monitor](docs/screenshots/homelab-preview.png)
+
+### Homelab Monitor + Packet Analyzer (Split Mode)
+![ITKit Homelab Split](docs/screenshots/homelab-split.png)
 
 ### Operations Console (Dashboard)
 ![ITKit Dashboard](docs/screenshots/dashboard.png)
@@ -69,6 +77,7 @@ Or download [`release/ITKIT.exe`](release/ITKIT.exe) directly and double-click i
 | :--- | :--- | :--- |
 | **Overview** | **Dashboard** | SVG radial gauges for CPU & RAM, 60s dual telemetry sparkline, active socket breakdown bar, and live storage volume meters. |
 | | **System & Health** | Storage drives, top RAM processes, network interfaces, filterable active TCP/UDP sockets with PIDs, and ARP neighbor cache. |
+| | **Homelab Monitor** | Multi-host monitoring for **Proxmox VE**, **Linux / Docker**, **NAS (TrueNAS / Unraid)**, **Raspberry Pi**, and **Windows Server** — supports zero-setup agentless **Ping + TCP ports + HTTP**, **Proxmox read-only API Token**, **Glances JSON**, auto-poll intervals (10s/30s), latency sparklines, and a built-in **Load Sample Lab** preview. |
 | | **Packet Analyzer** | Built-in 3-pane packet inspector (Packet List, Dissection Tree, Hex/ASCII Dump), display filter engine, live throughput sparkline, Follow Stream, Top Talkers stats, real `.pcap` import/export, Live Sockets mode, Simulated Lab mode, and optional Ollama packet audit — zero extra installs required. |
 | | **Net Diag & Subnet** | Native Ping (4x), DNS lookup, TCP port connectivity checker, and instant IPv4 CIDR / Subnet calculator. |
 | | **TLS & HTTP Inspector** | SSL/TLS certificate inspection (expiry days, trust status, issuer, protocol, cipher, SHA-256 fingerprint) and HTTP security header scoring (`HSTS`, `CSP`, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`). |
@@ -121,6 +130,16 @@ local-ai-powered-it-toolkit/
 cd desktop
 dotnet publish ITKIT.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
 ```
+
+### Connecting a Real Homelab (Optional)
+
+- **Agentless (Zero Setup):** Click **Homelab Monitor → `+ Add System`**, pick a preset, enter the IP/hostname & ports → instant Ping, latency sparkline, and TCP service checks.
+- **Linux / Docker (Full CPU/RAM/Disk via Glances):** Run this one-liner on your server (or click **Copy Glances Docker Cmd** in the app):
+  ```bash
+  docker run -d --name glances --restart unless-stopped -p 61208:61208 -v /var/run/docker.sock:/var/run/docker.sock:ro nicolargo/glances:latest-full glances -w
+  ```
+  Then enter `http://<server-ip>:61208` as the node URL in ITKit.
+- **Proxmox VE:** Create a read-only API Token (`PVEAPIToken=user@pve!itkit=...`), pick the **Proxmox VE** preset, and paste your URL (`https://<pve-ip>:8006`) + token.
 
 ### Required Local AI Models (Optional)
 

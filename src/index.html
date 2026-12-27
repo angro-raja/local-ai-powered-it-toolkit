@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ITKit - v3.6</title>
+  <title>ITKit - v4.0</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/themes.css" />
@@ -26,7 +26,7 @@
           </svg>
         </div>
         <div>
-          <h1 class="brand-title">ITKit <span class="brand-ver">- v3.6</span></h1>
+          <h1 class="brand-title">ITKit <span class="brand-ver">- v4.0</span></h1>
           <div class="brand-sub">Systems &amp; Net Workbench</div>
         </div>
       </div>
@@ -50,6 +50,7 @@
       <div class="nav-body">
         <button class="nav-btn active" data-open="home" data-ico="DB" title="Dashboard"><span class="lbl">Dashboard</span></button>
         <button class="nav-btn" data-open="sysmon" data-ico="SY" title="System & Health"><span class="lbl">System &amp; Health</span></button>
+        <button class="nav-btn" data-open="homelab" data-ico="HL" title="Homelab Monitor"><span class="lbl">Homelab Monitor</span></button>
       </div>
     </details>
 
@@ -222,6 +223,7 @@
         <h3 class="hub-title">Ops &amp; Utilities</h3>
         <div class="hub-grid">
           <button class="hub-card cat-overview" data-open="sysmon"><div class="hub-card-top"><strong>System &amp; Health</strong><span class="pill pill-ok">HOST</span></div><span>Disks, top RAM processes, sockets &amp; ARP</span></button>
+          <button class="hub-card cat-overview" data-open="homelab"><div class="hub-card-top"><strong>Homelab Monitor</strong><span class="pill pill-info">NODES</span></div><span>Multi-host Ping, Ports, Proxmox VE &amp; Glances</span></button>
           <button class="hub-card cat-ops" data-open="utils"><div class="hub-card-top"><strong>IT Utility Box</strong></div><span>Base64, JWT, SHA hash, Pass gen, JSON &amp; Epoch</span></button>
           <button class="hub-card cat-ops" data-open="ai-script"><div class="hub-card-top"><strong>Script Generator</strong></div><span>PowerShell &amp; Bash automation</span></button>
           <button class="hub-card cat-ops" data-open="ai-explain"><div class="hub-card-top"><strong>CLI Explainer</strong></div><span>Flag breakdown &amp; safe dry-runs</span></button>
@@ -327,6 +329,68 @@
         </div>
         <div id="pa-ai-out" class="md-out"></div>
       </div>
+    </section>
+
+    <!-- HOMELAB MONITOR (v4.0) -->
+    <section id="tab-homelab" class="panel hidden">
+      <div class="panel-head">
+        <div>
+          <h2>Homelab Monitor</h2>
+          <p>Monitor any Linux/Docker server, Proxmox VE node, NAS, Raspberry Pi, or Windows Server — agentless or with live CPU/RAM/Disk metrics.</p>
+        </div>
+        <div class="row" style="margin:0">
+          <span class="pill pill-warn hidden" id="hl-demo-badge">SAMPLE PREVIEW</span>
+          <select id="hl-interval" style="width:128px;padding:5.5px 9px;font-size:11.5px">
+            <option value="0">Auto-Poll: Off</option>
+            <option value="10">Every 10s</option>
+            <option value="30">Every 30s</option>
+          </select>
+          <button class="btn-sec btn-sm" id="hl-poll-all">Check All</button>
+          <button class="btn btn-sm" id="hl-toggle-add">+ Add System</button>
+        </div>
+      </div>
+
+      <div class="hl-kpis">
+        <div class="pa-stat"><small>Total Systems</small><b id="hl-k-total">0</b></div>
+        <div class="pa-stat"><small>Online</small><b id="hl-k-online" style="color:var(--ok)">0</b></div>
+        <div class="pa-stat"><small>Offline</small><b id="hl-k-offline" style="color:var(--err)">0</b></div>
+        <div class="pa-stat"><small>Avg Ping</small><b id="hl-k-ping">—</b></div>
+      </div>
+
+      <div class="row" style="margin-top:0;margin-bottom:14px">
+        <button class="btn-sec btn-sm" id="hl-load-sample">Load Sample Lab</button>
+        <button class="btn-sec btn-sm" id="hl-copy-agent">Copy Glances Docker Cmd</button>
+        <button class="btn-sec btn-sm" id="hl-clear-all">Clear All</button>
+      </div>
+
+      <div id="hl-add-drawer" class="hl-add-drawer hidden">
+        <div class="g3" style="margin-bottom:10px">
+          <div>
+            <label>Preset</label>
+            <select id="hl-type">
+              <option value="proxmox">Proxmox VE</option>
+              <option value="docker" selected>Linux / Docker</option>
+              <option value="nas">NAS (TrueNAS / Unraid)</option>
+              <option value="pi">Raspberry Pi / DNS</option>
+              <option value="win">Windows Server</option>
+              <option value="custom">Custom Host</option>
+            </select>
+          </div>
+          <div><label>Display Name</label><input id="hl-name" placeholder="e.g. pve-01 or docker-01" /></div>
+          <div><label>IP / Hostname</label><input id="hl-host" placeholder="e.g. 192.168.1.20" /></div>
+        </div>
+        <div class="g3" style="margin-bottom:10px">
+          <div><label>TCP Ports to Watch</label><input id="hl-ports" value="22,80,443,9000" /></div>
+          <div><label>Optional URL (HTTP / Glances / Proxmox)</label><input id="hl-endpoint" placeholder="http://192.168.1.20:61208" /></div>
+          <div id="hl-token-wrap" class="hidden"><label>Proxmox Read-Only API Token</label><input id="hl-token" placeholder="user@pve!itkit=xxxxxxxx-xxxx" /></div>
+        </div>
+        <div class="row" style="margin:0">
+          <button class="btn btn-sm" id="hl-add-btn">Save &amp; Probe System</button>
+          <span class="muted mono" style="font-size:10.5px">Stored locally in ITKit. Agentless Ping + Ports works with zero setup.</span>
+        </div>
+      </div>
+
+      <div id="hl-grid" class="hl-grid"></div>
     </section>
 
     <!-- SYSTEM & HEALTH -->
@@ -580,6 +644,7 @@
 
   <script src="/data.js"></script>
   <script src="/packet-analyzer.js"></script>
+  <script src="/homelab.js"></script>
   <script src="/layout-engine.js"></script>
   <script src="/app.js"></script>
 </body>
