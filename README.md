@@ -2,10 +2,10 @@
   <img src="docs/logo.svg" width="88" height="88" alt="ITKit Net Radar Logo" />
 </p>
 
-<h1 align="center">ITKit - v3.4</h1>
+<h1 align="center">ITKit - v3.5</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-3.4.0-e11d48?style=flat-square" />
+  <img src="https://img.shields.io/badge/version-3.5.0-e11d48?style=flat-square" />
   <img src="https://img.shields.io/badge/desktop-ITKIT.exe%20(.NET%208)-ff2e55?style=flat-square" />
   <img src="https://img.shields.io/badge/UI-WebView2%20Crimson%20Glass-9f1239?style=flat-square" />
   <img src="https://img.shields.io/badge/size-1.5%20MB%20single--file-a78bfa?style=flat-square" />
@@ -13,31 +13,36 @@
   <img src="https://img.shields.io/badge/license-MIT-4c0519?style=flat-square" />
 </p>
 
-**ITKit - v3.4** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. It now ships with **5 switchable major UI architectures** (switch live with one click from the top bar — all packet captures, AI streams, and inputs stay alive!).
+**ITKit - v3.5** is a standalone, privacy-first **Windows desktop application (`ITKIT.exe`)** built with **.NET 8 WPF + Microsoft Edge WebView2**. It uses the persistent **Tabs Workbench** (with optional live **`Split`** side-by-side panes), **live `CPU | RAM | UP` telemetry pinned in the top bar**, and **5 fresh switchable visual design themes**.
 
 ---
 
-## 5 Switchable UI Modes (Multi-Tool Multitasking)
+## 5 Fresh Switchable Design Themes
 
-| Mode | Description |
+Switch instantaneously from the top bar — persisted across restarts:
+
+| Theme | Aesthetic |
 | :--- | :--- |
-| **Classic** | Signature single-focus sidebar + full-width glass panel. |
-| **Split** | Dual-pane side-by-side workstation with draggable divider, `Swap Panes`, maximize (`⤢`), and 1-click workflow presets (*Packets + Log AI*, *Packets + Win CMD*, *System + TLS*, *Utility + Config AI*). |
-| **Cockpit** | No-sidebar Mission Control with a live top telemetry strip (CPU, RAM, sockets, uptime) and **3 independent live tool tiles**. |
-| **Tabs** | Persistent IDE/terminal-style multi-tabs — keep unlimited tools open simultaneously without losing captures or streams. |
-| **Zen** | Compact 62px icon rail for maximum screen space + slide-up **Quick Utility Drawer** (*Ops Scratchpad*, *Quick Base64*, *Instant Ping*). |
+| **Crimson** | Deep obsidian-ruby frosted glass with subtle rose-violet sheen |
+| **Carbon** | Ultra-sharp matte graphite (Linear / Raycast style) with crisp hairlines |
+| **Slate** | Cool deep-ocean NOC/SOC glass with electric ice-cyan accents |
+| **Emerald** | Smoked forest charcoal with crisp mint-teal ops highlights |
+| **Velvet** | Midnight plum-indigo with liquid amethyst-violet glass |
 
-### Split Deck (Dual-Pane)
-![ITKit Split Mode](docs/screenshots/mode-split.png)
+### Crimson Glass (Default)
+![ITKit Crimson](docs/screenshots/design-crimson.png)
 
-### Cockpit (Mission Control — 3 Live Tiles)
-![ITKit Cockpit Mode](docs/screenshots/mode-cockpit.png)
+### Obsidian Carbon
+![ITKit Carbon](docs/screenshots/design-carbon.png)
 
-### Tab Workbench
-![ITKit Tabs Mode](docs/screenshots/mode-tabs.png)
+### Midnight Slate (Tabs + Split: ON)
+![ITKit Slate](docs/screenshots/design-slate.png)
 
-### Zen Focus (Icon Rail + Slide-Up Utility Drawer)
-![ITKit Zen Mode](docs/screenshots/mode-zen.png)
+### Nordic Emerald
+![ITKit Emerald](docs/screenshots/design-emerald.png)
+
+### Amethyst Velvet
+![ITKit Velvet](docs/screenshots/design-velvet.png)
 
 ---
 

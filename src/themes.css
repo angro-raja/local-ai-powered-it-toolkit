@@ -1,0 +1,439 @@
+/* ITKit - v3.5 — 5 Fresh Switchable Design Themes + Tabs Workbench */
+
+/* =========================================================
+   THEME 1: CRIMSON GLASS (signature evolved ruby obsidian)
+   ========================================================= */
+:root,
+html[data-design="crimson"] {
+  --bg: #0c070a;
+  --bg-mesh-css:
+    radial-gradient(ellipse 68% 58% at 10% 6%, rgba(225, 29, 72, 0.25), transparent 62%),
+    radial-gradient(ellipse 58% 52% at 92% 90%, rgba(136, 19, 55, 0.24), transparent 64%),
+    radial-gradient(ellipse 46% 42% at 78% 12%, rgba(167, 139, 250, 0.08), transparent 64%),
+    linear-gradient(160deg, #170d14 0%, #0d080c 55%, #090609 100%);
+  --glass-rail: rgba(18, 10, 14, 0.82);
+  --glass-card: rgba(24, 13, 19, 0.66);
+  --glass-card-strong: rgba(28, 14, 21, 0.90);
+  --glass-field: rgba(11, 7, 10, 0.82);
+  --panel-bg: linear-gradient(165deg, rgba(30, 15, 23, 0.72) 0%, rgba(15, 9, 13, 0.68) 100%);
+  --card-bg: linear-gradient(155deg, rgba(58, 22, 36, 0.44), rgba(20, 11, 16, 0.54));
+  --feat-bg: linear-gradient(135deg, rgba(190, 24, 70, 0.30) 0%, rgba(56, 24, 52, 0.42) 60%, rgba(28, 14, 24, 0.58) 100%);
+  --hover: rgba(225, 29, 72, 0.10);
+  --line: rgba(255, 196, 214, 0.10);
+  --line-bright: rgba(255, 196, 214, 0.20);
+  --text: #f6eff2;
+  --muted: #ab96a0;
+  --dim: #745e69;
+  --accent: #e11d48;
+  --accent-soft: #ff8ca8;
+  --accent-glass: rgba(225, 29, 72, 0.19);
+  --accent-line: rgba(255, 46, 85, 0.48);
+  --accent-grad: linear-gradient(135deg, #ff2e55 0%, #be123c 58%, #881337 100%);
+  --shimmer: linear-gradient(90deg, transparent, rgba(255, 92, 124, 0.50) 35%, rgba(167, 139, 250, 0.28) 70%, transparent);
+  --title-grad: linear-gradient(90deg, #fff5f8 0%, #ffd2e0 100%);
+  --grid-line: rgba(232, 160, 190, 0.024);
+  --orb-1: #e11d48;
+  --orb-2: #881337;
+  --orb-3: #4c0519;
+  --th-bg: rgba(36, 18, 27, 0.96);
+}
+
+/* =========================================================
+   THEME 2: OBSIDIAN CARBON (Linear / Raycast matte graphite)
+   ========================================================= */
+html[data-design="carbon"] {
+  --bg: #09090b;
+  --bg-mesh-css:
+    radial-gradient(ellipse 60% 45% at 20% 0%, rgba(255, 255, 255, 0.055), transparent 60%),
+    radial-gradient(ellipse 50% 45% at 85% 95%, rgba(244, 63, 94, 0.08), transparent 60%),
+    linear-gradient(180deg, #101013 0%, #09090b 100%);
+  --glass-rail: rgba(14, 14, 17, 0.96);
+  --glass-card: rgba(19, 19, 23, 0.92);
+  --glass-card-strong: rgba(22, 22, 27, 0.98);
+  --glass-field: rgba(10, 10, 12, 0.95);
+  --panel-bg: linear-gradient(180deg, rgba(22, 22, 26, 0.96) 0%, rgba(16, 16, 19, 0.96) 100%);
+  --card-bg: linear-gradient(180deg, rgba(28, 28, 33, 0.92), rgba(20, 20, 24, 0.92));
+  --feat-bg: linear-gradient(135deg, rgba(44, 44, 52, 0.90), rgba(22, 22, 27, 0.95));
+  --hover: rgba(255, 255, 255, 0.06);
+  --line: rgba(255, 255, 255, 0.08);
+  --line-bright: rgba(255, 255, 255, 0.16);
+  --text: #fafafa;
+  --muted: #a1a1aa;
+  --dim: #71717a;
+  --accent: #f43f5e;
+  --accent-soft: #fda4af;
+  --accent-glass: rgba(255, 255, 255, 0.08);
+  --accent-line: rgba(255, 255, 255, 0.24);
+  --accent-grad: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%);
+  --shimmer: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28) 50%, transparent);
+  --title-grad: linear-gradient(90deg, #ffffff 0%, #d4d4d8 100%);
+  --grid-line: rgba(255, 255, 255, 0.028);
+  --orb-1: #52525b;
+  --orb-2: #27272a;
+  --orb-3: #e11d48;
+  --th-bg: rgba(26, 26, 31, 0.98);
+}
+
+/* =========================================================
+   THEME 3: MIDNIGHT SLATE (SOC / NOC deep ocean ice-cyan)
+   ========================================================= */
+html[data-design="slate"] {
+  --bg: #070d18;
+  --bg-mesh-css:
+    radial-gradient(ellipse 68% 58% at 10% 8%, rgba(14, 165, 233, 0.22), transparent 62%),
+    radial-gradient(ellipse 58% 52% at 90% 88%, rgba(37, 99, 235, 0.20), transparent 64%),
+    radial-gradient(ellipse 46% 40% at 62% 20%, rgba(56, 189, 248, 0.10), transparent 62%),
+    linear-gradient(160deg, #0c1628 0%, #070d18 55%, #050a13 100%);
+  --glass-rail: rgba(9, 17, 31, 0.84);
+  --glass-card: rgba(13, 24, 42, 0.66);
+  --glass-card-strong: rgba(15, 28, 50, 0.92);
+  --glass-field: rgba(6, 12, 23, 0.84);
+  --panel-bg: linear-gradient(165deg, rgba(16, 30, 52, 0.74) 0%, rgba(9, 17, 31, 0.72) 100%);
+  --card-bg: linear-gradient(155deg, rgba(24, 45, 76, 0.48), rgba(11, 20, 36, 0.60));
+  --feat-bg: linear-gradient(135deg, rgba(14, 165, 233, 0.24) 0%, rgba(30, 64, 175, 0.34) 100%);
+  --hover: rgba(56, 189, 248, 0.10);
+  --line: rgba(148, 197, 255, 0.12);
+  --line-bright: rgba(148, 197, 255, 0.24);
+  --text: #f0f6ff;
+  --muted: #93abc9;
+  --dim: #5e7899;
+  --accent: #0ea5e9;
+  --accent-soft: #7dd3fc;
+  --accent-glass: rgba(14, 165, 233, 0.18);
+  --accent-line: rgba(56, 189, 248, 0.48);
+  --accent-grad: linear-gradient(135deg, #38bdf8 0%, #0284c7 60%, #1d4ed8 100%);
+  --shimmer: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.50) 40%, rgba(99, 102, 241, 0.35) 75%, transparent);
+  --title-grad: linear-gradient(90deg, #f0f9ff 0%, #bae6fd 100%);
+  --grid-line: rgba(125, 211, 252, 0.032);
+  --orb-1: #0ea5e9;
+  --orb-2: #1d4ed8;
+  --orb-3: #0f766e;
+  --th-bg: rgba(15, 29, 51, 0.96);
+}
+
+/* =========================================================
+   THEME 4: NORDIC EMERALD (smoked forest & crisp mint ops)
+   ========================================================= */
+html[data-design="emerald"] {
+  --bg: #070e0b;
+  --bg-mesh-css:
+    radial-gradient(ellipse 68% 58% at 12% 8%, rgba(16, 185, 129, 0.20), transparent 62%),
+    radial-gradient(ellipse 58% 52% at 90% 88%, rgba(13, 148, 136, 0.18), transparent 64%),
+    radial-gradient(ellipse 42% 38% at 72% 18%, rgba(52, 211, 153, 0.09), transparent 62%),
+    linear-gradient(160deg, #0b1914 0%, #070e0b 55%, #050a08 100%);
+  --glass-rail: rgba(9, 19, 15, 0.84);
+  --glass-card: rgba(13, 27, 21, 0.66);
+  --glass-card-strong: rgba(16, 33, 26, 0.92);
+  --glass-field: rgba(6, 13, 10, 0.85);
+  --panel-bg: linear-gradient(165deg, rgba(16, 34, 27, 0.74) 0%, rgba(9, 19, 15, 0.72) 100%);
+  --card-bg: linear-gradient(155deg, rgba(24, 52, 41, 0.46), rgba(10, 21, 17, 0.62));
+  --feat-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.24) 0%, rgba(15, 118, 110, 0.30) 100%);
+  --hover: rgba(52, 211, 153, 0.10);
+  --line: rgba(167, 243, 208, 0.11);
+  --line-bright: rgba(167, 243, 208, 0.22);
+  --text: #effcf6;
+  --muted: #8cb5a4;
+  --dim: #577d6d;
+  --accent: #10b981;
+  --accent-soft: #6ee7b7;
+  --accent-glass: rgba(16, 185, 129, 0.18);
+  --accent-line: rgba(52, 211, 153, 0.48);
+  --accent-grad: linear-gradient(135deg, #34d399 0%, #059669 60%, #0f766e 100%);
+  --shimmer: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.48) 40%, rgba(45, 212, 191, 0.32) 75%, transparent);
+  --title-grad: linear-gradient(90deg, #ecfdf5 0%, #a7f3d0 100%);
+  --grid-line: rgba(110, 231, 183, 0.028);
+  --orb-1: #10b981;
+  --orb-2: #0f766e;
+  --orb-3: #064e3b;
+  --th-bg: rgba(15, 34, 27, 0.96);
+}
+
+/* =========================================================
+   THEME 5: AMETHYST VELVET (midnight indigo & liquid violet)
+   ========================================================= */
+html[data-design="velvet"] {
+  --bg: #0b0812;
+  --bg-mesh-css:
+    radial-gradient(ellipse 68% 58% at 10% 8%, rgba(168, 85, 247, 0.24), transparent 62%),
+    radial-gradient(ellipse 58% 52% at 92% 90%, rgba(217, 70, 239, 0.18), transparent 64%),
+    radial-gradient(ellipse 46% 42% at 72% 16%, rgba(99, 102, 241, 0.14), transparent 62%),
+    linear-gradient(160deg, #160f24 0%, #0b0812 55%, #08050d 100%);
+  --glass-rail: rgba(17, 12, 28, 0.82);
+  --glass-card: rgba(24, 17, 38, 0.66);
+  --glass-card-strong: rgba(29, 20, 46, 0.92);
+  --glass-field: rgba(11, 8, 19, 0.84);
+  --panel-bg: linear-gradient(165deg, rgba(31, 22, 48, 0.74) 0%, rgba(16, 11, 26, 0.70) 100%);
+  --card-bg: linear-gradient(155deg, rgba(50, 34, 78, 0.48), rgba(18, 13, 29, 0.60));
+  --feat-bg: linear-gradient(135deg, rgba(168, 85, 247, 0.28) 0%, rgba(192, 38, 211, 0.22) 60%, rgba(30, 20, 50, 0.60) 100%);
+  --hover: rgba(168, 85, 247, 0.11);
+  --line: rgba(216, 180, 254, 0.12);
+  --line-bright: rgba(216, 180, 254, 0.24);
+  --text: #f7f2ff;
+  --muted: #b0a0c9;
+  --dim: #73638f;
+  --accent: #a855f7;
+  --accent-soft: #d8b4fe;
+  --accent-glass: rgba(168, 85, 247, 0.20);
+  --accent-line: rgba(192, 132, 252, 0.50);
+  --accent-grad: linear-gradient(135deg, #c084fc 0%, #9333ea 58%, #6d28d9 100%);
+  --shimmer: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.52) 40%, rgba(232, 121, 249, 0.34) 75%, transparent);
+  --title-grad: linear-gradient(90deg, #faf5ff 0%, #e9d5ff 100%);
+  --grid-line: rgba(216, 180, 254, 0.028);
+  --orb-1: #9333ea;
+  --orb-2: #c026d3;
+  --orb-3: #4f46e5;
+  --th-bg: rgba(31, 21, 48, 0.96);
+}
+
+/* Bind theme tokens to existing components */
+.bg-mesh { background: var(--bg-mesh-css) !important; }
+.bg-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) !important;
+}
+.panel { background: var(--panel-bg) !important; }
+.panel::before { background: var(--shimmer) !important; }
+.panel-head h2 { background: var(--title-grad) !important; -webkit-background-clip: text !important; background-clip: text !important; }
+.hub-card { background: var(--card-bg) !important; }
+.hub-card.featured { background: var(--feat-bg) !important; border-color: var(--accent-line) !important; }
+th { background: var(--th-bg) !important; }
+.out, .md-out { border-left-color: var(--accent-line) !important; }
+
+/* Carbon sharp matte tweaks */
+html[data-design="carbon"] .bg-orb { opacity: 0.08 !important; }
+html[data-design="carbon"] .panel { backdrop-filter: none !important; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45) !important; }
+html[data-design="carbon"] .nav-btn.active { border-color: rgba(244, 63, 94, 0.48) !important; }
+
+/* Single-row crisp topbar */
+.topbar { flex-wrap: nowrap !important; gap: 7px !important; padding: 8px 11px !important; overflow-x: auto; }
+.topbar-search { min-width: 110px !important; max-width: 240px; }
+.topbar-search input { padding: 6.5px 10px 6.5px 30px !important; font-size: 11.5px !important; }
+.topbar #ai-model { max-width: 122px !important; padding: 6px 8px !important; font-size: 11.2px !important; }
+.topbar .btn, .topbar .btn-sec { padding: 6px 10px !important; font-size: 11.5px !important; }
+.topbar .pill { padding: 4px 8px !important; font-size: 9.8px !important; }
+
+/* Top Telemetry Strip (moved from sidebar bottom!) */
+.top-telemetry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5.5px 10px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.top-telemetry b { color: var(--text); font-weight: 700; }
+.top-telemetry .t-sep { width: 1px; height: 12px; background: var(--line-bright); }
+
+/* 5-Design Theme Switcher Pill */
+.design-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.34);
+  border: 1px solid var(--line-bright);
+  flex-shrink: 0;
+}
+.design-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4.5px 8.5px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 10.8px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s ease;
+}
+.design-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+.design-btn.active {
+  color: #fff;
+  background: var(--accent-glass);
+  border-color: var(--accent-line);
+}
+.design-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  box-shadow: 0 0 6px currentColor;
+}
+
+/* =========================================================
+   PERMANENT TABS WORKBENCH (with optional live Split toggle!)
+   ========================================================= */
+main.workspace {
+  padding: 12px 20px 18px;
+  gap: 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100vh;
+}
+.topbar, .wb-tabbar, .stage-grid { max-width: none !important; width: 100%; }
+
+.wb-tabbar {
+  display: flex !important;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: var(--r-md);
+  background: var(--glass-rail);
+  border: 1px solid var(--line);
+  overflow-x: auto;
+  flex-shrink: 0;
+}
+.wb-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.028);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.14s ease;
+}
+.wb-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+.wb-tab.active {
+  color: #fff;
+  background: var(--accent-glass);
+  border-color: var(--accent-line);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.wb-tab .wb-x {
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--dim);
+}
+.wb-tab .wb-x:hover { background: var(--err-bg); color: #fff; }
+.wb-right {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.wb-add {
+  width: auto !important;
+  padding: 5px 9px !important;
+  font-size: 11.5px !important;
+  border-radius: 8px !important;
+}
+
+.stage-grid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.stage-slot {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+.stage-slot.secondary, .stage-resizer, .pane-chrome { display: none; }
+.stage-slot > .pane-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Optional Side-by-Side Split inside Tabs Workbench */
+body.split-on .stage-grid {
+  display: grid;
+  grid-template-columns: var(--split-left, 52%) 8px minmax(0, 1fr);
+  gap: 0;
+}
+body.split-on .stage-slot {
+  border: 1px solid var(--line-bright);
+  border-radius: var(--r-lg);
+  background: var(--glass-card);
+}
+body.split-on .stage-slot.secondary { display: flex; }
+body.split-on .pane-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 12px;
+  background: var(--glass-rail);
+  border-bottom: 1px solid var(--line);
+}
+.pane-chrome select {
+  width: auto;
+  min-width: 170px;
+  padding: 4px 8px;
+  font-size: 11.2px;
+  border-radius: 7px;
+}
+.pane-chrome-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-soft);
+}
+body.split-on .stage-slot .panel {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 16px 18px !important;
+}
+body.split-on .stage-slot .panel::before { display: none; }
+body.split-on .stage-slot .pa-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+body.split-on .stage-slot .pa-spark-box { grid-column: span 2; }
+body.split-on .stage-slot .pa-bottom { grid-template-columns: 1fr; }
+body.split-on .stage-slot .mon-grid { grid-template-columns: repeat(2, 1fr); }
+body.split-on .stage-resizer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  user-select: none;
+}
+body.split-on .stage-resizer::after {
+  content: '';
+  width: 3px;
+  height: 46px;
+  border-radius: 99px;
+  background: var(--line-bright);
+  transition: background 0.15s, height 0.15s;
+}
+body.split-on .stage-resizer:hover::after,
+body.split-on .stage-resizer.dragging::after {
+  background: var(--accent);
+  height: 76px;
+}
+
+@media (max-width: 1200px) {
+  .design-btn .d-txt { display: none; }
+}

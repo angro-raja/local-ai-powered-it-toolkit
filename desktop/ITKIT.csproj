@@ -6,8 +6,8 @@
     <AssemblyName>ITKIT</AssemblyName>
     <RootNamespace>ITKIT</RootNamespace>
     <ApplicationIcon>ITKIT.ico</ApplicationIcon>
-    <Version>3.4.0</Version>
-    <Product>ITKit - v3.4</Product>
+    <Version>3.5.0</Version>
+    <Product>ITKit - v3.5</Product>
     <Authors>angro-raja</Authors>
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -22,7 +22,7 @@
     <EmbeddedResource Include="ITKIT.ico" LogicalName="assets.icon" />
     <EmbeddedResource Include="..\src\index.html" LogicalName="assets.index.html" />
     <EmbeddedResource Include="..\src\styles.css" LogicalName="assets.styles.css" />
-    <EmbeddedResource Include="..\src\layout-modes.css" LogicalName="assets.layout-modes.css" />
+    <EmbeddedResource Include="..\src\themes.css" LogicalName="assets.themes.css" />
     <EmbeddedResource Include="..\src\data.js" LogicalName="assets.data.js" />
     <EmbeddedResource Include="..\src\packet-analyzer.js" LogicalName="assets.packet-analyzer.js" />
     <EmbeddedResource Include="..\src\layout-engine.js" LogicalName="assets.layout-engine.js" />

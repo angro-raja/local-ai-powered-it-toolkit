@@ -20,30 +20,29 @@ window.ITKIT_LAYOUT = (() => {
     ['linux', 'Linux BASH']
   ];
   const TOOL_NAMES = Object.fromEntries(TOOL_META);
-
+  const DESIGNS = ['crimson', 'carbon', 'slate', 'emerald', 'velvet'];
   const $ = id => document.getElementById(id);
 
   let state = {
-    mode: localStorage.getItem('itkit_layout') || 'classic',
+    design: localStorage.getItem('itkit_design') || 'crimson',
     primary: 'home',
     secondary: 'win',
-    tertiary: 'netdiag',
+    splitOn: localStorage.getItem('itkit_split_on') === '1',
     splitPct: Number(localStorage.getItem('itkit_split_pct') || 52),
-    tabs: JSON.parse(localStorage.getItem('itkit_wb_tabs') || '["home","packet","sysmon","win"]'),
-    maxTile: null
+    tabs: JSON.parse(localStorage.getItem('itkit_wb_tabs') || '["home","packet","sysmon","win"]')
   };
 
-  const panelPool = () => $('panel-pool');
   const getPanel = id => $('tab-' + id);
 
   function save() {
-    localStorage.setItem('itkit_layout', state.mode);
+    localStorage.setItem('itkit_design', state.design);
+    localStorage.setItem('itkit_split_on', state.splitOn ? '1' : '0');
     localStorage.setItem('itkit_split_pct', String(state.splitPct));
     localStorage.setItem('itkit_wb_tabs', JSON.stringify(state.tabs));
   }
 
   function parkAllPanels() {
-    const pool = panelPool();
+    const pool = $('panel-pool');
     if (!pool) return;
     document.querySelectorAll('section.panel').forEach(sec => {
       sec.classList.add('hidden');
@@ -51,33 +50,20 @@ window.ITKIT_LAYOUT = (() => {
     });
   }
 
-  function mountPanel(slotBodyId, toolId) {
-    const body = $(slotBodyId);
+  function mountPanel(bodyId, toolId) {
+    const body = $(bodyId);
     const sec = getPanel(toolId);
     if (!body || !sec) return;
     body.appendChild(sec);
     sec.classList.remove('hidden');
-
     if (toolId === 'packet') setTimeout(() => window.ITKIT_PA?.drawSparkline?.(), 40);
     if (toolId === 'sysmon') window.ITKIT_APP?.refreshSysMonitor?.();
     if (toolId === 'home') setTimeout(() => window.ITKIT_APP?.drawTelemetryChart?.(), 40);
   }
 
-  function syncSidebarActive() {
-    document.querySelectorAll('.nav-btn').forEach(b => {
-      const id = b.dataset.open;
-      const isActive = id === state.primary ||
-        (state.mode === 'split' && id === state.secondary) ||
-        (state.mode === 'cockpit' && (id === state.secondary || id === state.tertiary));
-      b.classList.toggle('active', isActive);
-    });
-  }
-
   function fillSelect(sel, selected) {
     if (!sel) return;
-    if (!sel.options.length) {
-      sel.innerHTML = TOOL_META.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
-    }
+    if (!sel.options.length) sel.innerHTML = TOOL_META.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
     sel.value = selected;
   }
 
@@ -85,116 +71,78 @@ window.ITKIT_LAYOUT = (() => {
     const bar = $('wb-tabbar');
     if (!bar) return;
     const tabsHtml = state.tabs.map(id => {
-      const label = TOOL_NAMES[id] || id;
       const active = id === state.primary ? 'active' : '';
       const closeBtn = state.tabs.length > 1 ? `<span class="wb-x" data-wb-close="${id}" title="Close tab">&times;</span>` : '';
-      return `<button class="wb-tab ${active}" data-wb-tab="${id}"><span>${label}</span>${closeBtn}</button>`;
+      return `<button class="wb-tab ${active}" data-wb-tab="${id}"><span>${TOOL_NAMES[id] || id}</span>${closeBtn}</button>`;
     }).join('');
-    const opts = TOOL_META.map(([id, name]) => `<option value="${id}">+ Open ${name}</option>`).join('');
-    bar.innerHTML = `${tabsHtml}<select class="wb-add" id="wb-add-sel"><option value="">+ Tab...</option>${opts}</select>`;
+    const opts = TOOL_META.map(([id, name]) => `<option value="${id}">+ ${name}</option>`).join('');
+    bar.innerHTML = `${tabsHtml}
+      <div class="wb-right">
+        <button class="btn-sec btn-sm" id="wb-split-toggle" style="${state.splitOn ? 'border-color:var(--accent-line);background:var(--accent-glass);color:#fff' : ''}">
+          ${state.splitOn ? '&#9638; Split: ON' : '&#9638; Split'}
+        </button>
+        <select class="wb-add" id="wb-add-sel"><option value="">+ Tab...</option>${opts}</select>
+      </div>`;
+
     $('wb-add-sel')?.addEventListener('change', e => {
       const val = e.target.value;
       if (!val) return;
       if (!state.tabs.includes(val)) state.tabs.push(val);
       state.primary = val;
-      save();
-      render();
+      save(); render();
+    });
+    $('wb-split-toggle')?.addEventListener('click', () => {
+      state.splitOn = !state.splitOn;
+      if (state.splitOn && state.secondary === state.primary) {
+        state.secondary = state.primary === 'win' ? 'packet' : 'win';
+      }
+      save(); render();
     });
   }
 
-  function render() {
-    document.body.setAttribute('data-layout', state.mode);
-    document.querySelectorAll('.layout-btn').forEach(b => b.classList.toggle('active', b.dataset.layout === state.mode));
+  function applyDesign(name) {
+    if (!DESIGNS.includes(name)) name = 'crimson';
+    state.design = name;
+    document.documentElement.setAttribute('data-design', name);
+    document.querySelectorAll('.design-btn').forEach(b => b.classList.toggle('active', b.dataset.design === name));
+    save();
+    setTimeout(() => {
+      window.ITKIT_PA?.drawSparkline?.();
+      window.ITKIT_APP?.drawTelemetryChart?.();
+    }, 30);
+  }
 
-    // Prevent mounting the exact same DOM panel twice in multi-pane views
-    if (state.mode === 'split' && state.secondary === state.primary) {
+  function render() {
+    document.body.classList.toggle('split-on', state.splitOn);
+    if (state.splitOn && state.secondary === state.primary) {
       state.secondary = state.primary === 'packet' ? 'win' : 'packet';
     }
-    if (state.mode === 'cockpit') {
-      if (state.secondary === state.primary) state.secondary = state.primary === 'sysmon' ? 'netdiag' : 'sysmon';
-      if (state.tertiary === state.primary || state.tertiary === state.secondary) {
-        const free = TOOL_META.map(x => x[0]).find(id => id !== state.primary && id !== state.secondary);
-        if (free) state.tertiary = free;
-      }
-    }
+    if (!state.tabs.includes(state.primary)) state.tabs.push(state.primary);
 
     parkAllPanels();
+    renderTabsBar();
 
-    const s1 = $('slot-1'), s2 = $('slot-2'), s3 = $('slot-3'), rz = $('stage-resizer');
-    [s1, s2, s3, rz].forEach(s => s?.classList.remove('tile-max', 'tile-hidden'));
-
-    if (state.mode === 'split') {
+    if (state.splitOn) {
       $('stage-grid').style.setProperty('--split-left', `${state.splitPct}%`);
       mountPanel('pane-body-1', state.primary);
       mountPanel('pane-body-2', state.secondary);
       fillSelect($('pane-sel-1'), state.primary);
       fillSelect($('pane-sel-2'), state.secondary);
-      if (state.maxTile) {
-        [s1, s2].forEach(s => {
-          if (!s) return;
-          if (s.id === state.maxTile) s.classList.add('tile-max');
-          else s.classList.add('tile-hidden');
-        });
-        rz?.classList.add('tile-hidden');
-      }
-    } else if (state.mode === 'cockpit') {
-      mountPanel('pane-body-1', state.primary);
-      mountPanel('pane-body-2', state.secondary);
-      mountPanel('pane-body-3', state.tertiary);
-      fillSelect($('pane-sel-1'), state.primary);
-      fillSelect($('pane-sel-2'), state.secondary);
-      fillSelect($('pane-sel-3'), state.tertiary);
-      if (state.maxTile) {
-        [s1, s2, s3].forEach(s => {
-          if (!s) return;
-          if (s.id === state.maxTile) s.classList.add('tile-max');
-          else s.classList.add('tile-hidden');
-        });
-      }
-    } else if (state.mode === 'tabs') {
-      if (!state.tabs.includes(state.primary)) state.tabs.push(state.primary);
-      renderTabsBar();
-      mountPanel('pane-body-1', state.primary);
     } else {
-      // classic or zen
       mountPanel('pane-body-1', state.primary);
     }
 
-    syncSidebarActive();
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      const id = b.dataset.open;
+      b.classList.toggle('active', id === state.primary || (state.splitOn && id === state.secondary));
+    });
     save();
-  }
-
-  function setMode(mode) {
-    if (!['classic', 'split', 'cockpit', 'tabs', 'zen'].includes(mode)) return;
-    state.maxTile = null;
-    if (mode === 'split' && state.primary === 'home') {
-      state.primary = 'packet';
-      state.secondary = 'win';
-    }
-    if (mode === 'cockpit' && state.primary === 'home') {
-      state.primary = 'packet';
-      state.secondary = 'sysmon';
-      state.tertiary = 'netdiag';
-    }
-    state.mode = mode;
-    render();
-    window.ITKIT_APP?.showToast?.(`UI Mode: ${mode.toUpperCase()}`, 'info');
   }
 
   function openTool(id) {
     if (!getPanel(id)) return;
     state.primary = id;
-    if (state.mode === 'tabs' && !state.tabs.includes(id)) {
-      state.tabs.push(id);
-    }
-    state.maxTile = null;
-    render();
-  }
-
-  function applyPreset(p, s) {
-    state.mode = 'split';
-    state.primary = p;
-    state.secondary = s;
+    if (!state.tabs.includes(id)) state.tabs.push(id);
     render();
   }
 
@@ -203,122 +151,55 @@ window.ITKIT_LAYOUT = (() => {
     const grid = $('stage-grid');
     if (!resizer || !grid) return;
     let dragging = false;
-    resizer.addEventListener('mousedown', e => {
-      dragging = true;
-      resizer.classList.add('dragging');
-      e.preventDefault();
-    });
+    resizer.addEventListener('mousedown', e => { dragging = true; resizer.classList.add('dragging'); e.preventDefault(); });
     window.addEventListener('mousemove', e => {
       if (!dragging) return;
       const rect = grid.getBoundingClientRect();
-      const pct = Math.max(25, Math.min(75, ((e.clientX - rect.left) / rect.width) * 100));
-      state.splitPct = Math.round(pct * 10) / 10;
+      state.splitPct = Math.round(Math.max(25, Math.min(75, ((e.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
       grid.style.setProperty('--split-left', `${state.splitPct}%`);
     });
     window.addEventListener('mouseup', () => {
       if (!dragging) return;
-      dragging = false;
-      resizer.classList.remove('dragging');
-      save();
+      dragging = false; resizer.classList.remove('dragging'); save();
       window.ITKIT_PA?.drawSparkline?.();
       window.ITKIT_APP?.drawTelemetryChart?.();
     });
   }
 
-  function initZenDrawer() {
-    const head = $('zen-drawer-head');
-    const drawer = $('zen-drawer');
-    if (!head || !drawer) return;
-    head.addEventListener('click', () => drawer.classList.toggle('collapsed'));
-
-    $('zen-b64-enc')?.addEventListener('click', () => {
-      try { $('zen-b64-out').textContent = btoa(unescape(encodeURIComponent($('zen-b64-in').value))); }
-      catch (e) { $('zen-b64-out').textContent = e.message; }
-    });
-    $('zen-b64-dec')?.addEventListener('click', () => {
-      try { $('zen-b64-out').textContent = decodeURIComponent(escape(atob($('zen-b64-in').value.trim()))); }
-      catch (e) { $('zen-b64-out').textContent = e.message; }
-    });
-    $('zen-ping-btn')?.addEventListener('click', async () => {
-      const host = $('zen-ping-in').value.trim();
-      if (!host) return;
-      $('zen-ping-out').textContent = `Pinging ${host}...`;
-      try {
-        const r = await fetch('/api/sys/ping', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ host, count: 2 }) });
-        const d = await r.json();
-        $('zen-ping-out').textContent = d.error ? d.error : `${d.host}: ${d.received}/${d.sent} ok · avg ${d.avgMs ?? 'n/a'}ms · loss ${d.lossPct}%`;
-      } catch (e) { $('zen-ping-out').textContent = e.message; }
-    });
-  }
-
   function init() {
-    // Layout switcher buttons
-    document.querySelectorAll('.layout-btn').forEach(btn => {
-      btn.addEventListener('click', () => setMode(btn.dataset.layout));
-    });
-
-    // Pane selectors
-    $('pane-sel-1')?.addEventListener('change', e => { state.primary = e.target.value; render(); });
-    $('pane-sel-2')?.addEventListener('change', e => { state.secondary = e.target.value; render(); });
-    $('pane-sel-3')?.addEventListener('change', e => { state.tertiary = e.target.value; render(); });
-
-    // Swap split panes
-    $('btn-split-swap')?.addEventListener('click', () => {
-      [state.primary, state.secondary] = [state.secondary, state.primary];
-      render();
-    });
-
-    // Split presets
-    document.querySelectorAll('[data-split-preset]').forEach(el => {
-      el.addEventListener('click', () => {
-        const [a, b] = el.dataset.splitPreset.split(',');
-        applyPreset(a, b);
-      });
-    });
-
-    // Tile maximize buttons (Cockpit)
-    document.querySelectorAll('[data-tile-max]').forEach(btn => {
+    document.querySelectorAll('.design-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const id = btn.dataset.tileMax;
-        state.maxTile = state.maxTile === id ? null : id;
-        render();
+        applyDesign(btn.dataset.design);
+        window.ITKIT_APP?.showToast?.(`Design: ${btn.dataset.design.toUpperCase()}`, 'info');
       });
     });
 
-    // Tab bar delegation
+    $('pane-sel-1')?.addEventListener('change', e => { state.primary = e.target.value; if (!state.tabs.includes(state.primary)) state.tabs.push(state.primary); render(); });
+    $('pane-sel-2')?.addEventListener('change', e => { state.secondary = e.target.value; render(); });
+    $('btn-split-swap')?.addEventListener('click', () => { [state.primary, state.secondary] = [state.secondary, state.primary]; render(); });
+
     $('wb-tabbar')?.addEventListener('click', e => {
       const closeBtn = e.target.closest('[data-wb-close]');
       if (closeBtn) {
         const id = closeBtn.dataset.wbClose;
         state.tabs = state.tabs.filter(t => t !== id);
         if (state.primary === id) state.primary = state.tabs[0] || 'home';
-        save();
-        render();
-        return;
+        save(); render(); return;
       }
       const tabBtn = e.target.closest('[data-wb-tab]');
-      if (tabBtn) {
-        state.primary = tabBtn.dataset.wbTab;
-        render();
-      }
+      if (tabBtn) { state.primary = tabBtn.dataset.wbTab; render(); }
     });
 
     initResizer();
-    initZenDrawer();
 
-    // Respect URL deep link (?tab=..., ?layout=...)
     const qs = new URLSearchParams(window.location.search);
-    const qLayout = qs.get('layout');
-    const qTab = qs.get('tab');
-    if (qLayout && ['classic', 'split', 'cockpit', 'tabs', 'zen'].includes(qLayout)) {
-      state.mode = qLayout;
-      if (qLayout === 'split' && !qTab) { state.primary = 'packet'; state.secondary = 'win'; }
-      if (qLayout === 'cockpit' && !qTab) { state.primary = 'packet'; state.secondary = 'sysmon'; state.tertiary = 'netdiag'; }
-    }
-    if (qTab && getPanel(qTab)) state.primary = qTab;
+    if (qs.get('design')) state.design = qs.get('design');
+    if (qs.get('tab') && getPanel(qs.get('tab'))) state.primary = qs.get('tab');
+    if (qs.get('split') === '1') state.splitOn = true;
 
+    applyDesign(state.design);
     render();
   }
 
-  return { init, render, setMode, openTool, applyPreset, getMode: () => state.mode };
+  return { init, render, openTool, applyDesign };
 })();
